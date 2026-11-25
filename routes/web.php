@@ -1,33 +1,44 @@
 <?php
 
+use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
+use App\Http\Controllers\BeritaController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KepalaSekolahController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // --- HALAMAN UTAMA & PROFIL ---
-Route::get('/', function () {
-    return view('index');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::prefix('profil')->group(function () {
     Route::get('/tentang', function () {
-        return view('profil-sekolah.tentang');
-    });
-    Route::get('/kepala-sekolah', function () {
-        return view('profil.kepala-sekolah'); // Buat file ini jika belum ada, atau arahkan ke view lain
-    });
+        return view('halaman.tentang');
+    })->name('profil.tentang');
+
+    Route::get('/kepala-sekolah', [KepalaSekolahController::class, 'index'])
+        ->name('profil.kepala-sekolah');
+
     Route::get('/sarpras', function () {
-        return view('profil.sarpras');
-    });
+        return view('halaman.sarpras');
+    })->name('profil.sarpras');
+
     Route::get('/osis', function () {
-        return view('profil.osis');
-    });
+        return view('halaman.osis');
+    })->name('profil.osis');
+
     Route::get('/galeri-foto', function () {
-        return view('profil.galeri-foto');
-    });
+        return view('halaman.galeri-foto');
+    })->name('profil.galeri-foto');
+
     Route::get('/galeri-video', function () {
-        return view('profil.galeri-video');
-    });
+        return view('halaman.galeri-video');
+    })->name('profil.galeri-video');
 });
+
+// --- BERITA (PUBLIK) ---
+Route::get('/berita', [BeritaController::class, 'index'])->name('berita.index');
+Route::get('/berita/{slug}', [BeritaController::class, 'show'])->name('berita.show');
+Route::redirect('/akademik/berita', '/berita');
 
 // --- AKADEMIK & INFORMASI ---
 Route::prefix('akademik')->group(function () {
@@ -43,14 +54,6 @@ Route::prefix('akademik')->group(function () {
     Route::get('/artikel', function () {
         return view('akademik.artikel');
     });
-    Route::get('/berita', function () {
-        return view('akademik.berita');
-    });
-});
-
-// Alias rute berita langsung
-Route::get('/berita', function () {
-    return view('akademik.berita');
 });
 
 // --- DIREKTORI ---
@@ -85,6 +88,11 @@ Route::get('/kelulusan', function () {
 // --- KONTAK ---
 Route::get('/kontak', function () {
     return view('kontak');
+});
+
+// --- ADMIN (WAJIB LOGIN) ---
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('berita', AdminBeritaController::class)->except('show');
 });
 
 // --- DASHBOARD & PROFILE BAWAAN BREEZE ---
