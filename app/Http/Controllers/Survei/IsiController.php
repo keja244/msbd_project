@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\DataSurvei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class IsiController extends Controller
 {
@@ -24,10 +25,54 @@ class IsiController extends Controller
             default => 'Responden',
         };
 
+        $periode = DB::table('survei')
+            ->where('status', 'Aktif')
+            ->whereNull('deleted_at')
+            ->orderByDesc('survei_id')
+            ->first();
+
+        $aspek = [];
+
+        if ($periode) {
+            $pertanyaanDb = DB::table('pertanyaan as p')
+                ->join('aspek as a', 'p.aspek_id', '=', 'a.aspek_id')
+                ->where('p.survei_id', $periode->survei_id)
+                ->where('p.aktif', 1)
+                ->where('p.jenis', 'Skala')
+                ->whereNull('p.deleted_at')
+                ->select(
+                    'p.pertanyaan_id as id',
+                    'p.teks_pertanyaan as teks',
+                    'p.jenis',
+                    'a.aspek_id',
+                    'a.nama_aspek'
+                )
+                ->orderBy('a.aspek_id')
+                ->orderBy('p.urutan')
+                ->get();
+
+            if ($pertanyaanDb->isNotEmpty()) {
+                foreach ($pertanyaanDb->groupBy('nama_aspek') as $namaAspek => $items) {
+                    $aspek[] = [
+                        'aspek' => $namaAspek,
+                        'pertanyaan' => $items->map(fn ($q) => [
+                            'id' => $q->id,
+                            'teks' => $q->teks,
+                            'jenis' => $q->jenis,
+                        ])->values()->toArray(),
+                    ];
+                }
+            }
+        }
+
+        if (empty($aspek)) {
+            $aspek = DataSurvei::pertanyaan((string) $kategori);
+        }
+
         return view('survei.responden.isi', [
             'role' => $request->session()->get('survei.role'),
             'namaKategori' => $namaKategori,
-            'aspek' => DataSurvei::pertanyaan((string) $kategori),
+            'aspek' => $aspek,
         ]);
     }
 
@@ -46,7 +91,7 @@ class IsiController extends Controller
             default => null,
         };
 
-        if (!$kategoriId) {
+        if (! $kategoriId) {
             return back()->withErrors([
                 'survei' => 'Kategori responden tidak valid.',
             ]);
@@ -62,19 +107,32 @@ class IsiController extends Controller
             ->orderByDesc('tanggal_mulai')
             ->first();
 
-        if (!$survei) {
+        if (! $survei) {
             return back()->withErrors([
                 'survei' => 'Tidak ada periode survei yang sedang berlangsung.',
             ]);
         }
 
-        $pertanyaanIds = DataSurvei::semuaId((string) $kategori);
+        $pertanyaanIds = DB::table('pertanyaan')
+            ->where('survei_id', $survei->survei_id)
+            ->where('aktif', 1)
+            ->where('jenis', 'Skala')
+            ->whereNull('deleted_at')
+            ->pluck('pertanyaan_id')
+            ->all();
+
+        if (empty($pertanyaanIds)) {
+            $pertanyaanIds = DataSurvei::semuaId((string) $kategori);
+        }
 
         if (empty($pertanyaanIds)) {
             return back()->withErrors([
                 'survei' => 'Belum ada pertanyaan untuk kategori responden ini.',
             ]);
         }
+
+        $skalaMin = $survei->skala_min ?? 1;
+        $skalaMax = $survei->skala_max ?? 5;
 
         $rules = [
             'isian' => 'nullable|string|max:1000',
@@ -84,7 +142,7 @@ class IsiController extends Controller
             $rules["jawaban.$id"] = [
                 'required',
                 'integer',
-                'between:' . $survei->skala_min . ',' . $survei->skala_max,
+                "between:$skalaMin,$skalaMax",
             ];
         }
 
@@ -93,7 +151,8 @@ class IsiController extends Controller
         $partisipasiData = [
             'survei_id' => $survei->survei_id,
             'kategori_id' => $kategoriId,
-            'ip_address' => $request->ip(),
+            'tanggal_isi' => now(),
+            'ip_address' => $request->ip() ?? '127.0.0.1',
             'saran' => $data['isian'] ?? null,
         ];
 
@@ -106,7 +165,7 @@ class IsiController extends Controller
                 $request->session()->get('survei.kontak', '')
             );
 
-            if (!$kontak) {
+            if (! $kontak) {
                 return back()->withErrors([
                     'kontak' => 'Nomor kontak responden tidak ditemukan.',
                 ]);
@@ -114,7 +173,7 @@ class IsiController extends Controller
 
             $identitasHash = hash(
                 'sha256',
-                $survei->survei_id . '|' . $kontak
+                $survei->survei_id.'|'.$kontak
             );
 
             $partisipasiData = array_merge($partisipasiData, [
@@ -130,7 +189,7 @@ class IsiController extends Controller
                 ->whereNull('deleted_at')
                 ->first();
 
-            if (!$siswa) {
+            if (! $siswa) {
                 return back()->withErrors([
                     'survei' => 'Data siswa tidak ditemukan.',
                 ]);
@@ -144,7 +203,7 @@ class IsiController extends Controller
                 ->whereNull('deleted_at')
                 ->first();
 
-            if (!$guruTendik) {
+            if (! $guruTendik) {
                 return back()->withErrors([
                     'survei' => 'Data Guru atau Tendik tidak ditemukan.',
                 ]);
@@ -173,21 +232,48 @@ class IsiController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($partisipasiData, $data, $pertanyaanIds, $survei, $kategoriId) {
-            $partisipasiId = DB::table('partisipasi')
-                ->insertGetId($partisipasiData);
+        try {
+            DB::transaction(function () use ($partisipasiData, $data, $pertanyaanIds, $survei, $kategoriId) {
+                $partisipasiId = DB::table('partisipasi')
+                    ->insertGetId($partisipasiData);
 
-            foreach ($pertanyaanIds as $id) {
-                DB::table('jawaban')->insert([
-                    'survei_id' => $survei->survei_id,
-                    'partisipasi_id' => $partisipasiId,
-                    'pertanyaan_id' => $id,
-                    'kategori_id' => $kategoriId,
-                    'skor' => $data['jawaban'][$id],
-                    'isian' => null,
-                ]);
-            }
-        });
+                foreach ($pertanyaanIds as $id) {
+                    DB::table('jawaban')->insert([
+                        'survei_id' => $survei->survei_id,
+                        'partisipasi_id' => $partisipasiId,
+                        'pertanyaan_id' => $id,
+                        'kategori_id' => $kategoriId,
+                        'skor' => (int) $data['jawaban'][$id],
+                        'opsi_id' => null,
+                        'isian' => null,
+                    ]);
+                }
+
+                if (! empty($data['isian'])) {
+                    $pertanyaanEsai = DB::table('pertanyaan')
+                        ->where('survei_id', $survei->survei_id)
+                        ->where('jenis', 'Esai')
+                        ->where('aktif', 1)
+                        ->whereNull('deleted_at')
+                        ->first();
+
+                    if ($pertanyaanEsai) {
+                        DB::table('jawaban')->insert([
+                            'survei_id' => $survei->survei_id,
+                            'partisipasi_id' => $partisipasiId,
+                            'pertanyaan_id' => $pertanyaanEsai->pertanyaan_id,
+                            'kategori_id' => $kategoriId,
+                            'skor' => null,
+                            'opsi_id' => null,
+                            'isian' => $data['isian'],
+                        ]);
+                    }
+                }
+            });
+        } catch (\Throwable $e) {
+            Log::error('Gagal simpan partisipasi/jawaban: '.$e->getMessage()."\n".$e->getTraceAsString());
+            throw $e;
+        }
 
         $request->session()->put('survei.responden.selesai', true);
 

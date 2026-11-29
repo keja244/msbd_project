@@ -1,23 +1,23 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Survei\AkunController;
+use App\Http\Controllers\Survei\AspekController;
+use App\Http\Controllers\Survei\AuthController;
+use App\Http\Controllers\Survei\DashboardController;
+use App\Http\Controllers\Survei\HasilController;
+use App\Http\Controllers\Survei\IsiController;
+use App\Http\Controllers\Survei\PartisipasiController;
+use App\Http\Controllers\Survei\PeriodeController;
+use App\Http\Controllers\Survei\PertanyaanController;
+use App\Http\Controllers\Survei\SarprasController;
+use App\Http\Controllers\Survei\WelcomeController;
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\GaleriController;
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\ArtikelController;
 use App\Http\Middleware\SurveiRole;
-use App\Http\Controllers\Survei\{
-    AkunController,
-    AuthController,
-    DashboardController,
-    HasilController,
-    IsiController,
-    PartisipasiController,
-    PertanyaanController,
-    PeriodeController,
-    AspekController,
-    WelcomeController
-};
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // --- HALAMAN UTAMA & PROFIL ---
@@ -33,7 +33,12 @@ Route::prefix('profil')->group(function () {
         return view('profil-sekolah.kepala-sekolah');
     });
     Route::get('/sarpras', function () {
-        return view('profil-sekolah.sarpras');
+        $fasilitas = DB::table('sarana_prasarana')
+            ->whereNull('deleted_at')
+            ->orderBy('sarpras_id')
+            ->get();
+
+        return view('profil-sekolah.sarpras', compact('fasilitas'));
     });
     Route::get('/osis', function () {
         return view('profil-sekolah.osis');
@@ -116,7 +121,6 @@ Route::get('/kontak', function () {
     return view('kontak');
 });
 
-
 // --- SURVEI KEPUASAN ---
 Route::prefix('survei')->name('survei.')->group(function () {
 
@@ -145,26 +149,41 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::get('/hasil/{aspek}', [HasilController::class, 'show'])->name('hasil.aspek');
         });
 
-        // Partisipasi
+        // Fasilitas & pertanyaan survei aspek sarpras: sarpras, admin
+        Route::middleware(SurveiRole::class.':sarpras,admin')->prefix('sarpras')->name('sarpras.')->group(function () {
+            Route::get('/fasilitas', [SarprasController::class, 'index'])->name('index');
+            Route::get('/fasilitas/tambah', [SarprasController::class, 'create'])->name('create');
+            Route::post('/fasilitas', [SarprasController::class, 'store'])->name('store');
+            Route::get('/fasilitas/{id}/edit', [SarprasController::class, 'edit'])->name('edit');
+            Route::put('/fasilitas/{id}', [SarprasController::class, 'update'])->name('update');
+            Route::delete('/fasilitas/{id}', [SarprasController::class, 'destroy'])->name('destroy');
+
+            Route::get('/pertanyaan', [SarprasController::class, 'pertanyaanIndex'])->name('pertanyaan');
+            Route::get('/pertanyaan/tambah', [SarprasController::class, 'pertanyaanCreate'])->name('pertanyaan.create');
+            Route::post('/pertanyaan', [SarprasController::class, 'pertanyaanStore'])->name('pertanyaan.store');
+            Route::get('/pertanyaan/{id}/edit', [SarprasController::class, 'pertanyaanEdit'])->name('pertanyaan.edit');
+            Route::put('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanUpdate'])->name('pertanyaan.update');
+            Route::delete('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
+        });
+
+        // Partisipasi dan rata-rata skor: admin, kepsek, humas
         Route::middleware(SurveiRole::class.':admin,kepsek,humas')->group(function () {
             Route::get('/partisipasi', [PartisipasiController::class, 'index'])->name('partisipasi');
         });
 
-        // Periode dan Aspek, khusus Super Admin
+        // Periode, Aspek, dan Akun: khusus admin
         Route::middleware(SurveiRole::class.':admin')->group(function () {
             Route::resource('periode', PeriodeController::class)->except(['show']);
             Route::resource('aspek', AspekController::class)->except(['show']);
             Route::resource('akun', AkunController::class)->except(['show']);
         });
 
-        // Pertanyaan untuk pengelola masing-masing divisi
+        // Pertanyaan untuk pengelola divisi
         Route::middleware(SurveiRole::class.':admin,humas,kurikulum,sarpras,kesiswaan')->group(function () {
             Route::resource('pertanyaan', PertanyaanController::class)->except(['show']);
         });
-
     });
 });
-
 
 // --- DASHBOARD & PROFILE BAWAAN BREEZE ---
 Route::get('/dashboard', function () {

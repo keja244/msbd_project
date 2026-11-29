@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Survei\DataHasil;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +19,70 @@ class DashboardController extends Controller
             ->orderByDesc('survei_id')
             ->first();
 
+        // Dashboard khusus Sarpras
+        if ($role === 'sarpras') {
+            $jumlahFasilitas = DB::table('sarana_prasarana')
+                ->whereNull('deleted_at')
+                ->count();
+
+            $jumlahPertanyaan = 0;
+            $rataSkor = 0;
+            $jumlahJawaban = 0;
+
+            if ($periode) {
+                $jumlahPertanyaan = DB::table('pertanyaan')
+                    ->where('survei_id', $periode->survei_id)
+                    ->where('aspek_id', 4)
+                    ->where('aktif', 1)
+                    ->whereNull('deleted_at')
+                    ->count();
+
+                // Hitung rata-rata hasil survei khusus aspek sarpras
+                $hasilSarpras = DB::table('jawaban as j')
+                    ->join('pertanyaan as p', 'j.pertanyaan_id', '=', 'p.pertanyaan_id')
+                    ->where('j.survei_id', $periode->survei_id)
+                    ->where('p.aspek_id', 4)
+                    ->whereNotNull('j.skor')
+                    ->select(
+                        DB::raw('ROUND(AVG(j.skor), 2) as rata'),
+                        DB::raw('COUNT(j.jawaban_id) as total')
+                    )
+                    ->first();
+
+                if ($hasilSarpras) {
+                    $rataSkor = $hasilSarpras->rata ?? 0;
+                    $jumlahJawaban = $hasilSarpras->total ?? 0;
+                }
+            }
+
+            $fasilitasTerbaru = DB::table('sarana_prasarana')
+                ->whereNull('deleted_at')
+                ->orderByDesc('sarpras_id')
+                ->take(4)
+                ->get();
+
+            $pertanyaanList = $periode
+                ? DB::table('pertanyaan')
+                    ->where('survei_id', $periode->survei_id)
+                    ->where('aspek_id', 4)
+                    ->whereNull('deleted_at')
+                    ->orderBy('urutan')
+                    ->take(4)
+                    ->get()
+                : collect();
+
+            return view('survei.dashboard.sarpras', compact(
+                'periode',
+                'jumlahFasilitas',
+                'jumlahPertanyaan',
+                'rataSkor',
+                'jumlahJawaban',
+                'fasilitasTerbaru',
+                'pertanyaanList'
+            ));
+        }
+
+        // Dashboard untuk role pengelola lainnya
         $jumlahPertanyaan = 0;
         $jumlahPartisipasi = 0;
         $jumlahJawaban = 0;
@@ -38,12 +103,27 @@ class DashboardController extends Controller
                 ->count();
         }
 
-        return view('survei.pengelola.index', compact(
-            'role',
-            'periode',
-            'jumlahPertanyaan',
-            'jumlahPartisipasi',
-            'jumlahJawaban'
-        ));
+        $aspek = class_exists(DataHasil::class)
+            ? collect(DataHasil::untukRole($role))
+                ->filter(fn ($a) => $a['rata'] !== null)
+                ->sortByDesc('rata')
+                ->values()
+            : collect();
+
+        return view('survei.pengelola.index', [
+            'role' => $role,
+            'periode' => $periode,
+            'jumlahPertanyaan' => $jumlahPertanyaan,
+            'jumlahPartisipasi' => $jumlahPartisipasi,
+            'jumlahJawaban' => $jumlahJawaban,
+            'semester' => defined(DataHasil::class.'::SEMESTER') ? DataHasil::SEMESTER : null,
+            'rataAll' => round($aspek->avg('rata'), 1),
+            'jumlahAspek' => $aspek->count(),
+            'tertinggi' => $aspek->take(3),
+            'terendah' => $aspek->reverse()->take(3)->values(),
+            'lihatPartisipasi' => in_array($role, ['admin', 'kepsek', 'humas'], true),
+            'partisipasi' => class_exists(DataHasil::class) ? DataHasil::partisipasi() : collect(),
+            'total' => class_exists(DataHasil::class) ? DataHasil::partisipasiTotal() : 0,
+        ]);
     }
 }
