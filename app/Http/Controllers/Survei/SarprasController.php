@@ -20,7 +20,18 @@ class SarprasController extends Controller
             ->orderBy('sarpras_id')
             ->get();
 
-        return view('survei.dashboard.sarpras.fasilitas-index', compact('fasilitas'));
+        $totalFasilitas = $fasilitas->count();
+        $totalBaik = $fasilitas->where('kondisi', 'Baik')->count();
+        $totalRusakRingan = $fasilitas->where('kondisi', 'Rusak Ringan')->count();
+        $totalRusakBerat = $fasilitas->where('kondisi', 'Rusak Berat')->count();
+
+        return view('survei.dashboard.sarpras.fasilitas-index', compact(
+            'fasilitas',
+            'totalFasilitas',
+            'totalBaik',
+            'totalRusakRingan',
+            'totalRusakBerat'
+        ));
     }
 
     public function create()

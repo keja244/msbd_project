@@ -24,10 +24,12 @@ class AuthController extends Controller
         $user = DB::table('users')
          ->join('roles', 'users.role_id', '=', 'roles.role_id')
          ->leftJoin('siswa', 'siswa.user_id', '=', 'users.user_id')
+         ->leftJoin('guru_tendik', 'guru_tendik.user_id', '=', 'users.user_id')
          ->where(function ($q) use ($credentials) {
              $q->where('users.username', $credentials['username'])
                  ->orWhere('siswa.nis', $credentials['username'])
-                 ->orWhere('siswa.nisn', $credentials['username']);
+                 ->orWhere('siswa.nisn', $credentials['username'])
+                 ->orWhere('guru_tendik.nip', $credentials['username']);
          })
          ->select('users.*', 'roles.nama_role')
          ->first();
@@ -54,16 +56,16 @@ class AuthController extends Controller
         $guruTendik = DB::table('guru_tendik')->where('user_id', $user->user_id)->first();
 
         $rawRole = strtolower($user->nama_role);
-        $subRole = $rawRole;
 
-        if ($rawRole === 'guru_tendik') {
-            $subRole = $guruTendik
-                ? $this->roleGuruTendik($guruTendik->jabatan ?? '')
-                : 'guru';
+        if (str_contains($rawRole, 'guru')) {
+            // Guru jika bidang studi terisi, tendik jika bidang studi kosong.
+            $subRole = filled($guruTendik->bidang_studi ?? null) ? 'guru' : 'tendik';
+        } else {
+            $subRole = $rawRole;
         }
 
         // Samakan nilai role dengan parameter middleware SurveiRole (huruf kecil)
-        $sessionRole = $rawRole === 'guru_tendik' ? $subRole : $rawRole;
+        $sessionRole = $subRole;
 
         session([
             'survei' => [
@@ -85,15 +87,6 @@ class AuthController extends Controller
         ]);
 
         return $this->redirectByRole($sessionRole);
-    }
-
-    private function roleGuruTendik(string $jabatan): string
-    {
-        if (str_contains(strtolower($jabatan), 'guru')) {
-            return 'guru';
-        }
-
-        return 'tendik';
     }
 
     private function redirectByRole(string $role)

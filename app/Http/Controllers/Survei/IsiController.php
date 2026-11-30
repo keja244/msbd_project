@@ -18,7 +18,11 @@ class IsiController extends Controller
 
         $namaKategori = match ($kategoriId) {
             1 => 'Siswa Aktif',
-            2 => 'Guru / Tendik',
+            2 => match ($request->session()->get('survei.role')) {
+                'guru' => 'Guru',
+                'tendik' => 'Tendik',
+                default => 'Guru / Tendik',
+            },
             3 => $request->session()->get('survei.jenis_responden_eksternal', 'Orang Tua/Wali'),
             default => 'Responden',
         };
