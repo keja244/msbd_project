@@ -7,7 +7,7 @@
 
 <section class="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
   <div>
-    <div class="text-smanda-red text-xs font-bold uppercase tracking-[0.15em] mb-2">Detail Aspek</div>
+    <div class="text-smanda-red text-xs font-bold uppercase tracking-[0.15em] mb- ">Detail Aspek</div>
     <h1 class="text-[1.75rem] sm:text-[2.5rem] font-extrabold leading-[1.15] mb-2">{{ $a['nama'] }}</h1>
     <p class="text-sm text-gray-500 dark:text-gray-400">{{ $semester }} · data contoh</p>
   </div>
