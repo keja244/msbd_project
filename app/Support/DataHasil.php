@@ -3,8 +3,8 @@
 namespace App\Support;
 
 /**
- * DATA CONTOH (tanpa database). Nanti diganti query ke VIEW PostgreSQL per tingkat akses.
- * Angka dibuat deterministik supaya tampilan stabil saat dicoba.
+ * DATA CONTOH (tanpa database). Nanti diganti query ke VIEW per tingkat akses.
+ * Angka dibuat deterministik dalam skala penilaian 1 sampai 4.
  */
 class DataHasil
 {
@@ -44,7 +44,6 @@ class DataHasil
         'info-publik' => ['nama' => 'Layanan Informasi Publik', 'bersama' => false, 'kategori' => ['masyarakat']],
     ];
 
-    // Usulan terakhir di handover (belum final). Nanti jadi tabel role_aspek.
     private const ROLE_ASPEK = [
         'kurikulum' => ['pembelajaran', 'sarana-mengajar'],
         'sarpras' => ['sarpras', 'lingkungan', 'perpustakaan'],
@@ -75,7 +74,7 @@ class DataHasil
             return true;
         }
 
-        return $role !== 'humas' && $slug !== 'bk'; // isian teks BK hanya admin dan kepsek
+        return $role !== 'humas' && $slug !== 'bk';
     }
 
     public static function ringkas(string $slug): array
@@ -99,20 +98,21 @@ class DataHasil
             }
         }
 
-        $rata = $jumlah ? round($sum / $jumlah, 1) : null;
-        $lalu = $jumlah ? round($sumLalu / $jumlah, 1) : null;
+        $rata = $jumlah ? round($sum / $jumlah, 2) : null;
+        $lalu = $jumlah ? round($sumLalu / $jumlah, 2) : null;
 
         return [
             'slug' => $slug, 'nama' => $a['nama'], 'bersama' => $a['bersama'], 'kategori' => $kat,
-            'rata' => $rata, 'delta' => $rata !== null ? round($rata - $lalu, 1) : null, 'n' => $jumlah,
+            'rata' => $rata, 'delta' => $rata !== null ? round($rata - $lalu, 2) : null, 'n' => $jumlah,
         ];
     }
 
+    /** Sebaran persentase skor dalam skala 1 sampai 4 */
     public static function distribusi(float $rata): array
     {
         $w = [];
-        for ($i = 1; $i <= 5; $i++) {
-            $w[$i] = exp(-(($i - $rata) ** 2) / 1.2);
+        for ($i = 1; $i <= 4; $i++) {
+            $w[$i] = exp(-(($i - $rata) ** 2) / 0.8);
         }
         $sum = array_sum($w);
         $p = array_map(fn ($x) => (int) round($x / $sum * 100), $w);
@@ -126,16 +126,24 @@ class DataHasil
     {
         $nama = mb_strtolower(self::ASPEK[$slug]['nama']);
 
-        return ["Contoh isian: {$nama} sudah cukup baik, tetapi masih bisa ditingkatkan.",
-            "Contoh isian: mohon perhatian lebih untuk {$nama}.", "Contoh isian: terima kasih, lanjutkan."];
+        return [
+            "Contoh isian: {$nama} sudah cukup baik, tetapi masih bisa ditingkatkan.",
+            "Contoh isian: mohon perhatian lebih untuk {$nama}.",
+            "Contoh isian: terima kasih, lanjutkan.",
+        ];
     }
 
     public static function partisipasi(): array
     {
         $rows = [];
         foreach (self::PARTISIPASI as $k => [$total, $terisi]) {
-            $rows[] = ['nama' => self::KATEGORI[$k], 'total' => $total, 'terisi' => $terisi,
-                'persen' => round($terisi / $total * 100), 'wajib' => in_array($k, ['siswa', 'guru', 'tendik'], true)];
+            $rows[] = [
+                'nama' => self::KATEGORI[$k],
+                'total' => $total,
+                'terisi' => $terisi,
+                'persen' => round($terisi / $total * 100),
+                'wajib' => in_array($k, ['siswa', 'guru', 'tendik'], true),
+            ];
         }
 
         return $rows;
@@ -152,15 +160,17 @@ class DataHasil
     public static function warna(?float $skor): string
     {
         return match (true) {
-            $skor === null => 'bg-gray-300 text-gray-700',
-            $skor >= 4.0 => 'bg-smanda-green text-white',
-            $skor >= 3.4 => 'bg-smanda-yellow text-gray-900',
-            default => 'bg-smanda-red text-white',
+            $skor >= 3.53 => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+            $skor >= 3.06 => 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+            $skor >= 2.60 => 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
+            $skor !== null => 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+            default => 'bg-gray-100 text-gray-500',
         };
     }
 
+    /** Menghasilkan skor deterministik dalam rentang skala 1 - 4 (2.50 - 3.99) */
     private static function skor(string $slug, string $k, int $sem): float
     {
-        return round(3.0 + (crc32("$slug|$k|$sem") % 100) / 100 * 1.8, 1);
+        return round(2.5 + (crc32("$slug|$k|$sem") % 100) / 100 * 1.5, 2);
     }
 }

@@ -53,7 +53,7 @@
                 <p class="text-3xl font-extrabold {{ $rataSkor >= 4.0 ? 'text-emerald-600 dark:text-emerald-400' : ($rataSkor >= 3.0 ? 'text-amber-500' : 'text-gray-800 dark:text-gray-100') }}">
                     {{ $rataSkor > 0 ? number_format($rataSkor, 2) : '—' }}
                 </p>
-                <span class="text-xs text-gray-400">/ 5.00</span>
+                <span class="text-xs text-gray-400">/ 4.00</span>
             </div>
             <p class="text-xs text-gray-400 mt-2">Berdasarkan penilaian responden</p>
         </div>

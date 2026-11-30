@@ -205,7 +205,7 @@
         <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-7 shadow-sm">
           <div class="w-10 h-10 rounded-full bg-smanda-yellow text-gray-900 flex items-center justify-center font-extrabold mb-4 shadow-sm">2</div>
           <h3 class="text-lg font-bold mb-2">Isi Penilaian</h3>
-          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Beri skor 1 sampai 5 untuk tiap pertanyaan, dan tambahkan isian singkat bila diperlukan.</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Beri skor 1 sampai 4 untuk tiap pertanyaan, dan tambahkan isian singkat bila diperlukan.</p>
         </div>
 
         <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-7 shadow-sm">

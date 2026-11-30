@@ -16,6 +16,15 @@
           $menu[] = ['Pertanyaan Sarpras', 'survei.dashboard.sarpras.pertanyaan'];
       }
 
+      if (in_array($role, ['kesiswaan', 'admin'], true)) {
+          $menu[] = ['Data Prestasi', 'survei.dashboard.kesiswaan.index'];
+          $menu[] = ['Pertanyaan Kesiswaan', 'survei.dashboard.kesiswaan.pertanyaan'];
+      }
+
+      if (in_array($role, ['kurikulum', 'admin'], true)) {
+          $menu[] = ['Pertanyaan Kurikulum', 'survei.dashboard.kurikulum.pertanyaan'];
+      }
+
       $menu[] = ['Hasil Survei', 'survei.dashboard.hasil'];
 
       if (in_array($role, ['admin', 'kepsek', 'humas'], true)) {
@@ -36,7 +45,10 @@
           @php
             $isActive = request()->routeIs($rute) ||
                 ($rute === 'survei.dashboard.sarpras.index' && request()->routeIs('survei.dashboard.sarpras.*') && !request()->routeIs('survei.dashboard.sarpras.pertanyaan*')) ||
-                ($rute === 'survei.dashboard.sarpras.pertanyaan' && request()->routeIs('survei.dashboard.sarpras.pertanyaan*'));
+                ($rute === 'survei.dashboard.sarpras.pertanyaan' && request()->routeIs('survei.dashboard.sarpras.pertanyaan*')) ||
+                ($rute === 'survei.dashboard.kesiswaan.index' && request()->routeIs('survei.dashboard.kesiswaan.*') && !request()->routeIs('survei.dashboard.kesiswaan.pertanyaan*')) ||
+                ($rute === 'survei.dashboard.kesiswaan.pertanyaan' && request()->routeIs('survei.dashboard.kesiswaan.pertanyaan*')) ||
+                ($rute === 'survei.dashboard.kurikulum.pertanyaan' && request()->routeIs('survei.dashboard.kurikulum.pertanyaan*'));
           @endphp
           <a href="{{ route($rute) }}"
             class="px-4 py-2 rounded-lg text-sm font-bold transition-all {{ $isActive ? 'bg-smanda-green text-white' : 'text-gray-500 dark:text-gray-400 hover:text-smanda-green' }}">

@@ -9,140 +9,106 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    public function showLogin()
+    {
+        return view('survei.publik.welcome');
+    }
+
     public function login(Request $request)
     {
-        $data = $request->validate([
+        $credentials = $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
         ]);
 
         $user = DB::table('users')
-            ->join('roles', 'users.role_id', '=', 'roles.role_id')
-            ->where('users.username', $data['username'])
-            ->where('users.status', 'Aktif')
-            ->whereNull('users.deleted_at')
-            ->select(
-                'users.user_id',
-                'users.username',
-                'users.password',
-                'users.nama_lengkap',
-                'users.role_id',
-                'roles.nama_role'
-            )
-            ->first();
+         ->join('roles', 'users.role_id', '=', 'roles.role_id')
+         ->leftJoin('siswa', 'siswa.user_id', '=', 'users.user_id')
+         ->where(function ($q) use ($credentials) {
+             $q->where('users.username', $credentials['username'])
+                 ->orWhere('siswa.nis', $credentials['username'])
+                 ->orWhere('siswa.nisn', $credentials['username']);
+         })
+         ->select('users.*', 'roles.nama_role')
+         ->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
-            return back()
-                ->withInput($request->only('username'))
-                ->withErrors([
-                    'username' => 'Username atau password salah.',
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            try {
+                DB::statement('CALL sp_catat_percobaan_login(?, ?, ?, ?)', [
+                    $user->user_id ?? null,
+                    $request->ip(),
+                    'Username atau password salah',
+                    0,
                 ]);
-        }
-
-        $role = match ($user->nama_role) {
-            'Super Admin' => 'admin',
-            'Humas' => 'humas',
-            'Sarpras' => 'sarpras',
-            'Kesiswaan' => 'kesiswaan',
-            'Kurikulum' => 'kurikulum',
-            'Ekstrakulikuler' => 'ekstrakurikuler',
-            'Siswa' => 'siswa',
-            'Masyarakat' => 'masyarakat',
-            'Guru dan Tendik' => 'guru_tendik',
-            default => null,
-        };
-
-        if (! $role) {
-            return back()
-                ->withInput($request->only('username'))
-                ->withErrors([
-                    'username' => 'Role akun belum memiliki akses ke sistem survei.',
-                ]);
-        }
-
-        if ($role === 'guru_tendik') {
-            $role = $this->roleGuruTendik($user->user_id);
-
-            if (! $role) {
-                return back()
-                    ->withInput($request->only('username'))
-                    ->withErrors([
-                        'username' => 'Data jabatan Guru atau Tendik tidak ditemukan.',
-                    ]);
+            } catch (\Throwable $e) {
+                // Abaikan jika user_id null tidak diizinkan oleh tabel log
             }
+
+            return back()
+                ->withErrors(['username' => 'Username atau password tidak sesuai.'])
+                ->onlyInput('username');
         }
 
-        $request->session()->regenerate();
+        // Ambil siswa_id atau tendik_id untuk memenuhi validasi trigger partisipasi
+        $siswa = DB::table('siswa')->where('user_id', $user->user_id)->first();
+        $guruTendik = DB::table('guru_tendik')->where('user_id', $user->user_id)->first();
 
-        $request->session()->put([
-            'survei.user_id' => $user->user_id,
-            'survei.username' => $user->username,
-            'survei.nama' => $user->nama_lengkap,
-            'survei.role' => $role,
-        ]);
+        $rawRole = strtolower($user->nama_role);
+        $subRole = $rawRole;
 
-        return in_array($role, ['siswa', 'guru', 'tendik'], true)
-            ? redirect()->route('survei.isi')
-            : redirect()->route('survei.dashboard.index');
-    }
-
-    private function roleGuruTendik(int $userId): string
-    {
-        $jabatan = DB::table('guru_tendik')
-            ->where('user_id', $userId)
-            ->whereNull('deleted_at')
-            ->value('jabatan');
-
-        if (! $jabatan) {
-            return '';
+        if ($rawRole === 'guru_tendik') {
+            $subRole = $guruTendik
+                ? $this->roleGuruTendik($guruTendik->jabatan ?? '')
+                : 'guru';
         }
 
-        return str_contains(strtolower($jabatan), 'guru')
-            ? 'guru'
-            : 'tendik';
-    }
+        // Samakan nilai role dengan parameter middleware SurveiRole (huruf kecil)
+        $sessionRole = $rawRole === 'guru_tendik' ? $subRole : $rawRole;
 
-    public function tamu(Request $request)
-    {
-        $data = $request->validate([
-            'kategori' => 'required|in:orang_tua,masyarakat',
-            'nama' => 'required|string|max:100',
-            'kontak' => 'required|string|max:20',
+        session([
+            'survei' => [
+                'user_id'        => $user->user_id,
+                'username'       => $user->username,
+                'nama_lengkap'   => $user->nama_lengkap ?? $user->username,
+                'role'           => $sessionRole,
+                'sub_role'       => $subRole,
+                'siswa_id'       => $siswa->siswa_id ?? null,
+                'guru_tendik_id' => $guruTendik->tendik_id ?? $guruTendik->guru_tendik_id ?? null,
+            ],
         ]);
 
-        $jenisResponden = match ($data['kategori']) {
-            'orang_tua' => 'Orang Tua/Wali',
-            'masyarakat' => 'Masyarakat',
+        DB::statement('CALL sp_catat_percobaan_login(?, ?, ?, ?)', [
+            $user->user_id,
+            $request->ip(),
+            'Login berhasil',
+            1,
+        ]);
+
+        return $this->redirectByRole($sessionRole);
+    }
+
+    private function roleGuruTendik(string $jabatan): string
+    {
+        if (str_contains(strtolower($jabatan), 'guru')) {
+            return 'guru';
+        }
+
+        return 'tendik';
+    }
+
+    private function redirectByRole(string $role)
+    {
+        return match ($role) {
+            'admin', 'kepsek', 'humas', 'kurikulum', 'sarpras', 'kesiswaan' => redirect()->route('survei.dashboard.index'),
+            default => redirect()->route('survei.isi'),
         };
-
-        $request->session()->regenerate();
-
-        $request->session()->put([
-            'survei.role' => 'tamu',
-            'survei.kategori' => 3,
-            'survei.jenis_responden_eksternal' => $jenisResponden,
-            'survei.nama' => $data['nama'],
-            'survei.kontak' => $data['kontak'],
-        ]);
-
-        return redirect()->route('survei.isi');
     }
 
     public function logout(Request $request)
     {
-        $request->session()->forget([
-            'survei.user_id',
-            'survei.username',
-            'survei.nama',
-            'survei.kontak',
-            'survei.role',
-            'survei.kategori',
-            'survei.jenis_responden_eksternal',
-            'survei.responden.selesai',
-            'survei.jawaban',
-        ]);
-
-        $request->session()->regenerate();
+        $request->session()->forget('survei');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('survei.welcome');
     }

@@ -18,9 +18,16 @@ class HasilController extends Controller
             ->orderByDesc('survei_id')
             ->first();
 
+        $targetAspekId = match ($role) {
+            'sarpras'   => DB::table('aspek')->where('nama_aspek', 'like', '%Sarana%')->value('aspek_id') ?? 4,
+            'kesiswaan' => DB::table('aspek')->where('nama_aspek', 'like', '%Kesiswaan%')->value('aspek_id'),
+            'kurikulum' => DB::table('aspek')->where('nama_aspek', 'like', '%Kurikulum%')->value('aspek_id'),
+            default     => null,
+        };
+
         $aspek = collect();
-        $pertanyaanSarpras = collect();
-        $saranSarpras = collect();
+        $pertanyaanDivisi = collect();
+        $saranDivisi = collect();
 
         if ($periode) {
             $query = DB::table('aspek as a')
@@ -28,16 +35,16 @@ class HasilController extends Controller
                 ->leftJoin('jawaban as j', function ($join) use ($periode) {
                     $join->on('j.pertanyaan_id', '=', 'p.pertanyaan_id')
                         ->where('j.survei_id', '=', $periode->survei_id)
-                        ->whereNotNull('j.skor');
+                        ->whereNotNull('j.skor')
+                        ->whereBetween('j.skor', [1, 4]);
                 })
                 ->where('p.survei_id', $periode->survei_id)
                 ->where('p.jenis', 'Skala')
                 ->where('p.aktif', 1)
                 ->whereNull('p.deleted_at');
 
-            // HANYA aspek sarpras jika role adalah sarpras
-            if ($role === 'sarpras') {
-                $query->where('a.aspek_id', 4);
+            if ($targetAspekId) {
+                $query->where('a.aspek_id', $targetAspekId);
             }
 
             $aspek = $query->select(
@@ -45,6 +52,7 @@ class HasilController extends Controller
                 'a.nama_aspek',
                 'a.bersama',
                 DB::raw('ROUND(AVG(j.skor), 2) as rata'),
+                DB::raw('ROUND(AVG(j.skor) * 25, 2) as ikm'),
                 DB::raw('COUNT(j.jawaban_id) as jumlah_jawaban')
             )
                 ->groupBy('a.aspek_id', 'a.nama_aspek', 'a.bersama')
@@ -56,22 +64,24 @@ class HasilController extends Controller
                         'nama' => $item->nama_aspek,
                         'bersama' => $item->bersama,
                         'rata' => $item->rata,
+                        'ikm' => $item->ikm,
                         'jumlah_jawaban' => $item->jumlah_jawaban,
                         'delta' => null,
                         'slug' => $item->aspek_id,
                     ];
                 });
 
-            // Detail per butir pertanyaan untuk Sarpras
-            if ($role === 'sarpras') {
-                $pertanyaanSarpras = DB::table('pertanyaan as p')
+            // Detail per butir pertanyaan & kritik saran untuk role divisi (Sarpras, Kesiswaan, Kurikulum)
+            if (in_array($role, ['sarpras', 'kesiswaan', 'kurikulum'], true) && $targetAspekId) {
+                $pertanyaanDivisi = DB::table('pertanyaan as p')
                     ->leftJoin('jawaban as j', function ($join) use ($periode) {
                         $join->on('j.pertanyaan_id', '=', 'p.pertanyaan_id')
                             ->where('j.survei_id', '=', $periode->survei_id)
-                            ->whereNotNull('j.skor');
+                            ->whereNotNull('j.skor')
+                            ->whereBetween('j.skor', [1, 4]);
                     })
                     ->where('p.survei_id', $periode->survei_id)
-                    ->where('p.aspek_id', 4)
+                    ->where('p.aspek_id', $targetAspekId)
                     ->where('p.jenis', 'Skala')
                     ->whereNull('p.deleted_at')
                     ->select(
@@ -86,13 +96,13 @@ class HasilController extends Controller
                     ->orderBy('p.urutan')
                     ->get();
 
-                // Masukan atau saran isian esai terkait sarpras
-                $saranSarpras = DB::table('jawaban as j')
+                $saranDivisi = DB::table('jawaban as j')
                     ->join('pertanyaan as p', 'j.pertanyaan_id', '=', 'p.pertanyaan_id')
                     ->join('kategori_responden as kr', 'j.kategori_id', '=', 'kr.kategori_id')
                     ->where('j.survei_id', $periode->survei_id)
-                    ->where('p.aspek_id', 4)
+                    ->where('p.aspek_id', $targetAspekId)
                     ->whereNotNull('j.isian')
+                    ->where('j.isian', '!=', '')
                     ->select(
                         'j.jawaban_id',
                         'kr.nama as kategori_responden',
@@ -100,6 +110,7 @@ class HasilController extends Controller
                         'j.isian as saran',
                         'j.partisipasi_id'
                     )
+                    ->orderByDesc('j.jawaban_id')
                     ->take(10)
                     ->get();
             }
@@ -112,8 +123,10 @@ class HasilController extends Controller
                 ? $periode->tahun_ajaran.' · Semester '.$periode->semester
                 : null,
             'aspek' => $aspek,
-            'pertanyaanSarpras' => $pertanyaanSarpras,
-            'saranSarpras' => $saranSarpras,
+            'pertanyaanDivisi' => $pertanyaanDivisi,
+            'saranDivisi' => $saranDivisi,
+            'pertanyaanSarpras' => $pertanyaanDivisi,
+            'saranSarpras' => $saranDivisi,
             'rinci' => false,
             'kategori' => [],
         ]);

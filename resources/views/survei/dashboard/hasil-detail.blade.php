@@ -3,19 +3,44 @@
 @section('title', $a['nama'].' - Hasil Survei')
 
 @section('isi')
+@php
+  $warnaSkala4 = function ($nilai) {
+    return match (true) {
+      $nilai >= 3.53 => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+      $nilai >= 3.06 => 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+      $nilai >= 2.60 => 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
+      $nilai !== null => 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
+      default => 'bg-gray-100 text-gray-500',
+    };
+  };
+
+  $barSkala4 = function ($nilai) {
+    return match (true) {
+      $nilai >= 3.53 => 'bg-emerald-500',
+      $nilai >= 3.06 => 'bg-blue-500',
+      $nilai >= 2.60 => 'bg-yellow-500',
+      $nilai > 0 => 'bg-red-500',
+      default => 'bg-gray-300',
+    };
+  };
+@endphp
+
 <a href="{{ route('survei.dashboard.hasil') }}" class="text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-smanda-green transition-colors">← Semua aspek</a>
 
 <section class="mt-4 mb-8 flex flex-wrap items-end justify-between gap-4">
   <div>
     <div class="text-smanda-red text-xs font-bold uppercase tracking-[0.15em] mb-2">Detail Aspek</div>
     <h1 class="text-[1.75rem] sm:text-[2.5rem] font-extrabold leading-[1.15] mb-2">{{ $a['nama'] }}</h1>
-    <p class="text-sm text-gray-500 dark:text-gray-400">{{ $semester }} · data contoh</p>
+    <p class="text-sm text-gray-500 dark:text-gray-400">{{ $semester }} · Skala 1 sampai 4</p>
   </div>
   @if($a['rata'] !== null)
     <div class="flex items-center gap-3">
-      <span class="text-4xl font-extrabold px-5 py-2 rounded-2xl {{ \App\Support\DataHasil::warna($a['rata']) }}">{{ number_format($a['rata'], 1) }}</span>
+      <div class="px-5 py-2 rounded-2xl {{ $warnaSkala4($a['rata']) }}">
+        <span class="text-4xl font-extrabold">{{ number_format($a['rata'], 2) }}</span>
+        <span class="text-sm font-bold opacity-75">/ 4.00</span>
+      </div>
       @if($a['delta'] !== null && $a['delta'] != 0)
-        <span class="font-bold {{ $a['delta'] > 0 ? 'text-smanda-green' : 'text-smanda-red' }}">{{ $a['delta'] > 0 ? '▲ +' : '▼ ' }}{{ number_format($a['delta'], 1) }}</span>
+        <span class="font-bold {{ $a['delta'] > 0 ? 'text-smanda-green' : 'text-smanda-red' }}">{{ $a['delta'] > 0 ? '▲ +' : '▼ ' }}{{ number_format($a['delta'], 2) }}</span>
       @endif
     </div>
   @endif
@@ -30,18 +55,20 @@
       <div class="mb-4 last:mb-0">
         <div class="flex justify-between text-sm font-semibold mb-1.5">
           <span>{{ $kategori[$key] }} <span class="text-xs font-normal text-gray-400">(n={{ $k['n'] }})</span></span>
-          <span>{{ $k['tampil'] ? number_format($k['skor'], 1) : 'disembunyikan' }}</span>
+          <span>{{ $k['tampil'] ? number_format($k['skor'], 2).' / 4.00' : 'disembunyikan' }}</span>
         </div>
         <div class="h-2.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
-          @if($k['tampil'])<div class="h-full rounded-full {{ explode(' ', \App\Support\DataHasil::warna($k['skor']))[0] }}" style="width: {{ $k['skor'] / 5 * 100 }}%"></div>@endif
+          @if($k['tampil'])
+            <div class="h-full rounded-full {{ $barSkala4($k['skor']) }}" style="width: {{ min(100, ($k['skor'] / 4) * 100) }}%"></div>
+          @endif
         </div>
       </div>
     @endforeach
   </section>
 
-  <!-- DISTRIBUSI SKOR -->
+  <!-- DISTRIBUSI SKOR (1 - 4) -->
   <section class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-7 shadow-sm">
-    <h2 class="text-lg font-extrabold mb-5">Sebaran Skor</h2>
+    <h2 class="text-lg font-extrabold mb-5">Sebaran Skor (1–4)</h2>
     @if($distribusi)
       @foreach(array_reverse($distribusi, true) as $skor => $persen)
         <div class="flex items-center gap-3 mb-3 last:mb-0">

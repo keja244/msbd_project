@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\DB;
 
 class DataSurvei
 {
-    private static function kategoriId(string $kategori): ?int
+    public static function kategoriId(string $kategori): ?int
     {
         return match ($kategori) {
-            '1', 'guru', 'tendik' => 1,
-            '2', 'siswa' => 2,
+            '1', 'siswa' => 1,
+            '2', 'guru', 'tendik' => 2,
             '3', 'masyarakat', 'orang_tua', 'tamu' => 3,
             default => null,
         };
@@ -20,7 +20,7 @@ class DataSurvei
     {
         $kategoriId = self::kategoriId($kategori);
 
-        if (!$kategoriId) {
+        if (! $kategoriId) {
             return [];
         }
 
@@ -29,50 +29,68 @@ class DataSurvei
         $survei = DB::table('survei')
             ->where('status', 'Aktif')
             ->whereNull('deleted_at')
-            // ->whereDate('tanggal_mulai', '<=', $tanggal)
-            // ->whereDate('tanggal_selesai', '>=', $tanggal)
-            ->orderByDesc('tanggal_mulai')
+            ->whereDate('tanggal_mulai', '<=', $tanggal)
+            ->whereDate('tanggal_selesai', '>=', $tanggal)
+            ->orderByDesc('survei_id')
             ->first();
 
-        if (!$survei) {
+        if (! $survei) {
             return [];
         }
 
-        $data = DB::table('aspek_kategori as ak')
-            ->join('aspek as a', 'a.aspek_id', '=', 'ak.aspek_id')
-            ->join('pertanyaan as p', function ($join) use ($survei) {
-                $join->on('p.aspek_id', '=', 'a.aspek_id')
-                    ->where('p.survei_id', '=', $survei->survei_id);
-            })
-            ->where('ak.survei_id', $survei->survei_id)
-            ->where(function ($query) use ($kategoriId) {
-                $query->whereNull('ak.kategori_id')
-                    ->orWhere('ak.kategori_id', $kategoriId);
-            })
-            ->whereNull('p.deleted_at')
+        $data = DB::table('pertanyaan as p')
+            ->join('pertanyaan_kategori as pk', 'pk.pertanyaan_id', '=', 'p.pertanyaan_id')
+            ->join('aspek as a', 'a.aspek_id', '=', 'p.aspek_id')
+            ->where('p.survei_id', $survei->survei_id)
+            ->where('pk.kategori_id', $kategoriId)
+            ->whereIn('p.jenis', ['Skala', 'Pilihan', 'Esai'])
             ->where('p.aktif', 1)
+            ->whereNull('p.deleted_at')
             ->select(
                 'a.aspek_id',
                 'a.nama_aspek',
                 'p.pertanyaan_id',
                 'p.teks_pertanyaan',
+                'p.jenis',
                 'p.urutan'
             )
-            ->distinct()
-            ->orderBy('a.aspek_id')
             ->orderBy('p.urutan')
             ->orderBy('p.pertanyaan_id')
             ->get();
 
+        if ($data->isEmpty()) {
+            return [];
+        }
+
+        $pilihanIds = $data->where('jenis', 'Pilihan')->pluck('pertanyaan_id')->all();
+
+        $opsiMap = ! empty($pilihanIds)
+            ? DB::table('pertanyaan_opsi')
+                ->whereIn('pertanyaan_id', $pilihanIds)
+                ->orderBy('urutan')
+                ->get()
+                ->groupBy('pertanyaan_id')
+            : collect();
+
         return $data
             ->groupBy('aspek_id')
-            ->map(function ($items) {
+            ->map(function ($items) use ($opsiMap) {
                 return [
                     'aspek' => $items->first()->nama_aspek,
-                    'pertanyaan' => $items->map(function ($item) {
+                    'pertanyaan' => $items->map(function ($item) use ($opsiMap) {
+                        $opsi = ($opsiMap->get($item->pertanyaan_id) ?? collect())
+                            ->map(fn ($o) => [
+                                'id' => $o->opsi_id,
+                                'teks' => $o->teks_opsi,
+                            ])
+                            ->values()
+                            ->all();
+
                         return [
                             'id' => $item->pertanyaan_id,
                             'teks' => $item->teks_pertanyaan,
+                            'jenis' => $item->jenis,
+                            'opsi' => $opsi,
                         ];
                     })->values()->all(),
                 ];

@@ -17,6 +17,8 @@ use App\Http\Controllers\GaleriController;
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\ArtikelController;
 use App\Http\Middleware\SurveiRole;
+use App\Http\Controllers\Survei\KesiswaanController;
+use App\Http\Controllers\Survei\KurikulumController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -164,6 +166,33 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::get('/pertanyaan/{id}/edit', [SarprasController::class, 'pertanyaanEdit'])->name('pertanyaan.edit');
             Route::put('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanUpdate'])->name('pertanyaan.update');
             Route::delete('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
+        });
+
+        // Data kesiswaan (prestasi/ekskul) & pertanyaan survei aspek kesiswaan: kesiswaan, admin
+        Route::middleware(SurveiRole::class.':kesiswaan,admin')->prefix('kesiswaan')->name('kesiswaan.')->group(function () {
+            Route::get('/prestasi', [KesiswaanController::class, 'index'])->name('index');
+            Route::get('/prestasi/tambah', [KesiswaanController::class, 'create'])->name('create');
+            Route::post('/prestasi', [KesiswaanController::class, 'store'])->name('store');
+            Route::get('/prestasi/{id}/edit', [KesiswaanController::class, 'edit'])->name('edit');
+            Route::put('/prestasi/{id}', [KesiswaanController::class, 'update'])->name('update');
+            Route::delete('/prestasi/{id}', [KesiswaanController::class, 'destroy'])->name('destroy');
+
+            Route::get('/pertanyaan', [KesiswaanController::class, 'pertanyaanIndex'])->name('pertanyaan');
+            Route::get('/pertanyaan/tambah', [KesiswaanController::class, 'pertanyaanCreate'])->name('pertanyaan.create');
+            Route::post('/pertanyaan', [KesiswaanController::class, 'pertanyaanStore'])->name('pertanyaan.store');
+            Route::get('/pertanyaan/{id}/edit', [KesiswaanController::class, 'pertanyaanEdit'])->name('pertanyaan.edit');
+            Route::put('/pertanyaan/{id}', [KesiswaanController::class, 'pertanyaanUpdate'])->name('pertanyaan.update');
+            Route::delete('/pertanyaan/{id}', [KesiswaanController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
+        });
+
+        // Pertanyaan survei aspek kurikulum: kurikulum, admin
+        Route::middleware(SurveiRole::class.':kurikulum,admin')->prefix('kurikulum')->name('kurikulum.')->group(function () {
+            Route::get('/pertanyaan', [KurikulumController::class, 'pertanyaanIndex'])->name('pertanyaan');
+            Route::get('/pertanyaan/tambah', [KurikulumController::class, 'pertanyaanCreate'])->name('pertanyaan.create');
+            Route::post('/pertanyaan', [KurikulumController::class, 'pertanyaanStore'])->name('pertanyaan.store');
+            Route::get('/pertanyaan/{id}/edit', [KurikulumController::class, 'pertanyaanEdit'])->name('pertanyaan.edit');
+            Route::put('/pertanyaan/{id}', [KurikulumController::class, 'pertanyaanUpdate'])->name('pertanyaan.update');
+            Route::delete('/pertanyaan/{id}', [KurikulumController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
         });
 
         // Partisipasi dan rata-rata skor: admin, kepsek, humas

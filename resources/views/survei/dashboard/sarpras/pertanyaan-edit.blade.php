@@ -61,7 +61,7 @@
                 </label>
                 <select id="jenis" name="jenis" required
                         class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-smanda-green dark:text-white">
-                    <option value="Skala" {{ old('jenis', $pertanyaan->jenis) === 'Skala' ? 'selected' : '' }}>Skala Nilai 1 s/d 5</option>
+                    <option value="Skala" {{ old('jenis', $pertanyaan->jenis) === 'Skala' ? 'selected' : '' }}>Skala Nilai 1 s/d 4</option>
                     <option value="Esai" {{ old('jenis', $pertanyaan->jenis) === 'Esai' ? 'selected' : '' }}>Esai / Isian Terbuka</option>
                 </select>
             </div>
