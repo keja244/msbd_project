@@ -3,12 +3,19 @@
 namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SurveiRole;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class PeriodeController extends Controller
+class PeriodeController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [SurveiRole::class . ':admin,humas'];
+    }
+
     public function index()
     {
         $periode = DB::table('survei')
@@ -37,6 +44,7 @@ class PeriodeController extends Controller
     {
         $data = $this->validasiPeriode($request);
         $relasi = $this->validasiRelasi($request);
+        $this->pastikanStatusPeriodeBaru($request);
 
         DB::transaction(function () use ($data, $relasi) {
             $data['created_at'] = now();
@@ -106,6 +114,8 @@ class PeriodeController extends Controller
 
         $data = $this->validasiPeriode($request);
         $relasi = $this->validasiRelasi($request);
+        $this->pastikanBolehAktifkan($request, $periodeData->status);
+        $this->pastikanFieldAktifTidakBerubah($request, $periodeData, $data);
 
         DB::transaction(function () use ($id, $data, $relasi) {
             $data['updated_at'] = now();
@@ -114,11 +124,7 @@ class PeriodeController extends Controller
                 ->where('survei_id', $id)
                 ->update($data);
 
-            DB::table('aspek_kategori')
-                ->where('survei_id', $id)
-                ->delete();
-
-            $this->simpanRelasi($id, $relasi);
+            $this->perbaruiRelasi($id, $relasi);
         });
 
         return redirect()
@@ -139,6 +145,90 @@ class PeriodeController extends Controller
         return redirect()
             ->route('survei.dashboard.periode.index')
             ->with('success', 'Periode survei berhasil dihapus.');
+    }
+
+    /**
+     * Hanya Super Admin yang boleh mengaktifkan periode survei.
+     * - store: non-admin dilarang membuat periode berstatus Aktif.
+     * - update: non-admin boleh mempertahankan status Aktif periode yang
+     *   sudah Aktif (bukan aktivasi), tapi tidak boleh mengubah periode
+     *   Selesai/Arsip menjadi Aktif.
+     */
+    private function pastikanBolehAktifkan(Request $request, ?string $statusLama = null): void
+    {
+        if ($request->session()->get('survei.role') === 'admin') {
+            return;
+        }
+
+        // Mempertahankan status Aktif pada periode yang sudah Aktif bukan
+        // aktivasi baru; selain itu, non-admin dilarang menetapkan Aktif.
+        if ($request->input('status') === 'Aktif' && $statusLama !== 'Aktif') {
+            throw ValidationException::withMessages([
+                'status' => 'Hanya Super Admin yang dapat mengaktifkan periode survei.',
+            ]);
+        }
+    }
+
+    /**
+     * Periode baru oleh non-admin (Humas) wajib berstatus Arsip:
+     * aktivasi (Aktif) dan penutupan (Selesai) adalah kewenangan Super Admin.
+     */
+    private function pastikanStatusPeriodeBaru(Request $request): void
+    {
+        if ($request->session()->get('survei.role') === 'admin') {
+            return;
+        }
+
+        $status = $request->input('status');
+
+        if ($status === 'Aktif') {
+            throw ValidationException::withMessages([
+                'status' => 'Hanya Super Admin yang dapat mengaktifkan periode survei.',
+            ]);
+        }
+
+        if ($status !== 'Arsip') {
+            throw ValidationException::withMessages([
+                'status' => 'Periode baru yang dibuat Humas harus berstatus Arsip. '
+                    . 'Perubahan status lain merupakan kewenangan Super Admin.',
+            ]);
+        }
+    }
+
+    /**
+     * Periode berstatus Aktif: non-admin (Humas) hanya boleh mengubah
+     * judul_survei, tahun_ajaran, dan semester. Tanggal, skala, dan faktor
+     * konversi menentukan jendela aktif dan perhitungan IKM — perubahannya
+     * khusus Super Admin. Field terlarang ditolak eksplisit, bukan diabaikan.
+     */
+    private function pastikanFieldAktifTidakBerubah(Request $request, object $periodeLama, array $data): void
+    {
+        if ($request->session()->get('survei.role') === 'admin' || $periodeLama->status !== 'Aktif') {
+            return;
+        }
+
+        $terlarang = [];
+        foreach (['tanggal_mulai', 'tanggal_selesai'] as $f) {
+            if ((string) $data[$f] !== (string) $periodeLama->$f) {
+                $terlarang[] = $f;
+            }
+        }
+        foreach (['skala_min', 'skala_max'] as $f) {
+            if ((int) $data[$f] !== (int) $periodeLama->$f) {
+                $terlarang[] = $f;
+            }
+        }
+        if ((float) $data['faktor_konversi'] !== (float) $periodeLama->faktor_konversi) {
+            $terlarang[] = 'faktor_konversi';
+        }
+
+        if ($terlarang) {
+            throw ValidationException::withMessages([
+                $terlarang[0] => 'Hanya Super Admin yang dapat mengubah ' . implode(', ', $terlarang)
+                    . ' pada periode yang sedang Aktif. Humas hanya dapat mengubah judul, '
+                    . 'tahun ajaran, semester, dan menurunkan status (Selesai/Arsip).',
+            ]);
+        }
     }
 
     private function validasiPeriode(Request $request)
@@ -217,6 +307,130 @@ class PeriodeController extends Controller
         }
 
         return $relasi;
+    }
+
+    /**
+     * Perbarui relasi aspek_kategori menggunakan diff terhadap relasi lama,
+     * bukan DELETE seluruh baris diikuti INSERT ulang.
+     *
+     * Alasan: tabel pertanyaan memiliki FK komposit (aspek_id, survei_id)
+     * menuju aspek_kategori dengan ON DELETE RESTRICT
+     * (fk_pertanyaan_aspek_survei). Menghapus relasi yang masih dipakai
+     * pertanyaan menghasilkan SQLSTATE 23000 / MySQL 1451, sehingga setiap
+     * update periode berpertanyaan gagal pada mekanisme lama. Relasi yang
+     * tidak berubah juga mempertahankan ID barisnya.
+     *
+     * Identitas relasi adalah pasangan (aspek_id, survei_id); constraint
+     * uq_aspek_survei menjamin satu pasangan hanya memiliki satu baris,
+     * sehingga perubahan kategori dilakukan in-place pada baris tersebut.
+     */
+    private function perbaruiRelasi(int $surveiId, array $relasi): void
+    {
+        $lama = DB::table('aspek_kategori')
+            ->where('survei_id', $surveiId)
+            ->get()
+            ->keyBy('aspek_id')
+            ->all();
+
+        // uq_aspek_survei hanya mengizinkan satu baris per aspek per survei:
+        // lebih dari satu kategori berbeda untuk aspek yang sama tidak
+        // dapat disimpan dan harus ditolak sebelum menulis apa pun.
+        $baru = [];
+        foreach ($relasi as $item) {
+            $aspekId = (int) $item['aspek_id'];
+            $kategoriId = $item['kategori_id'];
+
+            if (array_key_exists($aspekId, $baru)
+                && !$this->kategoriSama($baru[$aspekId], $kategoriId)
+            ) {
+                throw ValidationException::withMessages([
+                    'aspek_ids' => "Aspek ID {$aspekId} hanya boleh memiliki satu baris "
+                        . "kategori per periode (uq_aspek_survei).",
+                ]);
+            }
+
+            $baru[$aspekId] = $kategoriId;
+        }
+
+        $berubah = [];
+        $dihapus = [];
+        foreach ($lama as $aspekId => $barisLama) {
+            if (!array_key_exists($aspekId, $baru)) {
+                $dihapus[$aspekId] = $barisLama;
+
+                continue;
+            }
+
+            if (!$this->kategoriSama($barisLama->kategori_id, $baru[$aspekId])) {
+                $berubah[$aspekId] = $baru[$aspekId];
+            }
+        }
+
+        // Validasi penghapusan dilakukan sebelum menulis apa pun: aspek yang
+        // masih dipakai pertanyaan pada survei yang sama tidak boleh dilepas
+        // karena FK fk_pertanyaan_aspek_survei bersifat RESTRICT.
+        $ditolak = [];
+        foreach (array_keys($dihapus) as $aspekId) {
+            $dipakai = DB::table('pertanyaan')
+                ->where('survei_id', $surveiId)
+                ->where('aspek_id', $aspekId)
+                ->count();
+
+            if ($dipakai > 0) {
+                $ditolak[] = "Aspek ID {$aspekId} masih digunakan {$dipakai} pertanyaan.";
+            }
+        }
+
+        if ($ditolak !== []) {
+            throw ValidationException::withMessages([
+                'aspek_ids' => 'Relasi aspek tidak dapat dihapus karena masih digunakan '
+                    . 'pertanyaan: ' . implode(' ', $ditolak)
+                    . ' Hapus atau pindahkan pertanyaan terkait terlebih dahulu.',
+            ]);
+        }
+
+        // Kategori berubah, aspek tetap: update in-place agar ID baris stabil.
+        foreach ($berubah as $aspekId => $kategoriId) {
+            DB::table('aspek_kategori')
+                ->where('survei_id', $surveiId)
+                ->where('aspek_id', $aspekId)
+                ->update(['kategori_id' => $kategoriId]);
+        }
+
+        // Relasi baru: insert hanya pasangan yang belum ada.
+        foreach ($baru as $aspekId => $kategoriId) {
+            if (array_key_exists($aspekId, $lama)) {
+                continue;
+            }
+
+            DB::table('aspek_kategori')->insert([
+                'aspek_id' => $aspekId,
+                'survei_id' => $surveiId,
+                'kategori_id' => $kategoriId,
+            ]);
+        }
+
+        // Relasi lepas: delete hanya baris yang terbukti tidak dipakai.
+        foreach (array_keys($dihapus) as $aspekId) {
+            DB::table('aspek_kategori')
+                ->where('survei_id', $surveiId)
+                ->where('aspek_id', $aspekId)
+                ->delete();
+        }
+    }
+
+    /**
+     * Perbandingan kategori_id yang aman terhadap NULL:
+     * NULL berarti berlaku untuk semua kategori, sehingga NULL ke nilai
+     * atau nilai ke NULL dianggap perubahan, bukan kesamaan.
+     */
+    private function kategoriSama($a, $b): bool
+    {
+        if ($a === null || $b === null) {
+            return $a === null && $b === null;
+        }
+
+        return (int) $a === (int) $b;
     }
 
     private function simpanRelasi($surveiId, array $relasi)
