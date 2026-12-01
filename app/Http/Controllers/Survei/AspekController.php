@@ -3,12 +3,19 @@
 namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SurveiRole;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class AspekController extends Controller
+class AspekController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [SurveiRole::class . ':admin'];
+    }
+
     // Mengambil daftar divisi yang boleh mengelola pertanyaan.
     private function daftarRolePengelola()
     {

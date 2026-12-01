@@ -38,6 +38,16 @@ class PertanyaanController extends Controller
             ->all();
     }
 
+    // Sumber tabel pertanyaan sesuai role: tiga role divisi membaca dan
+    // menulis melalui view aspeknya (SIUD di level database, kolom identik
+    // dengan tabel dasar); role lain tetap tabel dasar pertanyaan.
+    // Pemetaan eksplisit dari role session, bukan input pengguna; validasi
+    // aspek tetap berdasar role_aspek, bukan CHECK OPTION view.
+    private function sumberPertanyaan(): string
+    {
+        return HasilController::sumberPertanyaanDivisi() ?? 'pertanyaan';
+    }
+
     // Memastikan aspek terdaftar pada periode survei.
     private function validasiAspekSurvei(int $aspekId, int $surveiId): void
     {
@@ -63,7 +73,7 @@ class PertanyaanController extends Controller
     {
         $aspekIds = $this->aspekIdsPengelola();
 
-        $pertanyaan = DB::table('pertanyaan as p')
+        $pertanyaan = DB::table($this->sumberPertanyaan() . ' as p')
             ->join('survei as s', 's.survei_id', '=', 'p.survei_id')
             ->join('aspek as a', 'a.aspek_id', '=', 'p.aspek_id')
             ->whereIn('p.aspek_id', $aspekIds)
@@ -127,7 +137,7 @@ class PertanyaanController extends Controller
         $data['created_at'] = now();
         $data['updated_at'] = now();
 
-        DB::table('pertanyaan')->insert($data);
+        DB::table($this->sumberPertanyaan())->insert($data);
 
         return redirect()
             ->route('survei.dashboard.pertanyaan.index')
@@ -138,7 +148,7 @@ class PertanyaanController extends Controller
     {
         $aspekIds = $this->aspekIdsPengelola();
 
-        $pertanyaanData = DB::table('pertanyaan')
+        $pertanyaanData = DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->whereIn('aspek_id', $aspekIds)
             ->whereNull('deleted_at')
@@ -174,7 +184,7 @@ class PertanyaanController extends Controller
     {
         $aspekIds = $this->aspekIdsPengelola();
 
-        $pertanyaanData = DB::table('pertanyaan')
+        $pertanyaanData = DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->whereIn('aspek_id', $aspekIds)
             ->whereNull('deleted_at')
@@ -199,7 +209,7 @@ class PertanyaanController extends Controller
         $data['aktif'] = $request->boolean('aktif');
         $data['updated_at'] = now();
 
-        DB::table('pertanyaan')
+        DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->update($data);
 
@@ -212,7 +222,7 @@ class PertanyaanController extends Controller
     {
         $aspekIds = $this->aspekIdsPengelola();
 
-        $pertanyaan = DB::table('pertanyaan')
+        $pertanyaan = DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->whereIn('aspek_id', $aspekIds)
             ->whereNull('deleted_at')
@@ -220,7 +230,7 @@ class PertanyaanController extends Controller
 
         abort_if(!$pertanyaan, 404);
 
-        DB::table('pertanyaan')
+        DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->update([
                 'deleted_at' => now(),

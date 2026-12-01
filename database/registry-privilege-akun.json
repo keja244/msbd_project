@@ -1,0 +1,1690 @@
+{
+    "keterangan": "Registri privilege akun MySQL per-role proyek msbd_project. Snapshot pra-M1 diambil sebelum migration M1 dijalankan. Diperluas tahap M2 (grant humas) dan pencabutan EXECUTE sp_ambil_saran_per_aspek.",
+    "database": "msbd_project",
+    "pra_m1": {
+        "dicatat_pada": "2026-11-30T18:29:32+00:00",
+        "akun": {
+            "u_siswa@localhost": {
+                "db_level_select": [],
+                "tabel_select": [
+                    "aspek",
+                    "berita",
+                    "berita_foto",
+                    "ekskul_aktivitas",
+                    "ekskul_galeri",
+                    "ekskul_master",
+                    "kategori_responden",
+                    "pertanyaan",
+                    "pertanyaan_opsi",
+                    "prestasi",
+                    "survei",
+                    "v_hasil_survei_publik",
+                    "v_inventaris_sarpras_aktif"
+                ],
+                "kolom_select": [],
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`berita_foto` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`berita` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_aktivitas` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_galeri` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_master` TO `u_siswa`@`localhost`",
+                    "GRANT INSERT ON `msbd_project`.`jawaban` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`kategori_responden` TO `u_siswa`@`localhost`",
+                    "GRANT INSERT ON `msbd_project`.`partisipasi` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`pertanyaan_opsi` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`pertanyaan` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`prestasi` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_publik` TO `u_siswa`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_inventaris_sarpras_aktif` TO `u_siswa`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_submit_partisipasi_mixed` TO `u_siswa`@`localhost`"
+                ]
+            },
+            "u_guru_tendik@localhost": {
+                "db_level_select": [],
+                "tabel_select": [
+                    "aspek",
+                    "berita",
+                    "berita_foto",
+                    "ekskul_aktivitas",
+                    "ekskul_galeri",
+                    "ekskul_master",
+                    "kategori_responden",
+                    "pertanyaan",
+                    "pertanyaan_opsi",
+                    "prestasi",
+                    "survei",
+                    "v_hasil_survei_publik",
+                    "v_inventaris_sarpras_aktif"
+                ],
+                "kolom_select": [],
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`berita_foto` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`berita` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_aktivitas` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_galeri` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_master` TO `u_guru_tendik`@`localhost`",
+                    "GRANT INSERT ON `msbd_project`.`jawaban` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`kategori_responden` TO `u_guru_tendik`@`localhost`",
+                    "GRANT INSERT ON `msbd_project`.`partisipasi` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`pertanyaan_opsi` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`pertanyaan` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`prestasi` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_publik` TO `u_guru_tendik`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_inventaris_sarpras_aktif` TO `u_guru_tendik`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_submit_partisipasi_mixed` TO `u_guru_tendik`@`localhost`"
+                ]
+            },
+            "u_masyarakat@localhost": {
+                "db_level_select": [],
+                "tabel_select": [
+                    "aspek",
+                    "berita",
+                    "berita_foto",
+                    "ekskul_aktivitas",
+                    "ekskul_galeri",
+                    "ekskul_master",
+                    "kategori_responden",
+                    "pertanyaan",
+                    "pertanyaan_opsi",
+                    "prestasi",
+                    "survei",
+                    "v_hasil_survei_publik",
+                    "v_inventaris_sarpras_aktif"
+                ],
+                "kolom_select": [],
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`berita_foto` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`berita` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_aktivitas` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_galeri` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`ekskul_master` TO `u_masyarakat`@`localhost`",
+                    "GRANT INSERT ON `msbd_project`.`jawaban` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`kategori_responden` TO `u_masyarakat`@`localhost`",
+                    "GRANT INSERT ON `msbd_project`.`partisipasi` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`pertanyaan_opsi` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`pertanyaan` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`prestasi` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_publik` TO `u_masyarakat`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_inventaris_sarpras_aktif` TO `u_masyarakat`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_submit_partisipasi_mixed` TO `u_masyarakat`@`localhost`"
+                ]
+            }
+        }
+    },
+    "m1": {
+        "status": "dijalankan",
+        "delta_ditambahkan": [
+            {
+                "tabel": "aspek_kategori",
+                "kolom": [
+                    "*"
+                ],
+                "akun": "u_siswa@localhost"
+            },
+            {
+                "tabel": "aspek_kategori",
+                "kolom": [
+                    "*"
+                ],
+                "akun": "u_guru_tendik@localhost"
+            },
+            {
+                "tabel": "aspek_kategori",
+                "kolom": [
+                    "*"
+                ],
+                "akun": "u_masyarakat@localhost"
+            },
+            {
+                "tabel": "siswa",
+                "kolom": [
+                    "siswa_id",
+                    "user_id"
+                ],
+                "akun": "u_siswa@localhost"
+            },
+            {
+                "tabel": "guru_tendik",
+                "kolom": [
+                    "tendik_id",
+                    "user_id"
+                ],
+                "akun": "u_guru_tendik@localhost"
+            },
+            {
+                "tabel": "partisipasi",
+                "kolom": [
+                    "survei_id",
+                    "siswa_id",
+                    "guru_tendik_id",
+                    "identitas_hash"
+                ],
+                "akun": "u_siswa@localhost"
+            },
+            {
+                "tabel": "partisipasi",
+                "kolom": [
+                    "survei_id",
+                    "siswa_id",
+                    "guru_tendik_id",
+                    "identitas_hash"
+                ],
+                "akun": "u_guru_tendik@localhost"
+            },
+            {
+                "tabel": "partisipasi",
+                "kolom": [
+                    "survei_id",
+                    "siswa_id",
+                    "guru_tendik_id",
+                    "identitas_hash"
+                ],
+                "akun": "u_masyarakat@localhost"
+            }
+        ],
+        "dijalankan_pada": "2026-12-01T01:39:08+07:00",
+        "pra_grants_saat_eksekusi": {
+            "u_siswa@localhost": {
+                "tabel_select": [
+                    "aspek",
+                    "berita",
+                    "berita_foto",
+                    "ekskul_aktivitas",
+                    "ekskul_galeri",
+                    "ekskul_master",
+                    "kategori_responden",
+                    "pertanyaan",
+                    "pertanyaan_opsi",
+                    "prestasi",
+                    "survei",
+                    "v_hasil_survei_publik",
+                    "v_inventaris_sarpras_aktif"
+                ],
+                "kolom_select": []
+            },
+            "u_guru_tendik@localhost": {
+                "tabel_select": [
+                    "aspek",
+                    "berita",
+                    "berita_foto",
+                    "ekskul_aktivitas",
+                    "ekskul_galeri",
+                    "ekskul_master",
+                    "kategori_responden",
+                    "pertanyaan",
+                    "pertanyaan_opsi",
+                    "prestasi",
+                    "survei",
+                    "v_hasil_survei_publik",
+                    "v_inventaris_sarpras_aktif"
+                ],
+                "kolom_select": []
+            },
+            "u_masyarakat@localhost": {
+                "tabel_select": [
+                    "aspek",
+                    "berita",
+                    "berita_foto",
+                    "ekskul_aktivitas",
+                    "ekskul_galeri",
+                    "ekskul_master",
+                    "kategori_responden",
+                    "pertanyaan",
+                    "pertanyaan_opsi",
+                    "prestasi",
+                    "survei",
+                    "v_hasil_survei_publik",
+                    "v_inventaris_sarpras_aktif"
+                ],
+                "kolom_select": []
+            }
+        }
+    },
+    "pra_m2": {
+        "dicatat_pada": "2026-12-01T04:18:04+00:00",
+        "akun": {
+            "u_humas@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "berita": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "berita_foto": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "guru_tendik": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "pertanyaan": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select"
+                    ],
+                    "survei": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "v_analisis_target_partisipasi_survei": [
+                        "Select"
+                    ],
+                    "v_ikm_both_per_kategori": [
+                        "Select"
+                    ],
+                    "v_ranking_aspek_ikm": [
+                        "Select"
+                    ],
+                    "v_rekap_ikm_both": [
+                        "Select"
+                    ],
+                    "v_rekap_predikat_mutu_survei": [
+                        "Select"
+                    ],
+                    "v_rekap_rata_rata_ikm_per_aspek": [
+                        "Select"
+                    ],
+                    "v_ringkasan_progres_survei": [
+                        "Select"
+                    ],
+                    "v_statistik_partisipasi_responden": [
+                        "Select"
+                    ]
+                },
+                "kolom_priv": [],
+                "procs_priv": {
+                    "sp_ambil_saran_per_aspek": {
+                        "tipe": "PROCEDURE",
+                        "priv": [
+                            "Execute"
+                        ]
+                    },
+                    "sp_arsip_berita_kadaluarsa": {
+                        "tipe": "PROCEDURE",
+                        "priv": [
+                            "Execute"
+                        ]
+                    },
+                    "sp_rekap_nilai_ikm": {
+                        "tipe": "PROCEDURE",
+                        "priv": [
+                            "Execute"
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "m2": {
+        "status": "dijalankan",
+        "delta_ditambahkan": [
+            {
+                "tabel": "pertanyaan",
+                "kolom": null,
+                "priv": [
+                    "Insert",
+                    "Update"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "target_partisipasi",
+                "kolom": null,
+                "priv": [
+                    "Select",
+                    "Insert",
+                    "Update"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "roles",
+                "kolom": null,
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "role_aspek",
+                "kolom": null,
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "jawaban",
+                "kolom": [
+                    "jawaban_id",
+                    "partisipasi_id",
+                    "pertanyaan_id",
+                    "survei_id",
+                    "skor"
+                ],
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "partisipasi",
+                "kolom": [
+                    "partisipasi_id",
+                    "survei_id",
+                    "kategori_id",
+                    "jenis_responden_eksternal",
+                    "tanggal_isi"
+                ],
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_humas@localhost"
+            }
+        ],
+        "dijalankan_pada": "2026-12-01T11:25:01+07:00",
+        "pra_grants_saat_eksekusi": {
+            "u_humas@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "berita": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "berita_foto": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "guru_tendik": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "pertanyaan": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select"
+                    ],
+                    "survei": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "v_analisis_target_partisipasi_survei": [
+                        "Select"
+                    ],
+                    "v_ikm_both_per_kategori": [
+                        "Select"
+                    ],
+                    "v_ranking_aspek_ikm": [
+                        "Select"
+                    ],
+                    "v_rekap_ikm_both": [
+                        "Select"
+                    ],
+                    "v_rekap_predikat_mutu_survei": [
+                        "Select"
+                    ],
+                    "v_rekap_rata_rata_ikm_per_aspek": [
+                        "Select"
+                    ],
+                    "v_ringkasan_progres_survei": [
+                        "Select"
+                    ],
+                    "v_statistik_partisipasi_responden": [
+                        "Select"
+                    ]
+                },
+                "kolom_priv": []
+            }
+        }
+    },
+    "revoke_sp_saran": {
+        "status": "dijalankan",
+        "delta": true,
+        "pra_execute": true,
+        "dieksekusi_pada": "2026-12-01T11:28:57+07:00"
+    },
+    "pra_m3": {
+        "dicatat_pada": "2026-12-01T05:23:20+00:00",
+        "akun": {
+            "u_sarpras@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "sarana_prasarana": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_sarpras": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_sarpras": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ]
+                },
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`pertanyaan_opsi` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`sarana_prasarana` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_sarpras` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_inventaris_sarpras_aktif` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`v_pertanyaan_sarpras` TO `u_sarpras`@`localhost`"
+                ]
+            },
+            "u_kesiswaan@localhost": {
+                "tabel_priv": {
+                    "alumni": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "aspek": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi_siswa": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_direktori_siswa_aktif_lengkap": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_klasifikasi_prestasi_siswa_advanced": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kesiswaan": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekapitulasi_prestasi_per_siswa": [
+                        "Select"
+                    ]
+                },
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE ON `msbd_project`.`alumni` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`pertanyaan_opsi` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`prestasi_siswa` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`prestasi` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE ON `msbd_project`.`siswa` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_direktori_siswa_aktif_lengkap` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_kesiswaan` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_klasifikasi_prestasi_siswa_advanced` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`v_pertanyaan_kesiswaan` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_rekapitulasi_prestasi_per_siswa` TO `u_kesiswaan`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_buat_akun_otomatis_siswa` TO `u_kesiswaan`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_laporan_prestasi_sekolah` TO `u_kesiswaan`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_mutasi_siswa_ke_alumni` TO `u_kesiswaan`@`localhost`"
+                ]
+            },
+            "u_kurikulum@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "guru_tendik": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kurikulum": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kurikulum": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekap_jumlah_siswa_per_kelas": [
+                        "Select"
+                    ]
+                },
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`guru_tendik` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`pertanyaan_opsi` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE ON `msbd_project`.`siswa` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_kurikulum` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`v_pertanyaan_kurikulum` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_rekap_jumlah_siswa_per_kelas` TO `u_kurikulum`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_cek_status_kelulusan_siswa` TO `u_kurikulum`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_mutasi_siswa_lulus` TO `u_kurikulum`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_proses_kenaikan_tingkat_kelas` TO `u_kurikulum`@`localhost`",
+                    "GRANT EXECUTE ON FUNCTION `msbd_project`.`fn_hitung_jumlah_siswa_per_kelas` TO `u_kurikulum`@`localhost`"
+                ]
+            }
+        }
+    },
+    "m3": {
+        "status": "dijalankan",
+        "delta_ditambahkan": [
+            {
+                "tabel": "aspek_kategori",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_sarpras@localhost"
+            },
+            {
+                "tabel": "aspek_kategori",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kesiswaan@localhost"
+            },
+            {
+                "tabel": "aspek_kategori",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kurikulum@localhost"
+            },
+            {
+                "tabel": "roles",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_sarpras@localhost"
+            },
+            {
+                "tabel": "roles",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kesiswaan@localhost"
+            },
+            {
+                "tabel": "roles",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kurikulum@localhost"
+            },
+            {
+                "tabel": "role_aspek",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_sarpras@localhost"
+            },
+            {
+                "tabel": "role_aspek",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kesiswaan@localhost"
+            },
+            {
+                "tabel": "role_aspek",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kurikulum@localhost"
+            }
+        ],
+        "dijalankan_pada": "2026-12-01T12:29:22+07:00",
+        "pra_grants_saat_eksekusi": {
+            "u_sarpras@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "sarana_prasarana": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_sarpras": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_sarpras": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ]
+                }
+            },
+            "u_kesiswaan@localhost": {
+                "tabel_priv": {
+                    "alumni": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "aspek": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi_siswa": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_direktori_siswa_aktif_lengkap": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_klasifikasi_prestasi_siswa_advanced": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kesiswaan": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekapitulasi_prestasi_per_siswa": [
+                        "Select"
+                    ]
+                }
+            },
+            "u_kurikulum@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "guru_tendik": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kurikulum": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kurikulum": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekap_jumlah_siswa_per_kelas": [
+                        "Select"
+                    ]
+                }
+            }
+        }
+    },
+    "pra_m3b": {
+        "dicatat_pada": "2026-12-01T05:43:51+00:00",
+        "view_rencana": [
+            "v_jawaban_sarpras",
+            "v_jawaban_kesiswaan",
+            "v_jawaban_kurikulum"
+        ],
+        "view_sudah_ada": [],
+        "akun": {
+            "u_sarpras@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "sarana_prasarana": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_sarpras": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_sarpras": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ]
+                },
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek_kategori` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`pertanyaan_opsi` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`role_aspek` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`roles` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`sarana_prasarana` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_sarpras` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_inventaris_sarpras_aktif` TO `u_sarpras`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`v_pertanyaan_sarpras` TO `u_sarpras`@`localhost`"
+                ]
+            },
+            "u_kesiswaan@localhost": {
+                "tabel_priv": {
+                    "alumni": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi_siswa": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_direktori_siswa_aktif_lengkap": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_klasifikasi_prestasi_siswa_advanced": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kesiswaan": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekapitulasi_prestasi_per_siswa": [
+                        "Select"
+                    ]
+                },
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE ON `msbd_project`.`alumni` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek_kategori` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`pertanyaan_opsi` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`prestasi_siswa` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`prestasi` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`role_aspek` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`roles` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE ON `msbd_project`.`siswa` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_direktori_siswa_aktif_lengkap` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_kesiswaan` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_klasifikasi_prestasi_siswa_advanced` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`v_pertanyaan_kesiswaan` TO `u_kesiswaan`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_rekapitulasi_prestasi_per_siswa` TO `u_kesiswaan`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_buat_akun_otomatis_siswa` TO `u_kesiswaan`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_laporan_prestasi_sekolah` TO `u_kesiswaan`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_mutasi_siswa_ke_alumni` TO `u_kesiswaan`@`localhost`"
+                ]
+            },
+            "u_kurikulum@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "guru_tendik": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kurikulum": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kurikulum": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekap_jumlah_siswa_per_kelas": [
+                        "Select"
+                    ]
+                },
+                "show_grants": [
+                    "GRANT USAGE ON *.* TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek_kategori` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`aspek` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`guru_tendik` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`pertanyaan_opsi` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`role_aspek` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`roles` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE ON `msbd_project`.`siswa` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`survei` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_hasil_survei_kurikulum` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `msbd_project`.`v_pertanyaan_kurikulum` TO `u_kurikulum`@`localhost`",
+                    "GRANT SELECT ON `msbd_project`.`v_rekap_jumlah_siswa_per_kelas` TO `u_kurikulum`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_cek_status_kelulusan_siswa` TO `u_kurikulum`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_mutasi_siswa_lulus` TO `u_kurikulum`@`localhost`",
+                    "GRANT EXECUTE ON PROCEDURE `msbd_project`.`sp_proses_kenaikan_tingkat_kelas` TO `u_kurikulum`@`localhost`",
+                    "GRANT EXECUTE ON FUNCTION `msbd_project`.`fn_hitung_jumlah_siswa_per_kelas` TO `u_kurikulum`@`localhost`"
+                ]
+            }
+        }
+    },
+    "m3b": {
+        "status": "dijalankan",
+        "delta_ditambahkan": [
+            {
+                "tipe": "view",
+                "nama": "v_jawaban_sarpras",
+                "aspek_id": 4,
+                "akun": "u_sarpras@localhost",
+                "fingerprint": "{\"view_definition\":\"select `j`.`jawaban_id` AS `jawaban_id`,`j`.`partisipasi_id` AS `partisipasi_id`,`j`.`pertanyaan_id` AS `pertanyaan_id`,`j`.`survei_id` AS `survei_id`,`j`.`skor` AS `skor`,`pa`.`kategori_id` AS `kategori_id`,`pa`.`jenis_responden_eksternal` AS `jenis_responden_eksternal` from ((`msbd_project`.`jawaban` `j` join `msbd_project`.`pertanyaan` `p` on(((`p`.`pertanyaan_id` = `j`.`pertanyaan_id`) and (`p`.`aspek_id` = 4)))) join `msbd_project`.`partisipasi` `pa` on((`pa`.`partisipasi_id` = `j`.`partisipasi_id`)))\",\"definer\":\"root@localhost\",\"security_type\":\"DEFINER\",\"check_option\":\"NONE\",\"is_updatable\":\"YES\"}"
+            },
+            {
+                "tipe": "grant",
+                "nama": "v_jawaban_sarpras",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_sarpras@localhost"
+            },
+            {
+                "tipe": "view",
+                "nama": "v_jawaban_kesiswaan",
+                "aspek_id": 5,
+                "akun": "u_kesiswaan@localhost",
+                "fingerprint": "{\"view_definition\":\"select `j`.`jawaban_id` AS `jawaban_id`,`j`.`partisipasi_id` AS `partisipasi_id`,`j`.`pertanyaan_id` AS `pertanyaan_id`,`j`.`survei_id` AS `survei_id`,`j`.`skor` AS `skor`,`pa`.`kategori_id` AS `kategori_id`,`pa`.`jenis_responden_eksternal` AS `jenis_responden_eksternal` from ((`msbd_project`.`jawaban` `j` join `msbd_project`.`pertanyaan` `p` on(((`p`.`pertanyaan_id` = `j`.`pertanyaan_id`) and (`p`.`aspek_id` = 5)))) join `msbd_project`.`partisipasi` `pa` on((`pa`.`partisipasi_id` = `j`.`partisipasi_id`)))\",\"definer\":\"root@localhost\",\"security_type\":\"DEFINER\",\"check_option\":\"NONE\",\"is_updatable\":\"YES\"}"
+            },
+            {
+                "tipe": "grant",
+                "nama": "v_jawaban_kesiswaan",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kesiswaan@localhost"
+            },
+            {
+                "tipe": "view",
+                "nama": "v_jawaban_kurikulum",
+                "aspek_id": 7,
+                "akun": "u_kurikulum@localhost",
+                "fingerprint": "{\"view_definition\":\"select `j`.`jawaban_id` AS `jawaban_id`,`j`.`partisipasi_id` AS `partisipasi_id`,`j`.`pertanyaan_id` AS `pertanyaan_id`,`j`.`survei_id` AS `survei_id`,`j`.`skor` AS `skor`,`pa`.`kategori_id` AS `kategori_id`,`pa`.`jenis_responden_eksternal` AS `jenis_responden_eksternal` from ((`msbd_project`.`jawaban` `j` join `msbd_project`.`pertanyaan` `p` on(((`p`.`pertanyaan_id` = `j`.`pertanyaan_id`) and (`p`.`aspek_id` = 7)))) join `msbd_project`.`partisipasi` `pa` on((`pa`.`partisipasi_id` = `j`.`partisipasi_id`)))\",\"definer\":\"root@localhost\",\"security_type\":\"DEFINER\",\"check_option\":\"NONE\",\"is_updatable\":\"YES\"}"
+            },
+            {
+                "tipe": "grant",
+                "nama": "v_jawaban_kurikulum",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kurikulum@localhost"
+            }
+        ],
+        "dijalankan_pada": "2026-12-01T15:20:52+07:00",
+        "pra_grants_saat_eksekusi": {
+            "u_sarpras@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "sarana_prasarana": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_sarpras": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ],
+                    "v_jawaban_sarpras": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_sarpras": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ]
+                }
+            },
+            "u_kesiswaan@localhost": {
+                "tabel_priv": {
+                    "alumni": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi_siswa": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_direktori_siswa_aktif_lengkap": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_jawaban_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_klasifikasi_prestasi_siswa_advanced": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kesiswaan": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekapitulasi_prestasi_per_siswa": [
+                        "Select"
+                    ]
+                }
+            },
+            "u_kurikulum@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "guru_tendik": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kurikulum": [
+                        "Select"
+                    ],
+                    "v_jawaban_kurikulum": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kurikulum": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekap_jumlah_siswa_per_kelas": [
+                        "Select"
+                    ]
+                }
+            }
+        }
+    },
+    "pra_m3b_kr": {
+        "dicatat_pada": "2026-12-01T15:21:14+07:00",
+        "tabel": "kategori_responden",
+        "akun": {
+            "u_sarpras@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "sarana_prasarana": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_sarpras": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ],
+                    "v_jawaban_sarpras": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_sarpras": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ]
+                }
+            },
+            "u_kesiswaan@localhost": {
+                "tabel_priv": {
+                    "alumni": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi_siswa": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_direktori_siswa_aktif_lengkap": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_jawaban_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_klasifikasi_prestasi_siswa_advanced": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kesiswaan": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekapitulasi_prestasi_per_siswa": [
+                        "Select"
+                    ]
+                }
+            },
+            "u_kurikulum@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "guru_tendik": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kurikulum": [
+                        "Select"
+                    ],
+                    "v_jawaban_kurikulum": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kurikulum": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekap_jumlah_siswa_per_kelas": [
+                        "Select"
+                    ]
+                }
+            }
+        }
+    },
+    "m3b_kr": {
+        "status": "dijalankan",
+        "siklus": 1,
+        "operasi": [
+            {
+                "akun": "u_sarpras@localhost",
+                "tabel": "kategori_responden",
+                "priv": [
+                    "Select"
+                ],
+                "status": "terverifikasi"
+            },
+            {
+                "akun": "u_kesiswaan@localhost",
+                "tabel": "kategori_responden",
+                "priv": [
+                    "Select"
+                ],
+                "status": "terverifikasi"
+            },
+            {
+                "akun": "u_kurikulum@localhost",
+                "tabel": "kategori_responden",
+                "priv": [
+                    "Select"
+                ],
+                "status": "terverifikasi"
+            }
+        ],
+        "delta_ditambahkan": [
+            {
+                "tipe": "grant",
+                "tabel": "kategori_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_sarpras@localhost"
+            },
+            {
+                "tipe": "grant",
+                "tabel": "kategori_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kesiswaan@localhost"
+            },
+            {
+                "tipe": "grant",
+                "tabel": "kategori_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_kurikulum@localhost"
+            }
+        ],
+        "dijalankan_pada": "2026-12-01T15:21:14+07:00",
+        "pra_grants_saat_eksekusi": {
+            "u_sarpras@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "sarana_prasarana": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_sarpras": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ],
+                    "v_jawaban_sarpras": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_sarpras": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ]
+                }
+            },
+            "u_kesiswaan@localhost": {
+                "tabel_priv": {
+                    "alumni": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "prestasi_siswa": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_direktori_siswa_aktif_lengkap": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_jawaban_kesiswaan": [
+                        "Select"
+                    ],
+                    "v_klasifikasi_prestasi_siswa_advanced": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kesiswaan": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekapitulasi_prestasi_per_siswa": [
+                        "Select"
+                    ]
+                }
+            },
+            "u_kurikulum@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "guru_tendik": [
+                        "Select"
+                    ],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "siswa": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_kurikulum": [
+                        "Select"
+                    ],
+                    "v_jawaban_kurikulum": [
+                        "Select"
+                    ],
+                    "v_pertanyaan_kurikulum": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "v_rekap_jumlah_siswa_per_kelas": [
+                        "Select"
+                    ]
+                }
+            }
+        }
+    }
+}

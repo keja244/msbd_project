@@ -121,10 +121,39 @@
             : route('survei.dashboard.periode.store');
     @endphp
 
+    @php
+        $roleSaya = session('survei.role');
+        // Periode Aktif: non-admin (Humas) hanya boleh mengubah judul,
+        // tahun ajaran, semester, dan menurunkan status.
+        $kunciAktif = $edit
+            && $roleSaya !== 'admin'
+            && ($periodeData->status ?? '') === 'Aktif';
+
+        $statusTersedia = ['Aktif', 'Selesai', 'Arsip'];
+        if ($roleSaya !== 'admin') {
+            if ($edit && ($periodeData->status ?? '') === 'Aktif') {
+                // Memelihara status Aktif atau menurunkannya; aktivasi baru tetap terlarang (server-side).
+                $statusTersedia = ['Aktif', 'Selesai', 'Arsip'];
+            } elseif ($edit) {
+                $statusTersedia = ['Selesai', 'Arsip'];
+            } else {
+                $statusTersedia = ['Arsip'];
+            }
+        }
+    @endphp
+
     <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6">
         <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
             {{ $edit ? 'Edit Periode Survei' : 'Tambah Periode Survei' }}
         </h2>
+
+        @if($kunciAktif)
+            <div class="mb-6 rounded-xl bg-amber-100 text-amber-800 p-4 text-sm">
+                Periode ini sedang <strong>Aktif</strong>. Tanggal mulai/selesai, skala, dan faktor
+                konversi hanya dapat diubah oleh Super Admin. Humas dapat mengubah judul, tahun
+                ajaran, semester, dan menurunkan status (Selesai/Arsip).
+            </div>
+        @endif
 
         <form action="{{ $action }}" method="POST" class="space-y-5">
             @csrf
@@ -171,16 +200,16 @@
                     <label class="block text-sm font-medium mb-2">Tanggal Mulai</label>
                     <input type="date" name="tanggal_mulai"
                         value="{{ old('tanggal_mulai', $edit ? $periodeData->tanggal_mulai : '') }}"
-                        required
-                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3">
+                        required @readonly($kunciAktif)
+                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3 {{ $kunciAktif ? 'bg-gray-100 dark:bg-gray-600' : '' }}">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium mb-2">Tanggal Selesai</label>
                     <input type="date" name="tanggal_selesai"
                         value="{{ old('tanggal_selesai', $edit ? $periodeData->tanggal_selesai : '') }}"
-                        required
-                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3">
+                        required @readonly($kunciAktif)
+                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3 {{ $kunciAktif ? 'bg-gray-100 dark:bg-gray-600' : '' }}">
                 </div>
             </div>
 
@@ -188,9 +217,11 @@
                 <label class="block text-sm font-medium mb-2">Status</label>
                 <select name="status" required
                     class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3">
-                    @foreach(['Aktif', 'Selesai', 'Arsip'] as $status)
+                    @foreach($statusTersedia as $status)
                         <option value="{{ $status }}"
-                            @selected(old('status', $edit ? $periodeData->status : 'Aktif') === $status)>
+                            @selected(old('status', $edit
+                                ? $periodeData->status
+                                : ($roleSaya === 'admin' ? 'Aktif' : 'Arsip')) === $status)>
                             {{ $status }}
                         </option>
                     @endforeach
@@ -215,24 +246,24 @@
                     <label class="block text-sm font-medium mb-2">Skala Minimum</label>
                     <input type="number" name="skala_min" min="1" max="10"
                         value="{{ old('skala_min', $edit ? $periodeData->skala_min : 1) }}"
-                        required
-                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3">
+                        required @readonly($kunciAktif)
+                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3 {{ $kunciAktif ? 'bg-gray-100 dark:bg-gray-600' : '' }}">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium mb-2">Skala Maksimum</label>
                     <input type="number" name="skala_max" min="2" max="10"
                         value="{{ old('skala_max', $edit ? $periodeData->skala_max : 4) }}"
-                        required
-                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3">
+                        required @readonly($kunciAktif)
+                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3 {{ $kunciAktif ? 'bg-gray-100 dark:bg-gray-600' : '' }}">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium mb-2">Faktor Konversi</label>
                     <input type="number" name="faktor_konversi" min="0.01" step="0.01"
                         value="{{ old('faktor_konversi', $edit ? $periodeData->faktor_konversi : 25) }}"
-                        required
-                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3">
+                        required @readonly($kunciAktif)
+                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 p-3 {{ $kunciAktif ? 'bg-gray-100 dark:bg-gray-600' : '' }}">
                 </div>
             </div>
 

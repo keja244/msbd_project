@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SurveiRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -16,7 +17,8 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = DB::table('users')
+        $user = DB::connection('mysql_auth')
+            ->table('users')
             ->join('roles', 'users.role_id', '=', 'roles.role_id')
             ->where('users.username', $data['username'])
             ->where('users.status', 'Aktif')
@@ -39,18 +41,10 @@ class AuthController extends Controller
                 ]);
         }
 
-        $role = match ($user->nama_role) {
-            'Super Admin' => 'admin',
-            'Humas' => 'humas',
-            'Sarpras' => 'sarpras',
-            'Kesiswaan' => 'kesiswaan',
-            'Kurikulum' => 'kurikulum',
-            'Ekstrakulikuler' => 'ekstrakurikuler',
-            'Siswa' => 'siswa',
-            'Masyarakat' => 'masyarakat',
-            'Guru dan Tendik' => 'guru_tendik',
-            default => null,
-        };
+        // Pemetaan nama_role (DB) -> role session. Role di luar daftar
+        // (mis. Ekstrakulikuler, khusus website sekolah) tidak punya akses
+        // ke modul survei.
+        $role = SurveiRole::roleDariNamaRole($user->nama_role);
 
         if (! $role) {
             return back()
@@ -88,7 +82,8 @@ class AuthController extends Controller
 
     private function roleGuruTendik(int $userId): string
     {
-        $jabatan = DB::table('guru_tendik')
+        $jabatan = DB::connection('mysql_auth')
+            ->table('guru_tendik')
             ->where('user_id', $userId)
             ->whereNull('deleted_at')
             ->value('jabatan');
