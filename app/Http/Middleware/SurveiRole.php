@@ -81,16 +81,17 @@ class SurveiRole
         $expected = self::roleDariNamaRole($user->nama_role);
 
         if ($expected === 'guru_tendik') {
-            $expected = $this->roleGuruTendik((int) $user->user_id);
+            $expected = self::roleGuruTendik((int) $user->user_id);
         }
 
         return $expected !== null && $expected === $role;
     }
 
     /**
-     * Pemetaan jabatan guru/tendik, identik dengan AuthController.
+     * Pemetaan jabatan guru/tendik. Dipakai bersama oleh AuthController
+     * dan middleware SurveiRole.
      */
-    private function roleGuruTendik(int $userId): ?string
+    public static function roleGuruTendik(int $userId): ?string
     {
         $jabatan = DB::connection('mysql_auth')
             ->table('guru_tendik')

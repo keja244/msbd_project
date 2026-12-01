@@ -83,30 +83,12 @@
                 </label>
                 <input id="username" name="username"
                     value="{{ old('username') }}"
+                    placeholder="Masukkan NIS, NIP, atau username"
                     autocomplete="username"
                     required
                     class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:outline-none focus:ring-2 focus:ring-smanda-green">
               </div>
 
-              <div id="pilihan-jabatan" class="mb-5 {{ old('username') === 'guru_tendik' ? '' : 'hidden' }}">
-                <label class="block text-xs font-bold mb-2">
-                    Pilih Jabatan
-                </label>
-
-                  <div class="grid grid-cols-2 gap-3">
-                      <label class="flex items-center gap-2 p-3 rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer">
-                          <input type="radio" name="jabatan" value="guru"
-                              {{ old('jabatan') === 'guru' ? 'checked' : '' }}>
-                          <span class="text-sm font-medium">Guru</span>
-                      </label>
-
-                      <label class="flex items-center gap-2 p-3 rounded-xl border border-gray-200 dark:border-gray-700 cursor-pointer">
-                          <input type="radio" name="jabatan" value="tendik"
-                              {{ old('jabatan') === 'tendik' ? 'checked' : '' }}>
-                          <span class="text-sm font-medium">Tendik</span>
-                      </label>
-                  </div>
-              </div>
               <div class="mb-5">
                 <label for="password" class="block text-xs font-bold mb-1.5">Kata Sandi</label>
                 <input id="password" type="password" name="password" autocomplete="current-password" required
@@ -116,7 +98,7 @@
                 Masuk →
               </button>
               <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mt-3">
-                Untuk siswa, guru, tendik, dan pengelola survei. Akun dibuat otomatis dari data sekolah.
+                Siswa dapat masuk dengan NIS/NISN, guru dan tendik dengan NIP, serta pengelola dengan username. Bagi siswa/guru/tendik yang belum pernah masuk, gunakan NIS/NIP sebagai kata sandi awal.
               </p>
             </form>
 
