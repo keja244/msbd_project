@@ -240,13 +240,13 @@ class SurveiNisNipLoginTest extends TestCase
 
     public function test_guru_dan_tendik_bisa_login_pakai_nip(): void
     {
-        // Tendik yang sudah tertaut user_id = 7
-        $tendikExisting = $this->post(route('survei.masuk.proses'), [
+        // Akun dengan bidang studi terisi = Guru
+        $guruExisting = $this->post(route('survei.masuk.proses'), [
             'username' => '197508122000122001',
             'password' => 'password1234',
         ]);
-        $tendikExisting->assertRedirect(route('survei.isi'));
-        $this->assertSame('tendik', session('survei.role'));
+        $guruExisting->assertRedirect(route('survei.isi'));
+        $this->assertSame('guru', session('survei.role'));
         $this->assertSame(7, session('survei.user_id'));
 
         // Guru yang belum punya user_id (otomatis buat akun)
@@ -261,7 +261,7 @@ class SurveiNisNipLoginTest extends TestCase
         $guruRow = DB::connection('mysql_auth')->table('guru_tendik')->where('tendik_id', 5)->first();
         $this->assertNotNull($guruRow->user_id);
 
-        // Tendik (Staf Tata Usaha) yang belum punya user_id (otomatis buat akun)
+        // Tendik (bidang studi kosong) yang belum punya user_id (otomatis buat akun)
         $tendikBaru = $this->post(route('survei.masuk.proses'), [
             'username' => '199002182015031002',
             'password' => '199002182015031002',

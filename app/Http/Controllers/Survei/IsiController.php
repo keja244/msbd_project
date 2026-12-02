@@ -20,7 +20,8 @@ class IsiController extends Controller
 
         $namaKategori = match ((string) $kategori) {
             '1', 'siswa' => 'Siswa',
-            '2', 'guru', 'tendik' => 'Guru / Tendik',
+            '2', 'guru' => 'Guru',
+            'tendik' => 'Tendik',
             '3' => $request->session()->get('survei.jenis_responden_eksternal', 'Orang Tua/Wali'),
             default => 'Responden',
         };

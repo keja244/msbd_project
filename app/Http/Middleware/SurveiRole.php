@@ -88,22 +88,24 @@ class SurveiRole
     }
 
     /**
-     * Pemetaan jabatan guru/tendik. Dipakai bersama oleh AuthController
-     * dan middleware SurveiRole.
+     * Pemetaan guru/tendik berdasarkan bidang studi. Dipakai bersama oleh
+     * AuthController dan middleware SurveiRole: bidang studi terisi berarti
+     * guru, sedangkan bidang studi kosong berarti tendik.
      */
     public static function roleGuruTendik(int $userId): ?string
     {
-        $jabatan = DB::connection('mysql_auth')
+        $guruTendik = DB::connection('mysql_auth')
             ->table('guru_tendik')
             ->where('user_id', $userId)
             ->whereNull('deleted_at')
-            ->value('jabatan');
+            ->select('bidang_studi')
+            ->first();
 
-        if (! $jabatan) {
+        if (! $guruTendik) {
             return null;
         }
 
-        return str_contains(strtolower($jabatan), 'guru') ? 'guru' : 'tendik';
+        return trim((string) $guruTendik->bidang_studi) === '' ? 'tendik' : 'guru';
     }
 
     private function lupakanSession(Request $request): void
