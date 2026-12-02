@@ -20,6 +20,21 @@
                 ],
             ];
 
+            // Menu khusus Sarpras
+            if (in_array($role, ['sarpras', 'admin'], true)) {
+                $menu[] = [
+                    'label' => 'Fasilitas Sarpras',
+                    'route' => 'survei.dashboard.sarpras.index',
+                    'active' => 'survei.dashboard.sarpras.index',
+                ];
+
+                $menu[] = [
+                    'label' => 'Pertanyaan Sarpras',
+                    'route' => 'survei.dashboard.sarpras.pertanyaan',
+                    'active' => 'survei.dashboard.sarpras.pertanyaan*',
+                ];
+            }
+
             // Submenu grup Hasil: Evaluasi Pertanyaan & Rekomendasi untuk
             // semua role dashboard (ter-scope divisi di backend); analisis
             // seluruh sekolah hanya untuk Super Admin/Kepsek/Humas.
@@ -97,7 +112,7 @@
             }
 
             // Menu pertanyaan untuk pengelola divisi
-            if (in_array($role, ['admin', 'humas', 'kurikulum', 'sarpras', 'kesiswaan'], true)) {
+            if (in_array($role, ['admin', 'humas', 'kurikulum', 'kesiswaan'], true)) {
                 $menu[] = [
                     'label' => 'Pertanyaan',
                     'route' => 'survei.dashboard.pertanyaan.index',
@@ -135,9 +150,17 @@
                             </div>
                         </div>
                     @else
+                        @php
+                            $aktif = request()->routeIs($item['active']);
+
+                            if ($item['route'] === 'survei.dashboard.sarpras.index') {
+                                $aktif = request()->routeIs('survei.dashboard.sarpras.*')
+                                    && !request()->routeIs('survei.dashboard.sarpras.pertanyaan*');
+                            }
+                        @endphp
                         <a href="{{ route($item['route']) }}"
                         class="px-4 py-2 rounded-lg text-sm font-bold transition-all
-                        {{ request()->routeIs($item['active']) ? 'bg-smanda-green text-white' : 'text-gray-500 dark:text-gray-400 hover:text-smanda-green' }}">
+                        {{ $aktif ? 'bg-smanda-green text-white' : 'text-gray-500 dark:text-gray-400 hover:text-smanda-green' }}">
                             {{ $item['label'] }}
                         </a>
                     @endif

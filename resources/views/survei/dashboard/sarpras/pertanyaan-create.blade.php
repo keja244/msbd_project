@@ -1,0 +1,76 @@
+@extends('survei.layout.utama')
+
+@section('title', 'Tambah Pertanyaan Survei Sarpras - SMAN 2 Medan')
+
+@section('isi')
+<section class="mb-8">
+  <div class="text-smanda-red text-xs font-bold uppercase tracking-[0.15em] mb-2">
+    Manajemen Survei Sarpras
+  </div>
+  <h1 class="text-[1.75rem] sm:text-[2.25rem] font-extrabold leading-[1.15] mb-2">
+    Tambah <span class="text-smanda-yellow">Pertanyaan Survei</span>
+  </h1>
+  <p class="text-sm text-gray-500 dark:text-gray-400">
+    Aspek: <span class="font-semibold text-gray-700 dark:text-gray-200">Sarana & Prasarana</span> · Standar Penilaian Skala 1 sampai 4
+  </p>
+</section>
+
+@if ($errors->any())
+  <div class="mb-6 p-4 rounded-2xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
+    <ul class="list-disc pl-5 space-y-1">
+      @foreach ($errors->all() as $error)
+        <li>{{ $error }}</li>
+      @endforeach
+    </ul>
+  </div>
+@endif
+
+<div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-sm p-6 sm:p-7 max-w-3xl">
+  <form action="{{ route('survei.dashboard.sarpras.pertanyaan.store') }}" method="POST" class="space-y-5">
+    @csrf
+
+    <div>
+      <label for="teks_pertanyaan" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">
+        Teks Pertanyaan
+      </label>
+      <textarea name="teks_pertanyaan" id="teks_pertanyaan" rows="3" required
+        class="w-full rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 text-sm focus:border-smanda-blue focus:ring-smanda-blue"
+        placeholder="Contoh: Bagaimana kondisi kebersihan dan kenyamanan ruang kelas di SMAN 2 Medan?">{{ old('teks_pertanyaan') }}</textarea>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label for="jenis" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">
+          Jenis Jawaban
+        </label>
+        <select name="jenis" id="jenis" required
+          class="w-full rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 text-sm focus:border-smanda-blue focus:ring-smanda-blue">
+          <option value="Skala" {{ old('jenis') === 'Skala' ? 'selected' : '' }}>
+            Skala Nilai 1 s/d 4 (1 = Tidak Baik, 4 = Sangat Baik)
+          </option>
+          <option value="Esai" {{ old('jenis') === 'Esai' ? 'selected' : '' }}>
+            Esai / Isian Terbuka (Teks)
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="urutan" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">
+          Nomor Urut Tampil
+        </label>
+        <input type="number" name="urutan" id="urutan" min="1" value="{{ old('urutan', $nextUrutan ?? 1) }}" required
+          class="w-full rounded-xl border-gray-200 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 text-sm focus:border-smanda-blue focus:ring-smanda-blue">
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+      <a href="{{ route('survei.dashboard.sarpras.pertanyaan') }}" class="px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-800 dark:hover:text-gray-200">
+        Batal
+      </a>
+      <button type="submit" class="px-5 py-2.5 bg-smanda-blue hover:opacity-90 text-white text-sm font-bold rounded-xl transition">
+        Simpan Pertanyaan
+      </button>
+    </div>
+  </form>
+</div>
+@endsection

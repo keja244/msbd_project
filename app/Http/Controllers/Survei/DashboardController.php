@@ -16,6 +16,75 @@ class DashboardController extends Controller
 
         $periode = DataSurvei::surveiAktif();
 
+        // Dashboard khusus Sarpras (Skala 1 - 4)
+        if ($role === 'sarpras') {
+            $sumberPertanyaan = HasilController::sumberPertanyaanDivisi('sarpras') ?? 'pertanyaan';
+            $sumberJawaban = HasilController::sumberJawabanDivisi('sarpras') ?? 'jawaban';
+
+            $jumlahFasilitas = DB::table('sarana_prasarana')
+                ->whereNull('deleted_at')
+                ->count();
+
+            $jumlahPertanyaan = 0;
+            $rataSkor = 0;
+            $ikmSarpras = 0;
+            $jumlahJawaban = 0;
+
+            if ($periode) {
+                $jumlahPertanyaan = DB::table($sumberPertanyaan)
+                    ->where('survei_id', $periode->survei_id)
+                    ->where('aspek_id', 4)
+                    ->where('aktif', 1)
+                    ->whereNull('deleted_at')
+                    ->count();
+
+                $hasilSarpras = DB::table("{$sumberJawaban} as j")
+                    ->join("{$sumberPertanyaan} as p", 'j.pertanyaan_id', '=', 'p.pertanyaan_id')
+                    ->where('j.survei_id', $periode->survei_id)
+                    ->where('p.aspek_id', 4)
+                    ->whereNotNull('j.skor')
+                    ->whereBetween('j.skor', [1, 4])
+                    ->select(
+                        DB::raw('ROUND(AVG(j.skor), 2) as rata'),
+                        DB::raw('COUNT(j.jawaban_id) as total')
+                    )
+                    ->first();
+
+                if ($hasilSarpras) {
+                    $rataSkor = (float) ($hasilSarpras->rata ?? 0);
+                    $ikmSarpras = $rataSkor > 0 ? round($rataSkor * 25, 2) : 0;
+                    $jumlahJawaban = (int) ($hasilSarpras->total ?? 0);
+                }
+            }
+
+            $fasilitasTerbaru = DB::table('sarana_prasarana')
+                ->whereNull('deleted_at')
+                ->orderByDesc('sarpras_id')
+                ->take(4)
+                ->get();
+
+            $pertanyaanList = $periode
+                ? DB::table($sumberPertanyaan)
+                    ->where('survei_id', $periode->survei_id)
+                    ->where('aspek_id', 4)
+                    ->whereNull('deleted_at')
+                    ->orderBy('urutan')
+                    ->take(4)
+                    ->get()
+                : collect();
+
+            return view('survei.dashboard.sarpras', compact(
+                'periode',
+                'jumlahFasilitas',
+                'jumlahPertanyaan',
+                'rataSkor',
+                'ikmSarpras',
+                'jumlahJawaban',
+                'fasilitasTerbaru',
+                'pertanyaanList'
+            ));
+        }
+
         // HAK AKSES ASPEK (null = seluruh sekolah, array = aspek divisi)
         $aspekIdsAkses = HasilController::ambilAspekAkses();
 
