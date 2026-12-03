@@ -1,11 +1,26 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\AlumniController;
-use App\Http\Controllers\GaleriController;
-use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\ArtikelController;
+use App\Http\Controllers\BeritaController;
+use App\Http\Controllers\GaleriController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KepalaSekolahController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Survei\AkunController;
+use App\Http\Controllers\Survei\AspekController;
+use App\Http\Controllers\Survei\AuthController;
+use App\Http\Controllers\Survei\DashboardController;
+use App\Http\Controllers\Survei\HasilController;
+use App\Http\Controllers\Survei\IsiController;
+use App\Http\Controllers\Survei\PartisipasiController;
+use App\Http\Controllers\Survei\PeriodeController;
+use App\Http\Controllers\Survei\PertanyaanController;
+use App\Http\Controllers\Survei\WelcomeController;
 use App\Http\Middleware\SurveiRole;
+<<<<<<< HEAD
+=======
 use App\Http\Middleware\RoleDatabaseConnection;
 use App\Http\Controllers\Survei\{
     AkunController,
@@ -21,21 +36,26 @@ use App\Http\Controllers\Survei\{
     SarprasController,
     WelcomeController
 };
+>>>>>>> origin/main
 use Illuminate\Support\Facades\Route;
 
 // --- HALAMAN UTAMA & PROFIL ---
-Route::get('/', function () {
-    return view('index');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::prefix('profil')->group(function () {
     Route::get('/tentang', function () {
         return view('profil-sekolah.tentang');
-    });
-    Route::get('/kepala-sekolah', function () {
-        return view('profil-sekolah.kepala-sekolah');
-    });
+    })->name('profil.tentang');
+
+    Route::get('/kepala-sekolah', [KepalaSekolahController::class, 'index'])
+        ->name('profil.kepala-sekolah');
+
     Route::get('/sarpras', function () {
+<<<<<<< HEAD
+        return view('profil-sekolah.sarpras');
+    })->name('profil.sarpras');
+
+=======
         $fasilitas = DB::table('sarana_prasarana')
             ->whereNull('deleted_at')
             ->orderBy('sarpras_id')
@@ -43,29 +63,36 @@ Route::prefix('profil')->group(function () {
 
         return view('profil-sekolah.sarpras', compact('fasilitas'));
     });
+>>>>>>> origin/main
     Route::get('/osis', function () {
         return view('profil-sekolah.osis');
-    });
-     // Galeri foto & video (satu halaman, tab awal ditentukan dari alamat)
+    })->name('profil.osis');
+
+    // Galeri foto & video (satu halaman, tab awal ditentukan dari alamat)
     Route::get('/galeri', [GaleriController::class, 'index'])->defaults('tab', 'semua')->name('galeri');
     Route::get('/galeri-foto', [GaleriController::class, 'index'])->defaults('tab', 'foto')->name('galeri.foto');
     Route::get('/galeri-video', [GaleriController::class, 'index'])->defaults('tab', 'video')->name('galeri.video');
     Route::get('/galeri-foto/semua', [GaleriController::class, 'semuaFoto'])->name('galeri.foto.semua');
     Route::get('/galeri-video/semua', [GaleriController::class, 'semuaVideo'])->name('galeri.video.semua');
 });
- 
+
+// --- BERITA (PUBLIK) ---
+Route::get('/berita', [BeritaController::class, 'index'])->name('berita.index');
+Route::get('/berita/{slug}', [BeritaController::class, 'show'])->name('berita.show');
+Route::redirect('/akademik/berita', '/berita');
 
 // --- AKADEMIK & INFORMASI ---
 Route::prefix('akademik')->group(function () {
     Route::get('/silabus', function () {
         return view('akademik.rpm');
     });
-       // Kalender
-   Route::get('/kalender', function () {
-    $events = [];
 
-    return view('akademik.kalender', compact('events'));
-})->name('kalender');
+    // Kalender
+    Route::get('/kalender', function () {
+        $events = [];
+
+        return view('akademik.kalender', compact('events'));
+    })->name('kalender');
 
     Route::get('/kalender-tahunan', function () {
         return view('akademik.kalender-tahunan');
@@ -74,21 +101,11 @@ Route::prefix('akademik')->group(function () {
     Route::get('/prestasi', function () {
         return view('akademik.prestasi');
     });
-    Route::get('/prestasi', function () {
-        return view('akademik.prestasi');
-    });
+
     Route::get('/artikel', [ArtikelController::class, 'index'])->name('artikel');
     Route::get('/artikel/{slug}', [ArtikelController::class, 'show'])
         ->where('slug', '[a-z0-9\-]+')
         ->name('artikel.show');
-    Route::get('/berita', function () {
-        return view('akademik.berita');
-    });
-});
-
-// Alias rute berita langsung
-Route::get('/berita', function () {
-    return view('akademik.berita');
 });
 
 // --- DIREKTORI GURU & STAFF ---
@@ -100,8 +117,9 @@ Route::prefix('direktori')->group(function () {
         return view('direktori.guru');
     });
     Route::get('/alumni', [AlumniController::class, 'index'])
-    ->name('alumni');
-    });
+        ->name('alumni');
+});
+
 // --- EKSTRAKURIKULER & OSIS ---
 Route::get('/ekstrakurikuler', function () {
     return view('osis-ekskul.index');
@@ -124,10 +142,13 @@ Route::get('/kontak', function () {
     return view('kontak');
 });
 
+// --- ADMIN (WAJIB LOGIN) ---
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('berita', AdminBeritaController::class)->except('show');
+});
 
 // --- SURVEI KEPUASAN ---
 Route::prefix('survei')->name('survei.')->group(function () {
-
     // Halaman publik
     Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
 
@@ -145,6 +166,10 @@ Route::prefix('survei')->name('survei.')->group(function () {
 
     // Dashboard pengelola
     Route::prefix('dashboard')->name('dashboard.')->group(function () {
+<<<<<<< HEAD
+        // Semua pengelola
+        Route::middleware(SurveiRole::class.':admin,kepsek,humas,kurikulum,sarpras,kesiswaan')->group(function () {
+=======
 
         // Semua pengelola. Urutan middleware: SurveiRole memvalidasi role
         // (query mysql_auth eksplisit), lalu RoleDatabaseConnection memindah
@@ -154,6 +179,7 @@ Route::prefix('survei')->name('survei.')->group(function () {
             SurveiRole::class.':admin,kepsek,humas,kurikulum,sarpras,kesiswaan',
             RoleDatabaseConnection::class,
         ])->group(function () {
+>>>>>>> origin/main
             Route::get('/', [DashboardController::class, 'index'])->name('index');
             Route::get('/hasil', [HasilController::class, 'index'])->name('hasil');
 
@@ -205,6 +231,8 @@ Route::prefix('survei')->name('survei.')->group(function () {
         ])->group(function () {
             Route::resource('pertanyaan', PertanyaanController::class)->except(['show']);
         });
+<<<<<<< HEAD
+=======
 
         // Fasilitas & pertanyaan survei aspek sarpras: sarpras, admin
         Route::middleware([
@@ -226,9 +254,9 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::delete('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
         });
 
+>>>>>>> origin/main
     });
 });
-
 
 // --- DASHBOARD & PROFILE BAWAAN BREEZE ---
 Route::get('/dashboard', function () {
