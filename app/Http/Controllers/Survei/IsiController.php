@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\DataSurvei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class IsiController extends Controller
 {
@@ -18,16 +19,25 @@ class IsiController extends Controller
         $kategori = $this->kategori($request);
 
         $namaKategori = match ((string) $kategori) {
-            '1', 'guru', 'tendik' => 'Guru / Tendik',
-            '2', 'siswa' => 'Siswa',
+            '1', 'siswa' => 'Siswa',
+            '2', 'guru' => 'Guru',
+            'tendik' => 'Tendik',
             '3' => $request->session()->get('survei.jenis_responden_eksternal', 'Orang Tua/Wali'),
             default => 'Responden',
         };
 
+        // Satu pemilihan survei untuk form dan pertanyaannya.
+        $survei = DataSurvei::surveiAktif();
+
         return view('survei.responden.isi', [
             'role' => $request->session()->get('survei.role'),
             'namaKategori' => $namaKategori,
-            'aspek' => DataSurvei::pertanyaan((string) $kategori),
+            'surveiId' => $survei?->survei_id,
+            'skalaMin' => $survei?->skala_min,
+            'skalaMax' => $survei?->skala_max,
+            'aspek' => $survei
+                ? DataSurvei::pertanyaan((string) $kategori, $survei->survei_id)
+                : collect(),
         ]);
     }
 
@@ -40,8 +50,8 @@ class IsiController extends Controller
         $kategori = $this->kategori($request);
 
         $kategoriId = match ((string) $kategori) {
-            '1', 'guru', 'tendik' => 1,
-            '2', 'siswa' => 2,
+            '1', 'siswa' => 1,
+            '2', 'guru', 'tendik' => 2,
             '3' => 3,
             default => null,
         };
@@ -54,38 +64,67 @@ class IsiController extends Controller
 
         $tanggal = now()->toDateString();
 
+        // Survei dirujuk dari form (halaman pengisian), bukan dipilih ulang.
+        $surveiIdForm = (int) $request->input('survei_id');
+
         $survei = DB::table('survei')
+            ->where('survei_id', $surveiIdForm)
             ->where('status', 'Aktif')
             ->whereNull('deleted_at')
             ->whereDate('tanggal_mulai', '<=', $tanggal)
             ->whereDate('tanggal_selesai', '>=', $tanggal)
-            ->orderByDesc('tanggal_mulai')
             ->first();
 
         if (!$survei) {
             return back()->withErrors([
-                'survei' => 'Tidak ada periode survei yang sedang berlangsung.',
+                'survei' => 'Periode survei sudah tidak berlaku. Jawaban tidak disimpan. Silakan muat ulang halaman survei.',
             ]);
         }
 
-        $pertanyaanIds = DataSurvei::semuaId((string) $kategori);
+        $dataPertanyaan = DataSurvei::pertanyaan((string) $kategori, $survei->survei_id);
 
-        if (empty($pertanyaanIds)) {
+        $daftarPertanyaan = collect($dataPertanyaan)
+            ->pluck('pertanyaan')
+            ->flatten(1)
+            ->values();
+
+        if ($daftarPertanyaan->isEmpty()) {
             return back()->withErrors([
                 'survei' => 'Belum ada pertanyaan untuk kategori responden ini.',
             ]);
         }
 
+        // Validasi per jenis pertanyaan, sejalan dengan trigger
+        // trg_validasi_jenis_jawaban_*:
+        // - Skala: wajib, skor dalam rentang skala survei.
+        // - Pilihan: wajib, opsi_id harus terdaftar dan milik pertanyaan
+        //   yang sedang dijawab.
+        // - Esai: opsional (saran/tanggapan tambahan), teks.
         $rules = [
             'isian' => 'nullable|string|max:1000',
         ];
 
-        foreach ($pertanyaanIds as $id) {
-            $rules["jawaban.$id"] = [
-                'required',
-                'integer',
-                'between:' . $survei->skala_min . ',' . $survei->skala_max,
-            ];
+        foreach ($daftarPertanyaan as $p) {
+            match ($p['jenis']) {
+                'Pilihan' => $rules["opsi.{$p['id']}"] = [
+                    'required',
+                    'integer',
+                    Rule::exists('pertanyaan_opsi', 'opsi_id')->where(
+                        'pertanyaan_id',
+                        $p['id']
+                    ),
+                ],
+                'Esai' => $rules["esai.{$p['id']}"] = [
+                    'nullable',
+                    'string',
+                    'max:1000',
+                ],
+                default => $rules["jawaban.{$p['id']}"] = [
+                    'required',
+                    'integer',
+                    'between:' . $survei->skala_min . ',' . $survei->skala_max,
+                ],
+            };
         }
 
         $data = $request->validate($rules);
@@ -124,8 +163,9 @@ class IsiController extends Controller
                 'no_hp' => $request->session()->get('survei.kontak'),
                 'identitas_hash' => $identitasHash,
             ]);
-        } elseif ($kategoriId === 2) {
+        } elseif ($kategoriId === 1) {
             $siswa = DB::table('siswa')
+                ->select('siswa_id', 'user_id')
                 ->where('user_id', $request->session()->get('survei.user_id'))
                 ->whereNull('deleted_at')
                 ->first();
@@ -140,6 +180,7 @@ class IsiController extends Controller
             $partisipasiData['siswa_id'] = $siswa->siswa_id;
         } else {
             $guruTendik = DB::table('guru_tendik')
+                ->select('tendik_id', 'user_id')
                 ->where('user_id', $request->session()->get('survei.user_id'))
                 ->whereNull('deleted_at')
                 ->first();
@@ -159,7 +200,7 @@ class IsiController extends Controller
             ->where(function ($query) use ($kategoriId, $partisipasiData, $identitasHash) {
                 if ($kategoriId === 3) {
                     $query->where('identitas_hash', $identitasHash);
-                } elseif ($kategoriId === 2) {
+                } elseif ($kategoriId === 1) {
                     $query->where('siswa_id', $partisipasiData['siswa_id']);
                 } else {
                     $query->where('guru_tendik_id', $partisipasiData['guru_tendik_id']);
@@ -173,19 +214,37 @@ class IsiController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($partisipasiData, $data, $pertanyaanIds, $survei, $kategoriId) {
+        DB::transaction(function () use ($partisipasiData, $data, $daftarPertanyaan, $survei, $kategoriId) {
             $partisipasiId = DB::table('partisipasi')
                 ->insertGetId($partisipasiData);
 
-            foreach ($pertanyaanIds as $id) {
-                DB::table('jawaban')->insert([
+            foreach ($daftarPertanyaan as $p) {
+                // Kolom per jenis, mengikuti trigger
+                // trg_validasi_jenis_jawaban_insert.
+                $baris = [
                     'survei_id' => $survei->survei_id,
                     'partisipasi_id' => $partisipasiId,
-                    'pertanyaan_id' => $id,
+                    'pertanyaan_id' => $p['id'],
                     'kategori_id' => $kategoriId,
-                    'skor' => $data['jawaban'][$id],
-                    'isian' => null,
-                ]);
+                ];
+
+                if ($p['jenis'] === 'Pilihan') {
+                    $baris['opsi_id'] = $data['opsi'][$p['id']];
+                } elseif ($p['jenis'] === 'Esai') {
+                    $teks = $data['esai'][$p['id']] ?? null;
+
+                    // Esai kosong: tidak dibuat baris jawaban — trigger
+                    // menolak baris Esai tanpa isian (SIGNAL 45000).
+                    if ($teks === null || trim($teks) === '') {
+                        continue;
+                    }
+
+                    $baris['isian'] = $teks;
+                } else {
+                    $baris['skor'] = $data['jawaban'][$p['id']];
+                }
+
+                DB::table('jawaban')->insert($baris);
             }
         });
 

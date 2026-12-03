@@ -16,15 +16,67 @@
                     'active' => 'survei.dashboard.index',
                 ],
                 [
-                    'label' => 'Hasil',
-                    'route' => 'survei.dashboard.hasil',
-                    'active' => 'survei.dashboard.hasil*',
+                    'group' => 'hasil',
                 ],
             ];
 
-            // Menu Partisipasi
-            if (in_array($role, ['admin', 'kepsek', 'humas'], true)) {
+            // Menu khusus Sarpras
+            if (in_array($role, ['sarpras', 'admin'], true)) {
                 $menu[] = [
+                    'label' => 'Fasilitas Sarpras',
+                    'route' => 'survei.dashboard.sarpras.index',
+                    'active' => 'survei.dashboard.sarpras.index',
+                ];
+
+                $menu[] = [
+                    'label' => 'Pertanyaan Sarpras',
+                    'route' => 'survei.dashboard.sarpras.pertanyaan',
+                    'active' => 'survei.dashboard.sarpras.pertanyaan*',
+                ];
+            }
+
+            // Submenu grup Hasil: Evaluasi Pertanyaan & Rekomendasi untuk
+            // semua role dashboard (ter-scope divisi di backend); analisis
+            // seluruh sekolah hanya untuk Super Admin/Kepsek/Humas.
+            $submenuHasil = [
+                [
+                    'label' => 'Hasil Aspek',
+                    'route' => 'survei.dashboard.hasil',
+                    'active' => 'survei.dashboard.hasil',
+                ],
+                [
+                    'label' => 'Evaluasi Pertanyaan',
+                    'route' => 'survei.dashboard.hasil.pertanyaan',
+                    'active' => 'survei.dashboard.hasil.pertanyaan',
+                ],
+                [
+                    'label' => 'Rekomendasi',
+                    'route' => 'survei.dashboard.hasil.rekomendasi',
+                    'active' => 'survei.dashboard.hasil.rekomendasi',
+                ],
+            ];
+
+            // Analisis seluruh sekolah: Super Admin, Kepsek, Humas
+            if (in_array($role, ['admin', 'kepsek', 'humas'], true)) {
+                $submenuHasil[] = [
+                    'label' => 'Perbandingan',
+                    'route' => 'survei.dashboard.hasil.perbandingan',
+                    'active' => 'survei.dashboard.hasil.perbandingan',
+                ];
+
+                $submenuHasil[] = [
+                    'label' => 'Kategori Responden',
+                    'route' => 'survei.dashboard.hasil.kategori',
+                    'active' => 'survei.dashboard.hasil.kategori',
+                ];
+
+                $submenuHasil[] = [
+                    'label' => 'Ranking Aspek',
+                    'route' => 'survei.dashboard.hasil.ranking',
+                    'active' => 'survei.dashboard.hasil.ranking',
+                ];
+
+                $submenuHasil[] = [
                     'label' => 'Partisipasi',
                     'route' => 'survei.dashboard.partisipasi',
                     'active' => 'survei.dashboard.partisipasi',
@@ -51,10 +103,16 @@
                     'route' => 'survei.dashboard.akun.index',
                     'active' => 'survei.dashboard.akun.*',
                 ];
+
+                $menu[] = [
+                    'label' => 'Target Partisipasi',
+                    'route' => 'survei.dashboard.target',
+                    'active' => 'survei.dashboard.target*',
+                ];
             }
 
             // Menu pertanyaan untuk pengelola divisi
-            if (in_array($role, ['admin', 'humas', 'kurikulum', 'sarpras', 'kesiswaan'], true)) {
+            if (in_array($role, ['admin', 'humas', 'kurikulum', 'kesiswaan'], true)) {
                 $menu[] = [
                     'label' => 'Pertanyaan',
                     'route' => 'survei.dashboard.pertanyaan.index',
@@ -68,11 +126,44 @@
 
             <nav class="flex flex-wrap gap-1.5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-1.5 rounded-xl shadow-sm">
                 @foreach ($menu as $item)
-                    <a href="{{ route($item['route']) }}"
-                    class="px-4 py-2 rounded-lg text-sm font-bold transition-all
-                    {{ request()->routeIs($item['active']) ? 'bg-smanda-green text-white' : 'text-gray-500 dark:text-gray-400 hover:text-smanda-green' }}">
-                        {{ $item['label'] }}
-                    </a>
+                    @if(isset($item['group']) && $item['group'] === 'hasil')
+                        {{-- GRUP HASIL DENGAN SUBMENU --}}
+                        {{-- flex: agar tautan Hasil menjadi flex item yang stretch,
+                             teksnya sejajar vertikal dengan tautan menu langsung --}}
+                        <div class="relative group flex">
+                            <a href="{{ route('survei.dashboard.hasil') }}"
+                            class="px-4 py-2 rounded-lg text-sm font-bold transition-all
+                            {{ (request()->routeIs('survei.dashboard.hasil*') || request()->routeIs('survei.dashboard.partisipasi')) ? 'bg-smanda-green text-white' : 'text-gray-500 dark:text-gray-400 hover:text-smanda-green' }}">
+                                Hasil
+                            </a>
+
+                            <div class="absolute left-0 top-full pt-1 hidden group-hover:block z-20">
+                                <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-lg p-1.5 flex flex-col min-w-[190px]">
+                                    @foreach ($submenuHasil as $sub)
+                                        <a href="{{ route($sub['route']) }}"
+                                        class="px-3 py-2 rounded-lg text-sm whitespace-nowrap transition-all
+                                        {{ request()->routeIs($sub['active']) ? 'bg-smanda-green/10 text-smanda-green font-bold' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/60' }}">
+                                            {{ $sub['label'] }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        @php
+                            $aktif = request()->routeIs($item['active']);
+
+                            if ($item['route'] === 'survei.dashboard.sarpras.index') {
+                                $aktif = request()->routeIs('survei.dashboard.sarpras.*')
+                                    && !request()->routeIs('survei.dashboard.sarpras.pertanyaan*');
+                            }
+                        @endphp
+                        <a href="{{ route($item['route']) }}"
+                        class="px-4 py-2 rounded-lg text-sm font-bold transition-all
+                        {{ $aktif ? 'bg-smanda-green text-white' : 'text-gray-500 dark:text-gray-400 hover:text-smanda-green' }}">
+                            {{ $item['label'] }}
+                        </a>
+                    @endif
                 @endforeach
             </nav>
 

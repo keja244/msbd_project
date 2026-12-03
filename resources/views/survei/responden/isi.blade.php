@@ -20,6 +20,13 @@
         4 => 'Puas'
     ];
 
+    // Skala mengikuti konfigurasi survei aktif; 1-4 sebagai fallback
+    // bila survei tidak tersedia (form kosong).
+    $skalaMin = (int) ($skalaMin ?? 1);
+    $skalaMax = (int) ($skalaMax ?? 4);
+
+    $labelSkor = fn ($skor) => $label[$skor] ?? ('Skor ' . $skor);
+
     $no = 0;
 @endphp
 
@@ -49,7 +56,7 @@
             </div>
 
             <p class="text-gray-500 dark:text-gray-400 text-sm sm:text-base leading-relaxed">
-                Beri skor 1 (sangat tidak puas) sampai 4 (puas). Penilaian ditujukan ke aspek layanan, bukan ke individu.
+                Beri skor {{ $skalaMin }} ({{ strtolower($labelSkor($skalaMin)) }}) sampai {{ $skalaMax }} ({{ strtolower($labelSkor($skalaMax)) }}). Penilaian ditujukan ke aspek layanan, bukan ke individu.
             </p>
         </section>
 
@@ -66,6 +73,7 @@
 
         <form method="POST" action="{{ route('survei.isi.simpan') }}">
             @csrf
+            <input type="hidden" name="survei_id" value="{{ $surveiId }}">
 
             @foreach($aspek as $i => $a)
                 <section class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-6 sm:p-7 shadow-sm mb-6">
@@ -83,36 +91,70 @@
                     @foreach($a['pertanyaan'] as $q)
                         @php
                             $no++;
-                            $nilai = old('jawaban.'.$q['id']);
+                            $fieldSesuaiJenis = $q['jenis'] === 'Skala'
+                                ? 'jawaban.'.$q['id']
+                                : ($q['jenis'] === 'Pilihan' ? 'opsi.'.$q['id'] : 'esai.'.$q['id']);
+                            $nilai = old($fieldSesuaiJenis);
                         @endphp
 
                         <div class="mb-6 last:mb-0">
-                            <p class="text-sm sm:text-base font-semibold mb-3 {{ $errors->has('jawaban.'.$q['id']) ? 'text-red-600 dark:text-red-400' : '' }}">
+                            <p class="text-sm sm:text-base font-semibold mb-3 {{ $errors->has($fieldSesuaiJenis) ? 'text-red-600 dark:text-red-400' : '' }}">
                                 {{ $no }}. {{ $q['teks'] }}
                             </p>
 
-                            <div class="flex gap-2 sm:gap-3">
-                                @foreach($label as $skor => $teks)
-                                    <label class="flex-1 cursor-pointer text-center">
-                                        <input
-                                            type="radio"
-                                            name="jawaban[{{ $q['id'] }}]"
-                                            value="{{ $skor }}"
-                                            class="peer sr-only"
-                                            @checked((string) $nilai === (string) $skor)
-                                        >
+                            @if($q['jenis'] === 'Pilihan')
+                                {{-- Pilihan: radio berlabel teks opsi, value = opsi_id --}}
+                                <div class="grid gap-2">
+                                    @foreach($q['opsi'] as $o)
+                                        <label class="cursor-pointer">
+                                            <input
+                                                type="radio"
+                                                name="opsi[{{ $q['id'] }}]"
+                                                value="{{ $o['opsi_id'] }}"
+                                                class="peer sr-only"
+                                                @checked((string) $nilai === (string) $o['opsi_id'])
+                                            >
 
-                                        <span class="block py-3 rounded-xl border border-gray-200 dark:border-gray-700 font-bold transition-all hover:border-smanda-green peer-checked:bg-smanda-green peer-checked:text-white peer-checked:border-transparent peer-focus-visible:ring-2 peer-focus-visible:ring-smanda-green">
-                                            {{ $skor }}
-                                        </span>
-                                    </label>
-                                @endforeach
-                            </div>
+                                            <span class="block px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 font-semibold text-sm transition-all hover:border-smanda-green peer-checked:bg-smanda-green peer-checked:text-white peer-checked:border-transparent peer-focus-visible:ring-2 peer-focus-visible:ring-smanda-green">
+                                                {{ $o['teks'] }}
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @elseif($q['jenis'] === 'Esai')
+                                {{-- Esai: opsional, saran dan tanggapan tambahan --}}
+                                <textarea
+                                    name="esai[{{ $q['id'] }}]"
+                                    rows="3"
+                                    maxlength="1000"
+                                    placeholder="Jawaban Anda (opsional)"
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-smanda-green {{ $errors->has($fieldSesuaiJenis) ? 'border-red-400' : '' }}"
+                                >{{ $nilai }}</textarea>
+                            @else
+                                {{-- Skala: radio skor dinamis mengikuti skala survei --}}
+                                <div class="flex gap-2 sm:gap-3">
+                                    @foreach(range($skalaMin, $skalaMax) as $skor)
+                                        <label class="flex-1 cursor-pointer text-center">
+                                            <input
+                                                type="radio"
+                                                name="jawaban[{{ $q['id'] }}]"
+                                                value="{{ $skor }}"
+                                                class="peer sr-only"
+                                                @checked((string) $nilai === (string) $skor)
+                                            >
 
-                            <div class="flex justify-between text-[11px] text-gray-400 dark:text-gray-500 mt-1.5">
-                                <span>{{ $label[1] }}</span>
-                                <span>{{ $label[4] }}</span>
-                            </div>
+                                            <span class="block py-3 rounded-xl border border-gray-200 dark:border-gray-700 font-bold transition-all hover:border-smanda-green peer-checked:bg-smanda-green peer-checked:text-white peer-checked:border-transparent peer-focus-visible:ring-2 peer-focus-visible:ring-smanda-green">
+                                                {{ $skor }}
+                                            </span>
+                                        </label>
+                                    @endforeach
+                                </div>
+
+                                <div class="flex justify-between text-[11px] text-gray-400 dark:text-gray-500 mt-1.5">
+                                    <span>{{ $labelSkor($skalaMin) }}</span>
+                                    <span>{{ $labelSkor($skalaMax) }}</span>
+                                </div>
+                            @endif
                         </div>
                     @endforeach
 

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 class GaleriController extends Controller
 {
     // Jumlah item yang tampil di halaman galeri sebelum tombol "Lihat Lainnya"
-    private const PREVIEW_FOTO  = 6;
+    private const PREVIEW_FOTO  = 3;
     private const PREVIEW_VIDEO = 3;
 
     // GET /profil/galeri, /profil/galeri-foto, /profil/galeri-video  ($tab: semua | foto | video)
@@ -37,13 +37,44 @@ class GaleriController extends Controller
 
     private function foto(): array
     {
-        // TODO database. Field: judul, kategori, src (path untuk asset(), mis. 'storage/galeri/a.jpg')
-        return [];
+        // Foto yang sebelumnya tampil di halaman beranda.
+        // TODO database: ganti dengan query, field: judul, kategori, src (path atau URL penuh; dibungkus asset())
+        return [
+            [
+                'judul'    => 'Upacara Hardiknas SMAN 2 Medan',
+                'kategori' => 'Kegiatan',
+                'src'      => 'https://asset-2.tstatic.net/medan/foto/bank/images/Peringatan-Hari-Pendidikan-Nasional-di-SMA-Negeri-2-Medan.jpg',
+            ],
+            [
+                'judul'    => 'Kegiatan Ekstrakurikuler Siswa',
+                'kategori' => 'Kegiatan',
+                'src'      => 'https://tse2.mm.bing.net/th/id/OIP.qZAOvySOO5XS7LYVS_uj-wHaDt?r=0&rs=1&pid=ImgDetMain&o=7&rm=3',
+            ],
+            [
+                'judul'    => 'Lingkungan Sekolah Asri',
+                'kategori' => 'Lingkungan',
+                'src'      => 'images/slide1.jpeg',
+            ],
+        ];
     }
 
     private function video(): array
     {
-        // TODO database. Field: judul, deskripsi, src (path .mp4), poster (path gambar sampul)
-        return [];
+        // Video yang sebelumnya tampil di halaman beranda.
+        // TODO database: ganti dengan query, field: judul, deskripsi, src (path .mp4), poster (path atau URL gambar sampul)
+        return [
+            [
+                'judul'     => 'Profil Resmi SMAN 2 Medan',
+                'deskripsi' => 'Kenali lebih dekat fasilitas, lingkungan, dan program unggulan yang ada di SMAN 2 Medan.',
+                'src'       => 'videos/contoh_video.mp4',
+                'poster'    => 'https://asset-2.tstatic.net/medan/foto/bank/images/Peringatan-Hari-Pendidikan-Nasional-di-SMA-Negeri-2-Medan.jpg',
+            ],
+            [
+                'judul'     => 'Pentas Seni & Kreasi Siswa SMANDA',
+                'deskripsi' => 'Dokumentasi kemeriahan pentas seni tahunan yang menampilkan bakat luar biasa siswa-siswi.',
+                'src'       => 'videos/contoh_video.mp4',
+                'poster'    => 'https://tse2.mm.bing.net/th/id/OIP.qZAOvySOO5XS7LYVS_uj-wHaDt?r=0&rs=1&pid=ImgDetMain&o=7&rm=3',
+            ],
+        ];
     }
 }

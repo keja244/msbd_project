@@ -19,6 +19,24 @@ use App\Http\Controllers\Survei\PeriodeController;
 use App\Http\Controllers\Survei\PertanyaanController;
 use App\Http\Controllers\Survei\WelcomeController;
 use App\Http\Middleware\SurveiRole;
+<<<<<<< HEAD
+=======
+use App\Http\Middleware\RoleDatabaseConnection;
+use App\Http\Controllers\Survei\{
+    AkunController,
+    AuthController,
+    DashboardController,
+    HasilController,
+    IsiController,
+    PartisipasiController,
+    PertanyaanController,
+    PeriodeController,
+    AspekController,
+    TargetController,
+    SarprasController,
+    WelcomeController
+};
+>>>>>>> origin/main
 use Illuminate\Support\Facades\Route;
 
 // --- HALAMAN UTAMA & PROFIL ---
@@ -33,9 +51,19 @@ Route::prefix('profil')->group(function () {
         ->name('profil.kepala-sekolah');
 
     Route::get('/sarpras', function () {
+<<<<<<< HEAD
         return view('profil-sekolah.sarpras');
     })->name('profil.sarpras');
 
+=======
+        $fasilitas = DB::table('sarana_prasarana')
+            ->whereNull('deleted_at')
+            ->orderBy('sarpras_id')
+            ->get();
+
+        return view('profil-sekolah.sarpras', compact('fasilitas'));
+    });
+>>>>>>> origin/main
     Route::get('/osis', function () {
         return view('profil-sekolah.osis');
     })->name('profil.osis');
@@ -138,11 +166,39 @@ Route::prefix('survei')->name('survei.')->group(function () {
 
     // Dashboard pengelola
     Route::prefix('dashboard')->name('dashboard.')->group(function () {
+<<<<<<< HEAD
         // Semua pengelola
         Route::middleware(SurveiRole::class.':admin,kepsek,humas,kurikulum,sarpras,kesiswaan')->group(function () {
+=======
+
+        // Semua pengelola. Urutan middleware: SurveiRole memvalidasi role
+        // (query mysql_auth eksplisit), lalu RoleDatabaseConnection memindah
+        // koneksi default HANYA untuk role divisi; admin/kepsek/humas lewat
+        // tanpa perubahan koneksi.
+        Route::middleware([
+            SurveiRole::class.':admin,kepsek,humas,kurikulum,sarpras,kesiswaan',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
+>>>>>>> origin/main
             Route::get('/', [DashboardController::class, 'index'])->name('index');
             Route::get('/hasil', [HasilController::class, 'index'])->name('hasil');
-            Route::get('/hasil/{aspek}', [HasilController::class, 'show'])->name('hasil.aspek');
+
+            // Sub-route statis analisis (harus sebelum route dinamis {aspek})
+            Route::get('/hasil/pertanyaan', [HasilController::class, 'pertanyaan'])->name('hasil.pertanyaan');
+            Route::get('/hasil/rekomendasi', [HasilController::class, 'rekomendasi'])->name('hasil.rekomendasi');
+
+            // {aspek} dibatasi numerik agar tidak menelan sub-route statis
+            // analisis (mis. /hasil/perbandingan).
+            Route::get('/hasil/{aspek}', [HasilController::class, 'show'])
+                ->name('hasil.aspek')
+                ->whereNumber('aspek');
+        });
+
+        // Analisis seluruh sekolah: Super Admin, Kepsek, Humas
+        Route::middleware(SurveiRole::class.':admin,kepsek,humas')->group(function () {
+            Route::get('/hasil/perbandingan', [HasilController::class, 'perbandingan'])->name('hasil.perbandingan');
+            Route::get('/hasil/kategori', [HasilController::class, 'kategori'])->name('hasil.kategori');
+            Route::get('/hasil/ranking', [HasilController::class, 'ranking'])->name('hasil.ranking');
         });
 
         // Partisipasi
@@ -150,17 +206,55 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::get('/partisipasi', [PartisipasiController::class, 'index'])->name('partisipasi');
         });
 
-        // Periode dan Aspek, khusus Super Admin
-        Route::middleware(SurveiRole::class.':admin')->group(function () {
+        // Periode dan target partisipasi: Super Admin dan Humas.
+        // Mengaktifkan periode (status Aktif) tetap khusus Super Admin —
+        // divalidasi di PeriodeController, bukan hanya di sini.
+        Route::middleware(SurveiRole::class.':admin,humas')->group(function () {
             Route::resource('periode', PeriodeController::class)->except(['show']);
+
+            // Target partisipasi per kelompok responden
+            Route::get('target', [TargetController::class, 'index'])->name('target');
+            Route::post('target', [TargetController::class, 'simpan'])->name('target.simpan');
+        });
+
+        // Aspek dan manajemen akun: khusus Super Admin
+        Route::middleware(SurveiRole::class.':admin')->group(function () {
             Route::resource('aspek', AspekController::class)->except(['show']);
             Route::resource('akun', AkunController::class)->except(['show']);
         });
 
-        // Pertanyaan untuk pengelola masing-masing divisi
-        Route::middleware(SurveiRole::class.':admin,humas,kurikulum,sarpras,kesiswaan')->group(function () {
+        // Pertanyaan untuk pengelola masing-masing divisi (urutan sama:
+        // SurveiRole dulu, lalu RoleDatabaseConnection untuk role divisi).
+        Route::middleware([
+            SurveiRole::class.':admin,humas,kurikulum,sarpras,kesiswaan',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
             Route::resource('pertanyaan', PertanyaanController::class)->except(['show']);
         });
+<<<<<<< HEAD
+=======
+
+        // Fasilitas & pertanyaan survei aspek sarpras: sarpras, admin
+        Route::middleware([
+            SurveiRole::class.':sarpras,admin',
+            RoleDatabaseConnection::class,
+        ])->prefix('sarpras')->name('sarpras.')->group(function () {
+            Route::get('/fasilitas', [SarprasController::class, 'index'])->name('index');
+            Route::get('/fasilitas/tambah', [SarprasController::class, 'create'])->name('create');
+            Route::post('/fasilitas', [SarprasController::class, 'store'])->name('store');
+            Route::get('/fasilitas/{id}/edit', [SarprasController::class, 'edit'])->name('edit');
+            Route::put('/fasilitas/{id}', [SarprasController::class, 'update'])->name('update');
+            Route::delete('/fasilitas/{id}', [SarprasController::class, 'destroy'])->name('destroy');
+
+            Route::get('/pertanyaan', [SarprasController::class, 'pertanyaanIndex'])->name('pertanyaan');
+            Route::get('/pertanyaan/tambah', [SarprasController::class, 'pertanyaanCreate'])->name('pertanyaan.create');
+            Route::post('/pertanyaan', [SarprasController::class, 'pertanyaanStore'])->name('pertanyaan.store');
+            Route::get('/pertanyaan/{id}/edit', [SarprasController::class, 'pertanyaanEdit'])->name('pertanyaan.edit');
+            Route::put('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanUpdate'])->name('pertanyaan.update');
+            Route::delete('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
+        });
+
+>>>>>>> origin/main
     });
 });
 
