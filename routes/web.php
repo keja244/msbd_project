@@ -19,28 +19,10 @@ use App\Http\Controllers\Survei\PeriodeController;
 use App\Http\Controllers\Survei\PertanyaanController;
 use App\Http\Controllers\Survei\WelcomeController;
 use App\Http\Middleware\SurveiRole;
-<<<<<<< HEAD
-=======
 use App\Http\Middleware\RoleDatabaseConnection;
-use App\Http\Controllers\Survei\{
-    AkunController,
-    AuthController,
-    DashboardController,
-    HasilController,
-    IsiController,
-    PartisipasiController,
-    PertanyaanController,
-    PeriodeController,
-    AspekController,
-    TargetController,
-    SarprasController,
-    WelcomeController
-};
-<<<<<<< HEAD
+use App\Http\Controllers\Survei\TargetController;
+use App\Http\Controllers\Survei\SarprasController;
 use Illuminate\Support\Facades\DB;
-=======
->>>>>>> origin/main
->>>>>>> d86fe65926e361ccb92ff532141bca6fd0a656d4
 use Illuminate\Support\Facades\Route;
 
 // --- HALAMAN UTAMA & PROFIL ---
@@ -55,19 +37,13 @@ Route::prefix('profil')->group(function () {
         ->name('profil.kepala-sekolah');
 
     Route::get('/sarpras', function () {
-<<<<<<< HEAD
-        return view('profil-sekolah.sarpras');
-    })->name('profil.sarpras');
-
-=======
         $fasilitas = DB::table('sarana_prasarana')
             ->whereNull('deleted_at')
             ->orderBy('sarpras_id')
             ->get();
 
         return view('profil-sekolah.sarpras', compact('fasilitas'));
-    });
->>>>>>> origin/main
+    })->name('profil.sarpras');
     Route::get('/osis', function () {
         return view('profil-sekolah.osis');
     })->name('profil.osis');
@@ -170,10 +146,6 @@ Route::prefix('survei')->name('survei.')->group(function () {
 
     // Dashboard pengelola
     Route::prefix('dashboard')->name('dashboard.')->group(function () {
-<<<<<<< HEAD
-        // Semua pengelola
-        Route::middleware(SurveiRole::class.':admin,kepsek,humas,kurikulum,sarpras,kesiswaan')->group(function () {
-=======
 
         // Semua pengelola. Urutan middleware: SurveiRole memvalidasi role
         // (query mysql_auth eksplisit), lalu RoleDatabaseConnection memindah
@@ -183,7 +155,6 @@ Route::prefix('survei')->name('survei.')->group(function () {
             SurveiRole::class.':admin,kepsek,humas,kurikulum,sarpras,kesiswaan',
             RoleDatabaseConnection::class,
         ])->group(function () {
->>>>>>> origin/main
             Route::get('/', [DashboardController::class, 'index'])->name('index');
             Route::get('/hasil', [HasilController::class, 'index'])->name('hasil');
 
@@ -235,8 +206,6 @@ Route::prefix('survei')->name('survei.')->group(function () {
         ])->group(function () {
             Route::resource('pertanyaan', PertanyaanController::class)->except(['show']);
         });
-<<<<<<< HEAD
-=======
 
         // Fasilitas & pertanyaan survei aspek sarpras: sarpras, admin
         Route::middleware([
@@ -258,7 +227,6 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::delete('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
         });
 
->>>>>>> origin/main
     });
 });
 
