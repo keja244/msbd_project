@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
+use App\Support\DataSurvei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -15,6 +16,16 @@ class SarprasController extends Controller
     private function sumberPertanyaan(): string
     {
         return HasilController::sumberPertanyaanDivisi('sarpras') ?? 'pertanyaan';
+    }
+
+    private function periodeAktif(): ?object
+    {
+        return DataSurvei::surveiAktif()
+            ?? DB::table('survei')
+                ->where('status', 'Aktif')
+                ->whereNull('deleted_at')
+                ->orderByDesc('survei_id')
+                ->first();
     }
 
     // Menyimpan foto fasilitas ke public/uploads/sarpras agar langsung bisa
@@ -171,11 +182,7 @@ class SarprasController extends Controller
 
     public function pertanyaanIndex()
     {
-        $periode = DB::table('survei')
-            ->where('status', 'Aktif')
-            ->whereNull('deleted_at')
-            ->orderByDesc('survei_id')
-            ->first();
+        $periode = $this->periodeAktif();
 
         $pertanyaan = $periode
             ? DB::table($this->sumberPertanyaan())
@@ -191,11 +198,13 @@ class SarprasController extends Controller
 
     public function pertanyaanCreate()
     {
-        $periode = DB::table('survei')
-            ->where('status', 'Aktif')
-            ->whereNull('deleted_at')
-            ->orderByDesc('survei_id')
-            ->firstOrFail();
+        $periode = $this->periodeAktif();
+
+        if (! $periode) {
+            return redirect()
+                ->route('survei.dashboard.sarpras.pertanyaan')
+                ->with('error', 'Belum ada periode survei aktif untuk menambahkan pertanyaan.');
+        }
 
         $nextUrutan = (int) DB::table($this->sumberPertanyaan())
             ->where('survei_id', $periode->survei_id)
@@ -214,11 +223,13 @@ class SarprasController extends Controller
             'urutan'          => 'required|integer|min:1',
         ]);
 
-        $periode = DB::table('survei')
-            ->where('status', 'Aktif')
-            ->whereNull('deleted_at')
-            ->orderByDesc('survei_id')
-            ->firstOrFail();
+        $periode = $this->periodeAktif();
+
+        if (! $periode) {
+            return redirect()
+                ->route('survei.dashboard.sarpras.pertanyaan')
+                ->with('error', 'Belum ada periode survei aktif untuk menyimpan pertanyaan.');
+        }
 
         DB::table($this->sumberPertanyaan())->insert([
             'survei_id'       => $periode->survei_id,

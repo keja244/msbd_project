@@ -117,7 +117,7 @@
         <div class="p-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
             <h3 class="font-bold text-gray-800 dark:text-gray-100 text-base">Fasilitas Sarpras Terbaru</h3>
             <a href="{{ route('survei.dashboard.sarpras.index') }}" class="text-xs text-smanda-green font-bold hover:underline">
-                Lihat Semua ({$jumlahFasilitas}) →
+                Lihat Semua ({{ $jumlahFasilitas }}) →
             </a>
         </div>
         <div class="divide-y divide-gray-100 dark:divide-gray-700/60">
@@ -157,7 +157,7 @@
         <div class="p-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
             <h3 class="font-bold text-gray-800 dark:text-gray-100 text-base">Instrumen Pertanyaan Sarpras</h3>
             <a href="{{ route('survei.dashboard.sarpras.pertanyaan') }}" class="text-xs text-smanda-blue font-bold hover:underline">
-                Lihat Semua ({$jumlahPertanyaan}) →
+                Lihat Semua ({{ $jumlahPertanyaan }}) →
             </a>
         </div>
         <div class="divide-y divide-gray-100 dark:divide-gray-700/60">
