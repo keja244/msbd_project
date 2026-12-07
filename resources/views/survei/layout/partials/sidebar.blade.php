@@ -1,0 +1,304 @@
+{{-- ============================================================
+     SIDEBAR APLIKASI SURVEI
+     Sumber role: session('survei.role') — BUKAN Auth::user().
+     Menu disinkronkan dengan middleware SurveiRole di routes/web.php:
+     - humas mendapat Periode + Target (diizinkan middleware, web.php:187-192)
+     - role divisi (sarpras/kesiswaan/kurikulum) hanya menu yang
+       middleware izinkan; scope aspek tetap di backend.
+
+     Kelas perilaku (lihat app.css):
+     - .sv-menu-item : item menu (ikon + teks); saat collapse ikon
+       dipusatkan dan teks disembunyikan.
+     - .sv-teks      : teks yang disembunyikan saat collapse desktop.
+     - .sv-grup      : label grup; disembunyikan saat collapse.
+     - .sv-garis     : pemisah grup; tampil menggantikan label saat collapse.
+     - .sv-identitas : blok identitas pengguna; disembunyikan saat collapse.
+     - .sv-logo      : logo sidebar; disembunyikan saat collapse.
+     - .sv-menu      : area menu yang bisa di-scroll tanpa scrollbar visual.
+     ============================================================ --}}
+
+@php
+    $role = session('survei.role');
+    $nama = session('survei.nama');
+
+    $pengelola = ['admin', 'kepsek', 'humas', 'sarpras', 'kesiswaan', 'kurikulum'];
+    $responden = ['siswa', 'guru', 'tendik', 'tamu'];
+
+    // Label tampilan role untuk identitas pengguna.
+    $labelRole = [
+        'admin' => 'Super Admin',
+        'kepsek' => 'Kepala Sekolah',
+        'humas' => 'Humas',
+        'sarpras' => 'Sarpras',
+        'kesiswaan' => 'Kesiswaan',
+        'kurikulum' => 'Kurikulum',
+        'guru' => 'Guru',
+        'tendik' => 'Tendik',
+        'siswa' => 'Siswa',
+        'tamu' => 'Tamu',
+    ];
+
+    $grupMenu = [];
+
+    if (in_array($role, $pengelola, true)) {
+        $grupMenu = [
+            'Dashboard' => [
+                [
+                    'label' => 'Ringkasan',
+                    'route' => 'survei.dashboard.index',
+                    'aktif' => ['survei.dashboard.index'],
+                    'ikon' => 'M4 5h6v6H4V5zm10 0h6v6h-6V5zM4 15h6v6H4v-6zm10 0h6v6h-6v-6z',
+                ],
+            ],
+            'Pertanyaan' => [
+                [
+                    'label' => 'Pertanyaan',
+                    'route' => 'survei.dashboard.pertanyaan.index',
+                    'aktif' => ['survei.dashboard.pertanyaan*'],
+                    'roles' => ['admin', 'humas', 'kesiswaan', 'kurikulum'],
+                    'ikon' => 'M4 6h16M4 12h16M4 18h10',
+                ],
+                [
+                    'label' => 'Pertanyaan Sarpras',
+                    'route' => 'survei.dashboard.sarpras.pertanyaan',
+                    // Halaman create/edit milik grup route pertanyaan sarpras.
+                    'aktif' => ['survei.dashboard.sarpras.pertanyaan*'],
+                    'roles' => ['sarpras'],
+                    'ikon' => 'M4 8h16v11a1 1 0 01-1 1H5a1 1 0 01-1-1V8zm3 0V6a2 2 0 012-2h6a2 2 0 012 2v2M4 13h16',
+                ],
+            ],
+            'Monitoring' => [
+                [
+                    'label' => 'Partisipasi',
+                    'route' => 'survei.dashboard.partisipasi',
+                    'aktif' => ['survei.dashboard.partisipasi'],
+                    'roles' => ['admin', 'humas', 'kepsek'],
+                    'ikon' => 'M3 20h18M6 16v-5m6 5V8m6 8v-3',
+                ],
+            ],
+            'Analisis' => [
+                [
+                    // Halaman detail per aspek (survei.dashboard.hasil.aspek)
+                    // tetap menyorot menu Hasil; scope aspek diatur backend.
+                    'label' => 'Hasil',
+                    'route' => 'survei.dashboard.hasil',
+                    'aktif' => ['survei.dashboard.hasil', 'survei.dashboard.hasil.aspek*'],
+                    'roles' => $pengelola,
+                    'ikon' => 'M12 3a9 9 0 109 9h-9V3zm3 .5A9 9 0 0120.5 9H15V3.5z',
+                ],
+                [
+                    'label' => 'Generator Laporan',
+                    'route' => 'survei.dashboard.laporan.preview',
+                    'aktif' => ['survei.dashboard.laporan.preview*'],
+                    'roles' => $pengelola,
+                    'ikon' => 'M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2zm7 0v5h5M9 13h6m-6 4h6',
+                ],
+                [
+                    'label' => 'Evaluasi Pertanyaan',
+                    'route' => 'survei.dashboard.hasil.pertanyaan',
+                    'aktif' => ['survei.dashboard.hasil.pertanyaan'],
+                    'roles' => $pengelola,
+                    'ikon' => 'M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+                ],
+                [
+                    'label' => 'Rekomendasi',
+                    'route' => 'survei.dashboard.hasil.rekomendasi',
+                    'aktif' => ['survei.dashboard.hasil.rekomendasi'],
+                    'roles' => $pengelola,
+                    'ikon' => 'M9 18h6m-5 3h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z',
+                ],
+                [
+                    'label' => 'Perbandingan',
+                    'route' => 'survei.dashboard.hasil.perbandingan',
+                    'aktif' => ['survei.dashboard.hasil.perbandingan'],
+                    'roles' => ['admin', 'humas', 'kepsek'],
+                    'ikon' => 'M7 20V6M7 6L3 10m4-4l4 4M17 4v14m0 0l4-4m-4 4l-4-4',
+                ],
+                [
+                    'label' => 'Kategori Responden',
+                    'route' => 'survei.dashboard.hasil.kategori',
+                    'aktif' => ['survei.dashboard.hasil.kategori'],
+                    'roles' => ['admin', 'humas', 'kepsek'],
+                    'ikon' => 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a4 4 0 100-8 4 4 0 000 8zm13 9v-1a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
+                ],
+                [
+                    'label' => 'Ranking Aspek',
+                    'route' => 'survei.dashboard.hasil.ranking',
+                    'aktif' => ['survei.dashboard.hasil.ranking'],
+                    'roles' => ['admin', 'humas', 'kepsek'],
+                    'ikon' => 'M8 21h8m-4-4v4M7 4h10v5a5 5 0 01-10 0V4zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3',
+                ],
+            ],
+            'Manajemen' => [
+                [
+                    'label' => 'Periode',
+                    'route' => 'survei.dashboard.periode.index',
+                    'aktif' => ['survei.dashboard.periode*'],
+                    'roles' => ['admin', 'humas'],
+                    'ikon' => 'M8 7V3m8 4V3M3 9h18M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z',
+                ],
+                [
+                    'label' => 'Target Partisipasi',
+                    'route' => 'survei.dashboard.target',
+                    'aktif' => ['survei.dashboard.target*'],
+                    'roles' => ['admin', 'humas'],
+                    'ikon' => 'M5 21V4m0 1h12l-2.5 4L17 13H5',
+                ],
+                [
+                    'label' => 'Aspek',
+                    'route' => 'survei.dashboard.aspek.index',
+                    'aktif' => ['survei.dashboard.aspek*'],
+                    'roles' => ['admin'],
+                    'ikon' => 'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',
+                ],
+                [
+                    'label' => 'Akun',
+                    'route' => 'survei.dashboard.akun.index',
+                    'aktif' => ['survei.dashboard.akun*'],
+                    'roles' => ['admin'],
+                    'ikon' => 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z',
+                ],
+                [
+                    'label' => 'Fasilitas Sarpras',
+                    'route' => 'survei.dashboard.sarpras.index',
+                    'aktif' => ['survei.dashboard.sarpras*'],
+                    // Halaman pertanyaan sarpras disorot ke menu sendiri,
+                    // bukan ke Fasilitas (dicek khusus di perulangan bawah).
+                    'roles' => ['admin', 'sarpras'],
+                    'ikon' => 'M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h.01M13 7h.01M9 11h.01M13 11h.01M9 15h.01M13 15h.01M9 19h6',
+                ],
+            ],
+        ];
+    } elseif (in_array($role, $responden, true)) {
+        // Sidebar minimal untuk responden: hanya pengisian survei.
+        $grupMenu = [
+            'Survei' => [
+                [
+                    'label' => 'Isi Survei',
+                    'route' => 'survei.isi',
+                    // Halaman terima kasih tetap menyorot menu Isi Survei.
+                    'aktif' => ['survei.isi', 'survei.selesai'],
+                    'ikon' => 'M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z',
+                ],
+            ],
+        ];
+    }
+@endphp
+
+<!-- Header sidebar -->
+<div class="flex items-center justify-between gap-2 p-[12px] border-b border-gray-100 dark:border-gray-700 shrink-0">
+    <div class="flex items-center gap-[10px] min-w-0">
+        <img src="{{ asset('images/logo_smandu.png') }}" alt="Logo SMAN 2 Medan"
+            class="sv-logo w-[34px] h-[34px] object-contain shrink-0">
+        <div class="sv-teks flex flex-col min-w-0">
+            <span class="text-[0.9rem] font-extrabold text-gray-900 dark:text-white leading-tight truncate">Survei Kepuasan</span>
+            <span class="text-[0.65rem] text-gray-500 dark:text-gray-400 font-medium tracking-wide">SMAN 2 Medan</span>
+        </div>
+    </div>
+    <div class="flex items-center">
+        <!-- Toggle collapse (desktop saja); ikon hamburger sama saat
+             terbuka maupun collapse -->
+        <button id="sv-sidebar-toggle" type="button"
+            class="hidden lg:inline-flex p-[6px] rounded-lg text-gray-500 dark:text-gray-400 hover:text-smanda-green hover:bg-smanda-green-light dark:hover:bg-gray-700 focus:outline-none transition-colors"
+            aria-controls="sv-sidebar" aria-expanded="true" title="Ciutkan menu" aria-label="Ciutkan menu">
+            <svg class="w-[20px] h-[20px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+        <!-- Tutup drawer (mobile saja) -->
+        <button id="sv-sidebar-close" type="button"
+            class="lg:hidden shrink-0 p-[6px] rounded-lg text-gray-500 dark:text-gray-400 hover:text-red-500 focus:outline-none"
+            aria-label="Tutup menu navigasi">
+            <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<!-- Identitas pengguna (dari session survei, bukan Auth) -->
+<div class="sv-identitas px-[16px] py-[14px] border-b border-gray-100 dark:border-gray-700 shrink-0">
+    <div class="flex items-center gap-3">
+        <div class="w-[36px] h-[36px] rounded-full bg-smanda-green/15 dark:bg-smanda-green/20 text-smanda-green font-extrabold flex items-center justify-center text-sm shrink-0">
+            {{ mb_strtoupper(mb_substr($nama ?? 'U', 0, 1)) }}
+        </div>
+        <div class="min-w-0">
+            <p class="text-[0.85rem] font-bold text-gray-800 dark:text-gray-100 truncate">{{ $nama ?? 'Pengguna' }}</p>
+            <p class="text-[0.68rem] font-bold uppercase tracking-wider text-smanda-yellow">{{ $labelRole[$role] ?? $role }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Menu navigasi (satu-satunya area sidebar yang bisa di-scroll;
+     scrollbar visual disembunyikan via .sv-menu di app.css) -->
+<nav class="sv-menu flex-1 overflow-y-auto px-[10px] py-[12px] space-y-[2px]" aria-label="Menu aplikasi survei">
+
+    @foreach ($grupMenu as $grup => $items)
+        @php
+            $itemsTampil = array_values(array_filter(
+                $items,
+                fn ($item) => ! isset($item['roles']) || in_array($role, $item['roles'], true)
+            ));
+        @endphp
+
+        @if (count($itemsTampil) > 0)
+            <p class="sv-grup px-[10px] pt-[14px] pb-[6px] text-[0.62rem] font-bold uppercase tracking-[0.12em] text-gray-400 dark:text-gray-500 select-none">
+                {{ $grup }}
+            </p>
+            <div class="sv-garis hidden mx-[10px] my-[8px] border-t border-gray-200 dark:border-gray-700"></div>
+
+            @foreach ($itemsTampil as $item)
+                @php
+                    $aktif = request()->routeIs(...$item['aktif']);
+
+                    // Fasilitas Sarpras tidak aktif saat berada di halaman
+                    // pertanyaan sarpras (menu terpisah menangani itu).
+                    if ($item['route'] === 'survei.dashboard.sarpras.index'
+                        && request()->routeIs('survei.dashboard.sarpras.pertanyaan*')) {
+                        $aktif = false;
+                    }
+                @endphp
+
+                <a href="{{ route($item['route']) }}" title="{{ $item['label'] }}"
+                   class="sv-menu-item flex items-center gap-[10px] px-[10px] py-[9px] rounded-lg text-[0.85rem] font-semibold transition-colors
+                   {{ $aktif
+                       ? 'bg-smanda-green text-white shadow-sm'
+                       : 'text-gray-600 dark:text-gray-300 hover:bg-smanda-green-light dark:hover:bg-gray-700 hover:text-smanda-green dark:hover:text-smanda-green' }}">
+                    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $item['ikon'] }}"/>
+                    </svg>
+                    <span class="sv-teks truncate">{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        @endif
+    @endforeach
+
+</nav>
+
+<!-- Footer sidebar: tema dan keluar -->
+<div class="p-[12px] border-t border-gray-100 dark:border-gray-700 shrink-0 space-y-[6px]">
+
+    <!-- Tombol tema (ikon saja): key 'color-theme' sama dengan website publik -->
+    <button type="button" id="sv-theme-toggle"
+        class="sv-menu-item w-full flex items-center justify-center gap-[10px] px-[10px] py-[9px] rounded-lg text-gray-600 dark:text-gray-300 hover:bg-smanda-green-light dark:hover:bg-gray-700 hover:text-smanda-green dark:hover:text-smanda-green transition-colors"
+        title="Ganti ke Mode Gelap" aria-label="Ganti ke Mode Gelap" aria-pressed="false">
+        <svg id="sv-ikon-terang" class="hidden w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66l1.41-1.41M4.93 19.07l1.41-1.41m11.32 0l1.41 1.41M4.93 4.93l1.41 1.41M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <svg id="sv-ikon-gelap" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </svg>
+    </button>
+
+    <form method="POST" action="{{ route('survei.keluar') }}">
+        @csrf
+        <button type="submit" title="Keluar dari aplikasi survei"
+            class="sv-menu-item w-full flex items-center gap-[10px] px-[10px] py-[9px] rounded-lg text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-colors shadow-sm">
+            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 8h-5a2 2 0 01-2-2V6a2 2 0 012-2h5"/>
+            </svg>
+            <span class="sv-teks truncate">Keluar</span>
+        </button>
+    </form>
+
+</div>
