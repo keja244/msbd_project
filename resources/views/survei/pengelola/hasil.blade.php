@@ -670,6 +670,104 @@
   </table>
 </div>
 
+@php
+  $peranDivisi = $role ?? session('survei.role');
+
+  $divisiConfig = match ($peranDivisi) {
+    'sarpras' => [
+      'label' => 'Sarpras',
+      'aspek' => 'Aspek Sarana & Prasarana',
+      'desc'  => 'aspek sarana dan prasarana',
+      'route' => \Illuminate\Support\Facades\Route::has('survei.dashboard.sarpras.pertanyaan')
+          ? route('survei.dashboard.sarpras.pertanyaan')
+          : null,
+    ],
+    'kesiswaan' => [
+      'label' => 'Kesiswaan',
+      'aspek' => 'Aspek Kesiswaan',
+      'desc'  => 'aspek kesiswaan, ekstrakurikuler, dan pembinaan siswa',
+      'route' => null,
+    ],
+    'kurikulum' => [
+      'label' => 'Kurikulum',
+      'aspek' => 'Aspek Kurikulum & Pembelajaran',
+      'desc'  => 'aspek kurikulum dan proses pembelajaran',
+      'route' => null,
+    ],
+    default => null,
+  };
+
+  $daftarPertanyaanDivisi = $pertanyaanDivisi ?? collect();
+@endphp
+
+@if($divisiConfig && !($rinci ?? false))
+  <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-sm p-6 sm:p-7 mt-8">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100 dark:border-gray-700">
+      <div>
+        <h2 class="text-lg font-extrabold text-gray-800 dark:text-gray-100">
+          Rincian Skor per Butir Pertanyaan {{ $divisiConfig['label'] }}
+        </h2>
+        <p class="text-xs text-gray-400 mt-0.5">
+          Data diambil langsung dari jawaban responden (skala 1–4) untuk {{ $divisiConfig['desc'] }}.
+        </p>
+      </div>
+      @if($divisiConfig['route'])
+        <a href="{{ $divisiConfig['route'] }}" class="text-xs font-bold text-smanda-blue hover:underline">
+          Kelola Pertanyaan {{ $divisiConfig['label'] }} &rarr;
+        </a>
+      @endif
+    </div>
+
+    @if($daftarPertanyaanDivisi->isNotEmpty())
+      <div class="space-y-6">
+        @foreach($daftarPertanyaanDivisi as $p)
+          @php
+            $persen = $p->rata ? min(100, round(($p->rata / 4) * 100)) : 0;
+            $barColor = match(true) {
+              $p->rata >= 3.53 => 'bg-emerald-500',
+              $p->rata >= 3.06 => 'bg-blue-500',
+              $p->rata >= 2.60 => 'bg-yellow-500',
+              $p->rata > 0 => 'bg-red-500',
+              default => 'bg-gray-300',
+            };
+          @endphp
+          <div class="p-4 rounded-xl border border-gray-100 dark:border-gray-700/70 bg-gray-50/50 dark:bg-gray-900/30">
+            <div class="flex items-start justify-between gap-4 mb-2">
+              <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-smanda-blue font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+                  {{ $p->urutan }}
+                </span>
+                <div>
+                  <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100 leading-snug">
+                    {{ $p->teks_pertanyaan }}
+                  </h3>
+                  <span class="text-[11px] text-gray-400 mt-0.5 block">
+                    {{ $p->total_respon }} Respon Masuk
+                  </span>
+                </div>
+              </div>
+              <div class="text-right flex-shrink-0">
+                <span class="text-lg font-extrabold text-gray-800 dark:text-gray-100">
+                  {{ $p->rata > 0 ? number_format($p->rata, 2) : '—' }}
+                </span>
+                <span class="text-xs text-gray-400 block">/ 4.00</span>
+              </div>
+            </div>
+
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-3 overflow-hidden">
+              <div class="{{ $barColor }} h-2 rounded-full transition-all duration-500" style="width: {{ $persen }}%"></div>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    @else
+      <p class="text-xs text-gray-400 text-center py-6">
+        Belum ada butir pertanyaan atau respon survei {{ strtolower($divisiConfig['label']) }} yang tercatat.
+      </p>
+    @endif
+  </div>
+@endif
+
 <div class="text-xs text-gray-500 dark:text-gray-400 mt-4 leading-relaxed space-y-1">
   <p>
     Perubahan dihitung dari selisih rata-rata aspek pada periode terpilih

@@ -11,6 +11,8 @@ class HasilController extends Controller
 {
     public function index(Request $request)
     {
+        $role = session('survei.role');
+
         // DATA PERIODE
         $periodes = Survei::daftarPeriode()
             ->sortBy('tanggal_mulai')
@@ -113,6 +115,7 @@ class HasilController extends Controller
         $deltaIkm = null;
         $ringkasanTarget = null;
         $temuan = [];
+        $pertanyaanDivisi = collect();
 
         $chartBatang = collect();
 
@@ -217,6 +220,46 @@ class HasilController extends Controller
                 $periodes,
                 $aspekIdsAkses
             );
+
+            // RINCIAN SKOR PER BUTIR PERTANYAAN (role divisi: sarpras,
+            // kesiswaan, kurikulum). Sumber data memakai view aspek
+            // masing-masing divisi agar pembatasan akses tetap di level
+            // database; admin/humas/kepsek tidak memakai rincian ini.
+            if (
+                in_array($role, ['sarpras', 'kesiswaan', 'kurikulum'], true)
+                && !empty($aspekIdsAkses)
+            ) {
+                $sumberPertanyaan = self::sumberPertanyaanDivisi($role) ?? 'pertanyaan';
+                $sumberJawaban = self::sumberJawabanDivisi($role) ?? 'jawaban';
+
+                $pertanyaanDivisi = DB::table("{$sumberPertanyaan} as p")
+                    ->leftJoin("{$sumberJawaban} as j", function ($join) use ($surveiId) {
+                        $join->on('j.pertanyaan_id', '=', 'p.pertanyaan_id')
+                            ->where('j.survei_id', '=', $surveiId)
+                            ->whereNotNull('j.skor');
+                    })
+                    ->where('p.survei_id', $surveiId)
+                    ->whereIn('p.aspek_id', $aspekIdsAkses)
+                    ->where('p.jenis', 'Skala')
+                    ->where('p.aktif', 1)
+                    ->whereNull('p.deleted_at')
+                    ->select(
+                        'p.pertanyaan_id',
+                        'p.teks_pertanyaan',
+                        'p.urutan',
+                        'p.aktif',
+                        DB::raw('ROUND(AVG(j.skor), 2) as rata'),
+                        DB::raw('COUNT(j.jawaban_id) as total_respon')
+                    )
+                    ->groupBy(
+                        'p.pertanyaan_id',
+                        'p.teks_pertanyaan',
+                        'p.urutan',
+                        'p.aktif'
+                    )
+                    ->orderBy('p.urutan')
+                    ->get();
+            }
         }
 
         // PIE CHART
@@ -308,6 +351,8 @@ class HasilController extends Controller
         }
 
         return view('survei.pengelola.hasil', [
+            'role' => $role,
+            'pertanyaanDivisi' => $pertanyaanDivisi,
             'periodes' => $periodes,
             'periode' => $periode,
 
