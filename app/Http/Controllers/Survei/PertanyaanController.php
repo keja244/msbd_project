@@ -13,8 +13,8 @@ class PertanyaanController extends Controller
     {
         $role = session('survei.role');
 
-        // Super Admin memiliki akses ke semua aspek.
-        if ($role === 'admin') {
+        // Super Admin dan Humas memiliki akses ke semua aspek.
+        if (in_array($role, ['admin', 'humas'], true)) {
             return DB::table('aspek')
                 ->pluck('aspek_id')
                 ->map(fn ($id) => (int) $id)
@@ -22,9 +22,7 @@ class PertanyaanController extends Controller
         }
 
         $namaRole = [
-            'humas' => 'Humas',
             'kurikulum' => 'Kurikulum',
-            'sarpras' => 'Sarpras',
             'kesiswaan' => 'Kesiswaan',
         ][$role] ?? null;
 

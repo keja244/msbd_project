@@ -6,9 +6,14 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Survei;
+use App\Services\SurveiReportService;
 
 class HasilController extends Controller
 {
+    public function __construct(
+        private SurveiReportService $reportService
+    ) {}
+
     public function index(Request $request)
     {
         $role = session('survei.role');
@@ -684,22 +689,7 @@ class HasilController extends Controller
     // Menerima array (dari index) maupun objek (dari ambilRataAspek).
     public function hitungIkmDariHasil($aspek): ?float
     {
-        $totalBobot = 0;
-        $jumlah = 0;
-
-        foreach ($aspek as $item) {
-            $rata = is_array($item) ? $item['rata'] : $item->rata;
-            $bobot = is_array($item) ? $item['bobot'] : $item->bobot;
-
-            if ($rata === null) {
-                continue;
-            }
-
-            $totalBobot += $bobot;
-            $jumlah += $rata * $bobot;
-        }
-
-        return $totalBobot > 0 ? $jumlah / $totalBobot : null;
+        return $this->reportService->hitungIkmDariHasil($aspek);
     }
 
     // RINGKASAN PARTISIPASI TERHADAP TARGET
@@ -746,52 +736,48 @@ class HasilController extends Controller
     // RATA-RATA, JUMLAH JAWABAN, DAN RESPONDEN UNIK SETIAP PERTANYAAN
     private function ambilRataPertanyaan($surveiId, $aspekIdsAkses = null)
     {
-        // Divisi membaca view jawaban dan view pertanyaan aspeknya; role
-        // sekolah tetap tabel dasar.
-        $sumberJawaban = self::sumberJawabanDivisi() ?? 'jawaban';
-        $sumberPertanyaan = self::sumberPertanyaanDivisi() ?? 'pertanyaan';
+        $role = session('survei.role');
 
-        $query = DB::table("{$sumberPertanyaan} as p")
-            ->join('aspek as a', 'a.aspek_id', '=', 'p.aspek_id')
-            ->leftJoin("{$sumberJawaban} as j", function ($join) use ($surveiId) {
-                $join->on('j.pertanyaan_id', '=', 'p.pertanyaan_id')
-                    ->where('j.survei_id', '=', $surveiId)
-                    ->whereNotNull('j.skor');
-            })
-            ->where('p.survei_id', $surveiId)
-            ->where('p.jenis', 'Skala')
-            ->where('p.aktif', 1)
-            ->whereNull('p.deleted_at');
-
-        if ($aspekIdsAkses !== null) {
-            if (empty($aspekIdsAkses)) {
-                return collect();
-            }
-
-            $query->whereIn('p.aspek_id', $aspekIdsAkses);
+        if (! is_string($role) || $role === '') {
+            abort(403, 'Role pengguna tidak dapat ditentukan.');
         }
 
-        return $query
-            ->groupBy(
-                'p.pertanyaan_id',
-                'p.teks_pertanyaan',
-                'p.aspek_id',
-                'a.nama_aspek',
-                'p.urutan'
-            )
-            ->orderBy('p.aspek_id')
-            ->orderBy('p.urutan')
-            ->select(
-                'p.pertanyaan_id',
-                'p.teks_pertanyaan',
-                'p.aspek_id',
-                'a.nama_aspek',
-                'p.urutan',
-                DB::raw('COUNT(j.jawaban_id) as jumlah_jawaban'),
-                DB::raw('COUNT(DISTINCT j.partisipasi_id) as jumlah_responden'),
-                DB::raw('AVG(j.skor) as rata')
-            )
-            ->get();
+        try {
+            $this->reportService->resolverSumber($role);
+        } catch (\InvalidArgumentException $exception) {
+            abort(403, 'Role pengguna tidak dapat ditentukan.');
+        }
+
+        $scope = self::ambilAspekAkses();
+
+        if ($scope !== null) {
+            if ($scope === []) {
+                abort(403, 'Scope aspek pengguna tidak dapat ditentukan.');
+            }
+
+            if ($aspekIdsAkses === null) {
+                $aspekIdsAkses = $scope;
+            } else {
+                $aspekDiminta = array_map('intval', (array) $aspekIdsAkses);
+
+                foreach ($aspekDiminta as $aspekId) {
+                    if (! in_array($aspekId, $scope, true)) {
+                        abort(403, 'Anda tidak memiliki akses ke aspek ini.');
+                    }
+                }
+
+                $aspekIdsAkses = array_values(array_intersect(
+                    $aspekDiminta,
+                    $scope
+                ));
+            }
+        }
+
+        return $this->reportService->ambilRataPertanyaan(
+            $surveiId,
+            $aspekIdsAkses,
+            $role
+        );
     }
 
     // PERBANDINGAN HASIL ANTARPERIODE (seluruh sekolah)
@@ -1691,6 +1677,10 @@ class HasilController extends Controller
     {
         $role = session('survei.role');
 
+        if (! is_string($role) || $role === '') {
+            return [];
+        }
+
         // Role yang boleh melihat seluruh aspek
         if (in_array($role, ['admin', 'humas', 'kepsek'])) {
             return null;
@@ -1735,7 +1725,11 @@ class HasilController extends Controller
             'sarpras' => 'v_jawaban_sarpras',
             'kesiswaan' => 'v_jawaban_kesiswaan',
             'kurikulum' => 'v_jawaban_kurikulum',
-            default => null,
+            'admin', 'humas', 'kepsek' => null,
+            default => throw new \Symfony\Component\HttpKernel\Exception\HttpException(
+                403,
+                'Role pengguna tidak dapat ditentukan.'
+            ),
         };
     }
 
@@ -1753,66 +1747,53 @@ class HasilController extends Controller
             'sarpras' => 'v_pertanyaan_sarpras',
             'kesiswaan' => 'v_pertanyaan_kesiswaan',
             'kurikulum' => 'v_pertanyaan_kurikulum',
-            default => null,
+            'admin', 'humas', 'kepsek' => null,
+            default => throw new \Symfony\Component\HttpKernel\Exception\HttpException(
+                403,
+                'Role pengguna tidak dapat ditentukan.'
+            ),
         };
     }
 
     // RATA-RATA SETIAP ASPEK
     public function ambilRataAspek($surveiId, $aspekIdsAkses = null)
     {
-        // Divisi membaca view jawaban dan view pertanyaan aspeknya; role
-        // sekolah tetap tabel dasar.
-        $sumberJawaban = self::sumberJawabanDivisi() ?? 'jawaban';
-        $sumberPertanyaan = self::sumberPertanyaanDivisi() ?? 'pertanyaan';
+        $role = session('survei.role');
 
-        $rataPertanyaan = DB::table("{$sumberPertanyaan} as p")
-            ->leftJoin("{$sumberJawaban} as j", function ($join) use ($surveiId) {
-                $join->on('j.pertanyaan_id', '=', 'p.pertanyaan_id')
-                    ->where('j.survei_id', '=', $surveiId)
-                    ->whereNotNull('j.skor');
-            })
-            ->where('p.survei_id', $surveiId)
-            ->where('p.jenis', 'Skala')
-            ->where('p.aktif', 1)
-            ->whereNull('p.deleted_at');
-
-        if ($aspekIdsAkses !== null) {
-            if (empty($aspekIdsAkses)) {
-                return collect();
-            }
-
-            $rataPertanyaan->whereIn(
-                'p.aspek_id',
-                $aspekIdsAkses
-            );
+        if (! is_string($role) || $role === '') {
+            abort(403, 'Role pengguna tidak dapat ditentukan.');
         }
 
-        $rataPertanyaan = $rataPertanyaan
-            ->select(
-                'p.pertanyaan_id',
-                'p.aspek_id',
-                DB::raw('AVG(j.skor) as rata_pertanyaan')
-            )
-            ->groupBy('p.pertanyaan_id', 'p.aspek_id');
+        $scope = self::ambilAspekAkses();
 
-        return DB::query()
-            ->fromSub($rataPertanyaan, 'rp')
-            ->join('aspek as a', 'a.aspek_id', '=', 'rp.aspek_id')
-            ->select(
-                'a.aspek_id',
-                'a.nama_aspek',
-                'a.bersama',
-                'a.bobot',
-                DB::raw('ROUND(AVG(rp.rata_pertanyaan), 4) as rata')
-            )
-            ->groupBy(
-                'a.aspek_id',
-                'a.nama_aspek',
-                'a.bersama',
-                'a.bobot'
-            )
-            ->orderBy('a.aspek_id')
-            ->get();
+        if ($scope !== null) {
+            if ($scope === []) {
+                abort(403, 'Scope aspek pengguna tidak dapat ditentukan.');
+            }
+
+            if ($aspekIdsAkses === null) {
+                $aspekIdsAkses = $scope;
+            } else {
+                $aspekDiminta = array_map('intval', (array) $aspekIdsAkses);
+
+                foreach ($aspekDiminta as $aspekId) {
+                    if (! in_array($aspekId, $scope, true)) {
+                        abort(403, 'Anda tidak memiliki akses ke aspek ini.');
+                    }
+                }
+
+                $aspekIdsAkses = array_values(array_intersect(
+                    $aspekDiminta,
+                    $scope
+                ));
+            }
+        }
+
+        return $this->reportService->ambilRataAspek(
+            $surveiId,
+            $aspekIdsAkses,
+            $role
+        );
     }
 
     // TREN RATA-RATA ASPEK ANTARPERIODE

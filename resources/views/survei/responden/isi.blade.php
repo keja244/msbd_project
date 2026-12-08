@@ -1,9 +1,9 @@
 
-@extends('layouts.app')
+@extends('survei.layout.app')
 
 @section('title', 'Isi Survei - SMAN 2 Medan')
 
-@section('content')
+@section('sv-konten')
 
 @php
     $warna = [
@@ -30,8 +30,7 @@
     $no = 0;
 @endphp
 
-<div class="bg-[#f8f9fa] dark:bg-gray-900 min-h-screen text-[#2d3748] dark:text-gray-100 font-sans pt-[120px] sm:pt-[140px] pb-[80px] transition-colors duration-300">
-    <main class="max-w-3xl mx-auto px-[16px] sm:px-[24px]">
+<div class="max-w-3xl mx-auto pb-[40px]">
 
         <!-- HEADER -->
         <section class="mb-8">
@@ -190,7 +189,6 @@
             </p>
         </form>
 
-    </main>
 </div>
 
 @endsection

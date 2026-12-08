@@ -22,3 +22,68 @@
     --color-smanda-blue: #0099ff;
     --color-smanda-dark: #1a1a1a;
 }
+
+/* === Aplikasi Survei ===
+   Kunci scroll halaman saat drawer sidebar terbuka di mobile. */
+body.sv-sidebar-terbuka {
+    overflow: hidden;
+}
+
+/* Lebar sidebar dan margin konten lewat satu variabel, sehingga mode
+   collapse desktop cukup mengubah nilai variabel. */
+:root {
+    --sv-sidebar: 264px;
+}
+
+.sv-sidebar {
+    width: var(--sv-sidebar);
+    transition:
+        width 0.3s ease-in-out,
+        transform 0.3s ease-in-out;
+}
+
+.sv-konten {
+    transition: margin-left 0.3s ease-in-out;
+}
+
+@media (min-width: 1024px) {
+    .sv-konten {
+        margin-left: var(--sv-sidebar);
+    }
+
+    /* Mode collapse hanya berlaku di desktop; di mobile aturan ini
+       tidak aktif sehingga drawer tetap lebar penuh 264px. */
+    html.sv-diciutkan {
+        --sv-sidebar: 80px;
+    }
+
+    html.sv-diciutkan .sv-teks,
+    html.sv-diciutkan .sv-grup,
+    html.sv-diciutkan .sv-identitas,
+    html.sv-diciutkan .sv-logo {
+        display: none;
+    }
+
+    /* Pemisah antar grup menggantikan label grup saat collapse. */
+    html.sv-diciutkan .sv-garis {
+        display: block;
+    }
+
+    /* Ikon menu tetap di tengah ketika teks disembunyikan. */
+    html.sv-diciutkan .sv-menu-item {
+        justify-content: center;
+    }
+}
+
+/* Area menu sidebar: bisa di-scroll dengan mouse wheel, touchpad, dan layar
+   sentuh, tetapi tanpa scrollbar visual. Hanya berlaku untuk nav menu —
+   scrollbar halaman konten utama tidak terpengaruh. */
+.sv-menu {
+    scrollbar-width: none;      /* Firefox */
+    -ms-overflow-style: none;   /* IE/Edge lama */
+    overflow-x: hidden;         /* cegah scroll horizontal */
+}
+
+.sv-menu::-webkit-scrollbar {
+    display: none;              /* Chromium, WebKit */
+}

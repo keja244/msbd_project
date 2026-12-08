@@ -14,14 +14,15 @@ use App\Http\Controllers\Survei\AuthController;
 use App\Http\Controllers\Survei\DashboardController;
 use App\Http\Controllers\Survei\HasilController;
 use App\Http\Controllers\Survei\IsiController;
+use App\Http\Controllers\Survei\LaporanPreviewController;
 use App\Http\Controllers\Survei\PartisipasiController;
 use App\Http\Controllers\Survei\PeriodeController;
 use App\Http\Controllers\Survei\PertanyaanController;
-use App\Http\Controllers\Survei\WelcomeController;
-use App\Http\Middleware\SurveiRole;
-use App\Http\Middleware\RoleDatabaseConnection;
-use App\Http\Controllers\Survei\TargetController;
 use App\Http\Controllers\Survei\SarprasController;
+use App\Http\Controllers\Survei\TargetController;
+use App\Http\Controllers\Survei\WelcomeController;
+use App\Http\Middleware\RoleDatabaseConnection;
+use App\Http\Middleware\SurveiRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -162,6 +163,17 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::get('/hasil/pertanyaan', [HasilController::class, 'pertanyaan'])->name('hasil.pertanyaan');
             Route::get('/hasil/rekomendasi', [HasilController::class, 'rekomendasi'])->name('hasil.rekomendasi');
 
+            Route::get('/laporan/preview', [LaporanPreviewController::class, 'index'])
+                ->name('laporan.preview');
+            Route::post('/laporan/preview', [LaporanPreviewController::class, 'store'])
+                ->name('laporan.preview.store');
+            Route::get('/laporan/preview/{token}/pdf', [LaporanPreviewController::class, 'exportPdf'])
+                ->where('token', '[a-f0-9]{64}')
+                ->name('laporan.preview.pdf');
+            Route::get('/laporan/preview/{token}', [LaporanPreviewController::class, 'show'])
+                ->where('token', '[a-f0-9]{64}')
+                ->name('laporan.preview.snapshot');
+
             // {aspek} dibatasi numerik agar tidak menelan sub-route statis
             // analisis (mis. /hasil/perbandingan).
             Route::get('/hasil/{aspek}', [HasilController::class, 'show'])
@@ -201,13 +213,13 @@ Route::prefix('survei')->name('survei.')->group(function () {
         // Pertanyaan untuk pengelola masing-masing divisi (urutan sama:
         // SurveiRole dulu, lalu RoleDatabaseConnection untuk role divisi).
         Route::middleware([
-            SurveiRole::class.':admin,humas,kurikulum,sarpras,kesiswaan',
+            SurveiRole::class.':admin,humas,kurikulum,kesiswaan',
             RoleDatabaseConnection::class,
         ])->group(function () {
             Route::resource('pertanyaan', PertanyaanController::class)->except(['show']);
         });
 
-        // Fasilitas & pertanyaan survei aspek sarpras: sarpras, admin
+        // Fasilitas sarpras dapat dikelola Sarpras dan Super Admin.
         Route::middleware([
             SurveiRole::class.':sarpras,admin',
             RoleDatabaseConnection::class,
@@ -218,7 +230,13 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::get('/fasilitas/{id}/edit', [SarprasController::class, 'edit'])->name('edit');
             Route::put('/fasilitas/{id}', [SarprasController::class, 'update'])->name('update');
             Route::delete('/fasilitas/{id}', [SarprasController::class, 'destroy'])->name('destroy');
+        });
 
+        // Pertanyaan Sarpras hanya dapat dikelola role Sarpras.
+        Route::middleware([
+            SurveiRole::class.':sarpras',
+            RoleDatabaseConnection::class,
+        ])->prefix('sarpras')->name('sarpras.')->group(function () {
             Route::get('/pertanyaan', [SarprasController::class, 'pertanyaanIndex'])->name('pertanyaan');
             Route::get('/pertanyaan/tambah', [SarprasController::class, 'pertanyaanCreate'])->name('pertanyaan.create');
             Route::post('/pertanyaan', [SarprasController::class, 'pertanyaanStore'])->name('pertanyaan.store');
