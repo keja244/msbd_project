@@ -27,6 +27,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KontakController;
 use App\Http\Controllers\OsisController;
 use App\Http\Controllers\PrestasiController;
+use App\Http\Controllers\SiswaController;
+
+Route::get('/direktori/siswa', [SiswaController::class, 'index'])->name('direktori.siswa');
 
 Route::get('/akademik/prestasi', [PrestasiController::class, 'index'])->name('akademik.prestasi');
 
