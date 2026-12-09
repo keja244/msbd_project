@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KontakController;
 use App\Http\Controllers\OsisController;
+use App\Http\Controllers\PrestasiController;
+
+Route::get('/akademik/prestasi', [PrestasiController::class, 'index'])->name('akademik.prestasi');
 
 Route::get('/profil/osis', [OsisController::class, 'index'])->name('profil.osis');
 
