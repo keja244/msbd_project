@@ -1,13 +1,13 @@
 <!-- HEADER NAVBAR FLOATING -->
 <header id="main-header" class="fixed top-0 left-0 w-full z-[2000] px-[2%] sm:px-[4%] pt-3 sm:pt-4 transition-all duration-300">
     <nav id="main-navbar" class="max-w-[1320px] mx-auto bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 flex justify-between items-center px-[20px] sm:px-[28px] h-[72px] rounded-[16px] shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-100 dark:border-gray-700 transition-all duration-300">
-        
+
         <!-- WRAPPER KIRI: Tombol Hamburger & Logo -->
         <div class="flex items-center gap-[12px]">
             <!-- Tombol Hamburger (Hanya Tampil di Mobile) -->
-            <button id="mobile-menu-btn" class="xl:hidden text-gray-800 dark:text-gray-200 p-[8px] -ml-[8px] focus:outline-none" aria-label="Open Navigation">
+            <button id="mobile-menu-btn" type="button" class="xl:hidden text-gray-800 dark:text-gray-200 p-[8px] -ml-[8px] focus:outline-none" aria-label="Open Navigation">
                 <svg class="w-[28px] h-[28px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
             </button>
 
@@ -24,30 +24,34 @@
         <!-- DAFTAR MENU DESKTOP & TOMBOL SWITCH -->
         <div class="flex items-center gap-[12px] h-full">
             <ul class="hidden xl:flex list-none h-full m-0 p-0 items-center gap-[2px] z-[1900]">
-                
+
                 <!-- Beranda -->
                 <li class="h-full flex items-center">
-                    <a href="{{ url('/') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Beranda</a>
+                    <a href="{{ url('/') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">
+                        Beranda
+                    </a>
                 </li>
 
                 <!-- Profil -->
                 <li class="relative h-full flex items-center group">
-                    <a href="#" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">Profil ▾</a>
+                    <a href="#" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">
+                        Profil ▾
+                    </a>
                     <ul class="absolute top-full left-0 bg-white dark:bg-gray-800 shadow-lg rounded-[12px] min-w-[200px] opacity-0 invisible translate-y-[10px] group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 border-t-[4px] border-smanda-green border-x border-b border-gray-100 dark:border-gray-700 p-0 m-0 list-none overflow-hidden">
                         <li><a href="{{ url('/profil/tentang') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Tentang Sekolah</a></li>
                         <li><a href="{{ url('/profil/kepala-sekolah') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Kepala Sekolah</a></li>
-                        <li><a href="{{ url('/profil/sarpras') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Sarana & Prasarana</a></li>
+                        <li><a href="{{ url('/profil/sarpras') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Sarana &amp; Prasarana</a></li>
                         <li><a href="{{ url('/profil/osis') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">OSIS</a></li>
-                        <li><a href="{{ url('/profil/galeri-video') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Galeri Foto & Video</a></li>
+                        <li><a href="{{ url('/profil/galeri-video') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Galeri Foto &amp; Video</a></li>
                     </ul>
                 </li>
 
-                <!-- ekstrakurikuler Mega Menu -->
+                <!-- Ekstrakurikuler Mega Menu -->
                 <li class="relative h-full flex items-center group">
-                    <a href="{{ url('/ekstrakurikuler#ekskul') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">Ekstrakurikuler ▾</a>
+                    <a href="{{ url('/ekstrakurikuler#ekskul') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">
+                        Ekstrakurikuler ▾
+                    </a>
                     <div class="absolute top-full -left-[100px] bg-white dark:bg-gray-800 shadow-xl rounded-[16px] w-[680px] opacity-0 invisible translate-y-[10px] group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 border-t-[4px] border-smanda-green border-x border-b border-gray-100 dark:border-gray-700 p-[24px]">
-                        
-                        <!-- LINK DIREKTORI LENGKAP DI ATAS (MENGARAH LANGSUNG KE SECTION EKSKUL) -->
                         <div class="flex justify-between items-center pb-[12px] mb-[16px] border-b border-gray-100 dark:border-gray-700">
                             <span class="text-[0.75rem] font-bold text-gray-400 uppercase tracking-wider">Daftar Ekstrakurikuler</span>
                             <a href="{{ url('/ekstrakurikuler#ekskul') }}" class="text-xs font-bold text-smanda-green hover:underline flex items-center gap-[4px]">
@@ -55,13 +59,12 @@
                             </a>
                         </div>
 
-                        <!-- DAFTAR PER SATUAN EKSKUL (LANGSUNG KE HALAMAN DETAIL) -->
                         <div class="grid grid-cols-4 gap-[20px]">
                             <div>
                                 <span class="text-[0.75rem] font-extrabold uppercase text-smanda-green block mb-[8px] pb-[4px] border-b dark:border-gray-700">Keterampilan</span>
                                 <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
                                     @for ($i = 1; $i <= 6; $i++)
-                                    <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
+                                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
                                     @endfor
                                 </ul>
                             </div>
@@ -69,34 +72,35 @@
                                 <span class="text-[0.75rem] font-extrabold uppercase text-smanda-yellow block mb-[8px] pb-[4px] border-b dark:border-gray-700">Olahraga</span>
                                 <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
                                     @for ($i = 7; $i <= 13; $i++)
-                                    <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
+                                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
                                     @endfor
                                 </ul>
                             </div>
                             <div>
-                                <span class="text-[0.75rem] font-extrabold uppercase text-smanda-red block mb-[8px] pb-[4px] border-b dark:border-gray-700">Seni & Budaya</span>
+                                <span class="text-[0.75rem] font-extrabold uppercase text-smanda-red block mb-[8px] pb-[4px] border-b dark:border-gray-700">Seni &amp; Budaya</span>
                                 <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
                                     @for ($i = 14; $i <= 19; $i++)
-                                    <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
+                                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
                                     @endfor
                                 </ul>
                             </div>
                             <div>
-                                <span class="text-[0.75rem] font-extrabold uppercase text-smanda-blue block mb-[8px] pb-[4px] border-b dark:border-gray-700">Akademik & Agama</span>
+                                <span class="text-[0.75rem] font-extrabold uppercase text-smanda-blue block mb-[8px] pb-[4px] border-b dark:border-gray-700">Akademik &amp; Agama</span>
                                 <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
                                     @for ($i = 20; $i <= 25; $i++)
-                                    <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
+                                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
                                     @endfor
                                 </ul>
                             </div>
                         </div>
-
                     </div>
                 </li>
 
                 <!-- Akademik -->
                 <li class="relative h-full flex items-center group">
-                    <a href="#" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">Akademik ▾</a>
+                    <a href="#" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">
+                        Akademik ▾
+                    </a>
                     <ul class="absolute top-full left-0 bg-white dark:bg-gray-800 shadow-lg rounded-[12px] min-w-[200px] opacity-0 invisible translate-y-[10px] group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 border-t-[4px] border-smanda-green border-x border-b border-gray-100 dark:border-gray-700 p-0 m-0 list-none overflow-hidden">
                         <li><a href="{{ url('/akademik/silabus') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Rencana Pembelajaran Mendalam</a></li>
                         <li><a href="{{ url('/akademik/kalender') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Kalender</a></li>
@@ -106,7 +110,9 @@
 
                 <!-- Informasi -->
                 <li class="relative h-full flex items-center group">
-                    <a href="#" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">Informasi ▾</a>
+                    <a href="#" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">
+                        Informasi ▾
+                    </a>
                     <ul class="absolute top-full left-0 bg-white dark:bg-gray-800 shadow-lg rounded-[12px] min-w-[200px] opacity-0 invisible translate-y-[10px] group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 border-t-[4px] border-smanda-green border-x border-b border-gray-100 dark:border-gray-700 p-0 m-0 list-none overflow-hidden">
                         <li><a href="{{ url('/akademik/artikel') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Artikel</a></li>
                         <li><a href="{{ url('/akademik/berita') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Berita</a></li>
@@ -115,7 +121,9 @@
 
                 <!-- Direktori -->
                 <li class="relative h-full flex items-center group">
-                    <a href="#" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">Direktori ▾</a>
+                    <a href="#" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center gap-[4px] group-hover:text-smanda-green dark:group-hover:text-smanda-yellow">
+                        Direktori ▾
+                    </a>
                     <ul class="absolute top-full left-0 bg-white dark:bg-gray-800 shadow-lg rounded-[12px] min-w-[200px] opacity-0 invisible translate-y-[10px] group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 border-t-[4px] border-smanda-green border-x border-b border-gray-100 dark:border-gray-700 p-0 m-0 list-none overflow-hidden">
                         <li><a href="{{ url('/direktori/siswa') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Siswa</a></li>
                         <li><a href="{{ url('/direktori/guru') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Guru dan Pegawai</a></li>
@@ -129,37 +137,37 @@
                         SPMB ▾
                     </a>
                     <ul class="absolute top-full left-0 bg-white dark:bg-gray-800 shadow-lg rounded-[12px] min-w-[210px] opacity-0 invisible translate-y-[10px] group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 border-t-[4px] border-smanda-green border-x border-b border-gray-100 dark:border-gray-700 p-0 m-0 list-none overflow-hidden">
-                        <li>
-                            <a href="{{ url('/spmb') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">
-                                Penerimaan Siswa Baru
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ url('/kelulusan') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">
-                                Pengumuman Kelulusan
-                            </a>
-                        </li>
+                        <li><a href="{{ url('/spmb') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Penerimaan Siswa Baru</a></li>
+                        <li><a href="{{ url('/kelulusan') }}" class="block py-[10px] px-[20px] text-gray-700 dark:text-gray-200 text-[0.88rem] hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-smanda-green">Pengumuman Kelulusan</a></li>
                     </ul>
                 </li>
 
-                <!-- Survey -->
+                <!-- Survei -->
                 <li class="h-full flex items-center">
-                    <a href="{{ url('/survei') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Survei</a>
+                    <a href="{{ url('/survei') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">
+                        Survei
+                    </a>
                 </li>
 
                 <!-- Kontak -->
+                @php
+                    $kontakUrl = \Illuminate\Support\Facades\Route::has('kontak.index') ? route('kontak.index') : url('/kontak');
+                    $isKontakActive = request()->routeIs('kontak.*') || request()->is('kontak*');
+                @endphp
                 <li class="h-full flex items-center">
-                    <a href="{{ url('/kontak') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Kontak</a>
+                    <a href="{{ $kontakUrl }}" class="{{ $isKontakActive ? 'text-smanda-green dark:text-smanda-yellow' : 'text-gray-700 dark:text-gray-200' }} font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">
+                        Kontak
+                    </a>
                 </li>
             </ul>
 
             <!-- TOMBOL SWITCH MODE -->
-            <button id="mode-switch-btn" class="p-[8px] rounded-[10px] bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors focus:outline-none ml-[4px]" aria-label="Switch Mode">
+            <button id="mode-switch-btn" type="button" class="p-[8px] rounded-[10px] bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors focus:outline-none ml-[4px]" aria-label="Switch Mode">
                 <svg id="icon-sun" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
                 <svg id="icon-moon" class="w-[18px] h-[18px] hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                 </svg>
             </button>
         </div>
@@ -175,86 +183,89 @@
 
 <!-- Panel Sidebar Mobile -->
 <aside id="mobile-drawer" class="fixed top-0 left-0 w-[85%] max-w-[340px] h-full bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 z-[3000] shadow-2xl -translate-x-full transition-transform duration-300 ease-in-out flex flex-col xl:hidden overflow-hidden">
-    
+
     <!-- Drawer Header -->
     <div class="p-[20px] border-b dark:border-gray-800 flex items-center justify-between bg-gray-50 dark:bg-gray-800">
         <div class="flex items-center gap-[10px]">
             <img src="{{ asset('images/logo_smandu.png') }}" class="w-[32px] h-[32px]" alt="Logo">
             <span class="font-extrabold text-[0.95rem] text-gray-900 dark:text-white">MENU SMAN 2</span>
         </div>
-        <button id="close-drawer-btn" class="p-[6px] text-gray-500 dark:text-gray-400 hover:text-red-500">
+        <button id="close-drawer-btn" type="button" class="p-[6px] text-gray-500 dark:text-gray-400 hover:text-red-500" aria-label="Close Navigation">
             <svg class="w-[24px] h-[24px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
         </button>
     </div>
 
     <!-- Drawer Content (Slider Multi-Level) -->
     <div class="relative flex-1 overflow-hidden">
-        
+
         <!-- LEVEL 1: MENU UTAMA MOBILE -->
         <div id="drawer-level-1" class="w-full h-full p-[20px] overflow-y-auto transition-transform duration-300">
             <ul class="list-none p-0 m-0 space-y-[10px]">
                 <li><a href="{{ url('/') }}" class="block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Beranda</a></li>
-                
+
                 <li>
-                    <button onclick="openSubmenu('sub-profil')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
+                    <button type="button" onclick="openSubmenu('sub-profil')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
                         Profil <span class="text-xs text-gray-400">&rarr;</span>
                     </button>
                 </li>
                 <li>
-                    <button onclick="openSubmenu('sub-ekskul')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
+                    <button type="button" onclick="openSubmenu('sub-ekskul')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
                         Ekstrakurikuler <span class="text-xs text-gray-400">&rarr;</span>
                     </button>
                 </li>
                 <li>
-                    <button onclick="openSubmenu('sub-akademik')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
+                    <button type="button" onclick="openSubmenu('sub-akademik')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
                         Akademik <span class="text-xs text-gray-400">&rarr;</span>
                     </button>
                 </li>
                 <li>
-                    <button onclick="openSubmenu('sub-informasi')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
+                    <button type="button" onclick="openSubmenu('sub-informasi')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
                         Informasi <span class="text-xs text-gray-400">&rarr;</span>
                     </button>
                 </li>
                 <li>
-                    <button onclick="openSubmenu('sub-direktori')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
+                    <button type="button" onclick="openSubmenu('sub-direktori')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
                         Direktori <span class="text-xs text-gray-400">&rarr;</span>
                     </button>
                 </li>
                 <li>
-                    <button onclick="openSubmenu('sub-spmb')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
-                        SPMB & Kelulusan <span class="text-xs text-gray-400">&rarr;</span>
+                    <button type="button" onclick="openSubmenu('sub-spmb')" class="w-full flex items-center justify-between py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green text-left">
+                        SPMB &amp; Kelulusan <span class="text-xs text-gray-400">&rarr;</span>
                     </button>
                 </li>
 
                 <li><a href="{{ url('/survei') }}" class="block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Survei</a></li>
 
-                <li><a href="{{ url('/kontak') }}" class="block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Kontak</a></li>
+                <li>
+                    <a href="{{ $kontakUrl }}" class="{{ $isKontakActive ? 'text-smanda-green dark:text-smanda-yellow' : 'text-gray-700 dark:text-gray-200' }} block py-[8px] font-semibold hover:text-smanda-green">
+                        Kontak
+                    </a>
+                </li>
             </ul>
         </div>
 
         <!-- LEVEL 2 SUBMENUS -->
         <div id="sub-profil" class="absolute top-0 left-0 w-full h-full bg-white dark:bg-gray-900 p-[20px] overflow-y-auto translate-x-full transition-transform duration-300">
-            <button onclick="closeSubmenu('sub-profil')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
+            <button type="button" onclick="closeSubmenu('sub-profil')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
                 &larr; Kembali ke Menu Utama
             </button>
             <h4 class="font-extrabold text-[1rem] text-gray-800 dark:text-gray-200 mb-[12px]">Profil Sekolah</h4>
             <ul class="list-none p-0 m-0 space-y-[10px] text-[0.9rem]">
                 <li><a href="{{ url('/profil/tentang') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Tentang Sekolah</a></li>
                 <li><a href="{{ url('/profil/kepala-sekolah') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Kepala Sekolah</a></li>
-                <li><a href="{{ url('/profil/sarpras') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Sarana & Prasarana</a></li>
+                <li><a href="{{ url('/profil/sarpras') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Sarana &amp; Prasarana</a></li>
                 <li><a href="{{ url('/profil/osis') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">OSIS</a></li>
                 <li><a href="{{ url('/profil/galeri-video') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Galeri Video</a></li>
             </ul>
         </div>
 
         <div id="sub-ekskul" class="absolute top-0 left-0 w-full h-full bg-white dark:bg-gray-900 p-[20px] overflow-y-auto translate-x-full transition-transform duration-300">
-            <button onclick="closeSubmenu('sub-ekskul')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
+            <button type="button" onclick="closeSubmenu('sub-ekskul')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
                 &larr; Kembali ke Menu Utama
             </button>
 
-            <!-- LINK DIREKTORI LENGKAP DI MOBILE -->
             <div class="flex justify-between items-center pb-[12px] mb-[16px] border-b border-gray-100 dark:border-gray-800">
                 <span class="text-[0.75rem] font-bold text-gray-400 uppercase tracking-wider">Daftar Ekstrakurikuler</span>
                 <a href="{{ url('/ekstrakurikuler#ekskul') }}" class="text-xs font-bold text-smanda-green hover:underline flex items-center gap-[4px]">
@@ -268,7 +279,7 @@
                     <span class="text-[0.75rem] font-bold uppercase text-smanda-green block mb-[6px]">Keterampilan</span>
                     <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
                         @for ($i = 1; $i <= 6; $i++)
-                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
+                            <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
                         @endfor
                     </ul>
                 </div>
@@ -276,23 +287,23 @@
                     <span class="text-[0.75rem] font-bold uppercase text-smanda-yellow block mb-[6px]">Olahraga</span>
                     <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
                         @for ($i = 7; $i <= 13; $i++)
-                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
+                            <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
                         @endfor
                     </ul>
                 </div>
                 <div>
-                    <span class="text-[0.75rem] font-bold uppercase text-smanda-red block mb-[6px]">Seni & Budaya</span>
+                    <span class="text-[0.75rem] font-bold uppercase text-smanda-red block mb-[6px]">Seni &amp; Budaya</span>
                     <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
                         @for ($i = 14; $i <= 19; $i++)
-                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
+                            <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
                         @endfor
                     </ul>
                 </div>
                 <div>
-                    <span class="text-[0.75rem] font-bold uppercase text-smanda-blue block mb-[6px]">Akademik & Agama</span>
+                    <span class="text-[0.75rem] font-bold uppercase text-smanda-blue block mb-[6px]">Akademik &amp; Agama</span>
                     <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
                         @for ($i = 20; $i <= 25; $i++)
-                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
+                            <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
                         @endfor
                     </ul>
                 </div>
@@ -300,7 +311,7 @@
         </div>
 
         <div id="sub-akademik" class="absolute top-0 left-0 w-full h-full bg-white dark:bg-gray-900 p-[20px] overflow-y-auto translate-x-full transition-transform duration-300">
-            <button onclick="closeSubmenu('sub-akademik')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
+            <button type="button" onclick="closeSubmenu('sub-akademik')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
                 &larr; Kembali ke Menu Utama
             </button>
             <h4 class="font-extrabold text-[1rem] text-gray-800 dark:text-gray-200 mb-[12px]">Akademik</h4>
@@ -312,7 +323,7 @@
         </div>
 
         <div id="sub-informasi" class="absolute top-0 left-0 w-full h-full bg-white dark:bg-gray-900 p-[20px] overflow-y-auto translate-x-full transition-transform duration-300">
-            <button onclick="closeSubmenu('sub-informasi')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
+            <button type="button" onclick="closeSubmenu('sub-informasi')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
                 &larr; Kembali ke Menu Utama
             </button>
             <h4 class="font-extrabold text-[1rem] text-gray-800 dark:text-gray-200 mb-[12px]">Pusat Informasi</h4>
@@ -323,7 +334,7 @@
         </div>
 
         <div id="sub-direktori" class="absolute top-0 left-0 w-full h-full bg-white dark:bg-gray-900 p-[20px] overflow-y-auto translate-x-full transition-transform duration-300">
-            <button onclick="closeSubmenu('sub-direktori')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
+            <button type="button" onclick="closeSubmenu('sub-direktori')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
                 &larr; Kembali ke Menu Utama
             </button>
             <h4 class="font-extrabold text-[1rem] text-gray-800 dark:text-gray-200 mb-[12px]">Direktori Sekolah</h4>
@@ -335,10 +346,10 @@
         </div>
 
         <div id="sub-spmb" class="absolute top-0 left-0 w-full h-full bg-white dark:bg-gray-900 p-[20px] overflow-y-auto translate-x-full transition-transform duration-300">
-            <button onclick="closeSubmenu('sub-spmb')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
+            <button type="button" onclick="closeSubmenu('sub-spmb')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">
                 &larr; Kembali ke Menu Utama
             </button>
-            <h4 class="font-extrabold text-[1rem] text-gray-800 dark:text-gray-200 mb-[12px]">SPMB & Kelulusan</h4>
+            <h4 class="font-extrabold text-[1rem] text-gray-800 dark:text-gray-200 mb-[12px]">SPMB &amp; Kelulusan</h4>
             <ul class="list-none p-0 m-0 space-y-[10px] text-[0.9rem]">
                 <li><a href="{{ url('/spmb') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Penerimaan Siswa Baru</a></li>
                 <li><a href="{{ url('/kelulusan') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Pengumuman Kelulusan</a></li>

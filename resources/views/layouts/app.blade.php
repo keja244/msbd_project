@@ -26,11 +26,13 @@
 
         <!-- Scripts & Styles (Vite) -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        @stack('styles')
     </head>
     <body class="font-sans antialiased bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors duration-300">
-        
+
         <div class="min-h-screen flex flex-col bg-[#f8f9fa] dark:bg-gray-900">
-            
+
             <!-- Navbar Global -->
             @include('includes.navbar')
 

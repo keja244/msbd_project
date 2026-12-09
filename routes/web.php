@@ -24,6 +24,9 @@ use App\Http\Middleware\RoleDatabaseConnection;
 use App\Http\Middleware\SurveiRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\KontakController;
+
+Route::get('/kontak', [KontakController::class, 'index'])->name('kontak.index');
 
 // --- HALAMAN UTAMA & PROFIL ---
 Route::get('/', [HomeController::class, 'index'])->name('home');
