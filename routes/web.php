@@ -28,6 +28,9 @@ use App\Http\Controllers\KontakController;
 use App\Http\Controllers\OsisController;
 use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\SiswaController;
+use App\Http\Controllers\KelulusanController;
+
+Route::get('/kelulusan', [KelulusanController::class, 'index'])->name('kelulusan.index');
 
 Route::get('/direktori/siswa', [SiswaController::class, 'index'])->name('direktori.siswa');
 
