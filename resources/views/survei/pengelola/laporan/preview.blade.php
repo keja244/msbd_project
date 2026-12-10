@@ -9,12 +9,12 @@
         : number_format((float) $value, 2);
 @endphp
 
-<section class="mb-8">
-    <div class="text-smanda-red text-xs font-bold uppercase tracking-[0.15em] mb-2">
+<section class="mb-6">
+    <div class="text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-[0.15em] mb-2">
         Generator Laporan
     </div>
-    <h1 class="text-[1.75rem] sm:text-[2.5rem] font-extrabold leading-[1.15] mb-2">
-        Pratinjau <span class="text-smanda-yellow">Laporan</span>
+    <h1 class="text-[1.75rem] sm:text-[2.25rem] font-extrabold leading-[1.15] mb-2 text-gray-900 dark:text-white">
+        Pratinjau <span class="text-smanda-green-dark dark:text-smanda-yellow">Laporan</span>
     </h1>
     <p class="text-sm text-gray-500 dark:text-gray-400">
         Pilih survei dan aspek. Pratinjau dan PDF akan menggunakan snapshot data yang sama.
@@ -32,8 +32,8 @@
     </div>
 @endif
 
-<section class="mb-8 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
-    <h2 class="mb-4 text-lg font-bold">Filter laporan</h2>
+<section class="mb-6 rounded-xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
+    <h2 class="mb-4 text-base font-bold text-gray-900 dark:text-white">Filter laporan</h2>
     @if($periods->isEmpty())
         <p class="text-sm text-gray-500 dark:text-gray-400">
             Belum ada survei Aktif atau Selesai yang tersedia untuk laporan.
@@ -50,7 +50,7 @@
                     id="survei_id"
                     name="survei_id"
                     required
-                    class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-smanda-green dark:border-gray-700 dark:bg-gray-900"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:border-smanda-green focus:outline-none focus:ring-2 focus:ring-smanda-green dark:border-gray-600 dark:bg-gray-900/60 dark:text-white"
                 >
                     @foreach($periods as $period)
                         <option value="{{ $period->survei_id }}" @selected($selectedSurveyId === (int) $period->survei_id)>
@@ -69,25 +69,25 @@
                 </p>
                 <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach($aspects as $aspect)
-                        <label class="flex items-center gap-3 rounded-xl border border-gray-100 px-3 py-3 text-sm dark:border-gray-700">
+                        <label class="flex items-center gap-3 rounded-lg border border-gray-200 dark:border-gray-700 px-3 py-2.5 text-sm cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors">
                             <input
                                 type="checkbox"
                                 name="aspek_ids[]"
                                 value="{{ $aspect->aspek_id }}"
                                 @checked(in_array((int) $aspect->aspek_id, $selectedAspectIds, true))
-                                class="rounded border-gray-300 text-smanda-green focus:ring-smanda-green"
+                                class="rounded border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green"
                             >
-                            <span class="font-semibold">{{ $aspect->nama_aspek }}</span>
+                            <span class="font-semibold text-gray-800 dark:text-gray-200">{{ $aspect->nama_aspek }}</span>
                         </label>
                     @endforeach
                 </div>
             </fieldset>
 
             <div class="flex flex-wrap gap-3">
-                <button type="submit" class="rounded-xl bg-smanda-green px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90">
+                <button type="submit" class="rounded-lg bg-smanda-green-dark hover:bg-smanda-green px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green">
                     Buat pratinjau
                 </button>
-                <a href="{{ route('survei.dashboard.hasil') }}" class="rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700">
+                <a href="{{ route('survei.dashboard.hasil') }}" class="rounded-lg border border-gray-200 dark:border-gray-600 px-5 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green">
                     Kembali ke hasil survei
                 </a>
             </div>
@@ -108,13 +108,13 @@
         Pratinjau ini berlaku selama 15 menit. Jika sudah tidak tersedia, kembali ke Generator Laporan untuk membuat pratinjau baru.
     </div>
 
-    <section class="mb-6 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
+    <section class="mb-6 rounded-xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <span class="inline-flex rounded-full px-3 py-1 text-xs font-extrabold tracking-wider {{ $report['type'] === 'temporary' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200' }}">
+                <span class="inline-flex rounded-md px-2.5 py-1 text-xs font-extrabold tracking-wider {{ $report['type'] === 'temporary' ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' : 'bg-emerald-50 text-smanda-green-dark dark:bg-emerald-900/40 dark:text-emerald-200' }}">
                     {{ $report['label'] }}
                 </span>
-                <h2 class="mt-3 text-xl font-extrabold">{{ $report['title'] }}</h2>
+                <h2 class="mt-3 text-xl font-extrabold text-gray-900 dark:text-white">{{ $report['title'] }}</h2>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                     {{ $payload['filters']['period']['academic_year'] }} · Semester {{ $payload['filters']['period']['semester'] }}
                     · {{ $payload['filters']['period']['start_date'] }}—{{ $payload['filters']['period']['end_date'] }}
@@ -129,14 +129,14 @@
                     </p>
                 @endif
             </div>
-            <a href="{{ route('survei.dashboard.laporan.preview') }}" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700">
+            <a href="{{ route('survei.dashboard.laporan.preview') }}" class="rounded-lg border border-gray-200 dark:border-gray-600 px-4 py-2 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green">
                 Kembali ke filter
             </a>
         </div>
     </section>
 
-    <section class="mb-8">
-        <h2 class="mb-4 text-lg font-bold">Ringkasan utama</h2>
+    <section class="mb-6">
+        <h2 class="mb-4 text-base font-bold text-gray-900 dark:text-white">Ringkasan utama</h2>
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach([
                 ['label' => 'Jumlah partisipasi', 'metric' => $summary['participations']],
@@ -144,30 +144,28 @@
                 ['label' => 'Jawaban berskor', 'metric' => $summary['scored_answers']],
                 ['label' => 'Pertanyaan aktif', 'metric' => $summary['active_questions']],
             ] as $card)
-                <article class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                    <p class="text-xs font-bold uppercase tracking-wider text-gray-400">{{ $card['label'] }}</p>
-                    <p class="mt-2 text-2xl font-extrabold">
-                        @if(array_key_exists('available', $card['metric']) && ! $card['metric']['available'])
-                            Tidak tersedia untuk role divisi
-                        @elseif($card['metric']['suppressed'])
-                            Data disembunyikan
-                        @else
-                            {{ $card['metric']['value'] ?? '—' }}
-                        @endif
-                    </p>
+                <article class="rounded-xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                    <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ $card['label'] }}</p>
+                    @if(array_key_exists('available', $card['metric']) && ! $card['metric']['available'])
+                        <p class="mt-2 text-sm font-bold text-gray-500 dark:text-gray-400">Tidak tersedia untuk role divisi</p>
+                    @elseif($card['metric']['suppressed'])
+                        <p class="mt-2 text-sm font-bold text-gray-500 dark:text-gray-400">Data disembunyikan</p>
+                    @else
+                        <p class="mt-2 text-2xl font-extrabold text-gray-900 dark:text-white tabular-nums">{{ $card['metric']['value'] ?? '—' }}</p>
+                    @endif
                 </article>
             @endforeach
         </div>
     </section>
 
-    <section class="mb-8 grid gap-4 sm:grid-cols-2">
+    <section class="mb-6 grid gap-4 sm:grid-cols-2">
         @foreach([
             ['label' => 'IKM', 'metric' => $summary['ikm']],
             ['label' => 'Nilai konversi', 'metric' => $summary['conversion']],
         ] as $card)
-            <article class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <p class="text-xs font-bold uppercase tracking-wider text-gray-400">{{ $card['label'] }}</p>
-                <p class="mt-2 text-3xl font-extrabold text-smanda-green">
+            <article class="rounded-xl border border-gray-200/80 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ $card['label'] }}</p>
+                <p class="mt-2 {{ $card['metric']['suppressed'] ? 'text-base font-bold text-gray-500 dark:text-gray-400' : 'text-3xl font-extrabold text-smanda-green-dark dark:text-smanda-green tabular-nums' }}">
                     {{ $card['metric']['suppressed'] ? 'Data disembunyikan' : $formatNilai($card['metric']['value']) }}
                 </p>
                 @if($card['label'] === 'IKM')
@@ -421,10 +419,10 @@
     </section>
 
     <div class="mb-8 flex flex-wrap gap-3">
-        <a href="{{ route('survei.dashboard.hasil') }}" class="rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700">
+        <a href="{{ route('survei.dashboard.hasil') }}" class="rounded-lg border border-gray-200 dark:border-gray-600 px-5 py-2.5 text-sm font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green">
             Kembali ke hasil survei
         </a>
-        <a href="{{ route('survei.dashboard.laporan.preview.pdf', ['token' => $snapshotToken]) }}" class="rounded-xl bg-smanda-green px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90">
+        <a href="{{ route('survei.dashboard.laporan.preview.pdf', ['token' => $snapshotToken]) }}" class="rounded-lg bg-smanda-green-dark hover:bg-smanda-green px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green">
             Ekspor PDF
         </a>
     </div>

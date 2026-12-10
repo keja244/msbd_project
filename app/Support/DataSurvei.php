@@ -34,11 +34,27 @@ class DataSurvei
             ->first();
     }
 
-    public static function pertanyaan(string $kategori, ?int $surveiId = null): array
-    {
+    public static function pertanyaan(
+        string $kategori,
+        ?int $surveiId = null,
+        ?string $targetRespondenKode = null
+    ): array {
         $kategoriId = self::kategoriId($kategori);
 
         if (!$kategoriId) {
+            return [];
+        }
+
+        if (
+            $targetRespondenKode !== null &&
+            ! in_array($targetRespondenKode, [
+                'siswa',
+                'guru',
+                'tendik',
+                'orang_tua_wali',
+                'masyarakat',
+            ], true)
+        ) {
             return [];
         }
 
@@ -58,12 +74,40 @@ class DataSurvei
                     ->where('p.survei_id', '=', $surveiId);
             })
             ->where('ak.survei_id', $surveiId)
-            ->where(function ($query) use ($kategoriId) {
-                $query->whereNull('ak.kategori_id')
-                    ->orWhere('ak.kategori_id', $kategoriId);
-            })
             ->whereNull('p.deleted_at')
             ->where('p.aktif', 1)
+            ->when(
+                $targetRespondenKode === null,
+                fn ($query) => $query->where(function ($query) use ($kategoriId) {
+                    $query->whereNull('ak.kategori_id')
+                        ->orWhere('ak.kategori_id', $kategoriId);
+                }),
+                function ($query) use ($targetRespondenKode, $kategoriId) {
+                    $query->where(function ($query) use ($targetRespondenKode, $kategoriId) {
+                        $query->whereExists(function ($targetQuery) use ($targetRespondenKode) {
+                            $targetQuery->selectRaw('1')
+                                ->from('pertanyaan_target_responden as ptr')
+                                ->join(
+                                    'target_responden as tr',
+                                    'tr.target_responden_id',
+                                    '=',
+                                    'ptr.target_responden_id'
+                                )
+                                ->whereColumn('ptr.pertanyaan_id', 'p.pertanyaan_id')
+                                ->where('tr.kode', $targetRespondenKode);
+                        })->orWhere(function ($legacyQuery) use ($kategoriId) {
+                            $legacyQuery->whereNotExists(function ($targetQuery) {
+                                $targetQuery->selectRaw('1')
+                                    ->from('pertanyaan_target_responden as ptr')
+                                    ->whereColumn('ptr.pertanyaan_id', 'p.pertanyaan_id');
+                            })->where(function ($kategoriQuery) use ($kategoriId) {
+                                $kategoriQuery->whereNull('ak.kategori_id')
+                                    ->orWhere('ak.kategori_id', $kategoriId);
+                            });
+                        });
+                    });
+                }
+            )
             ->select(
                 'a.aspek_id',
                 'a.nama_aspek',
@@ -99,6 +143,7 @@ class DataSurvei
             ->groupBy('aspek_id')
             ->map(function ($items) use ($opsiPerPertanyaan) {
                 return [
+                    'aspek_id' => (int) $items->first()->aspek_id,
                     'aspek' => $items->first()->nama_aspek,
                     'pertanyaan' => $items->map(function ($item) use ($opsiPerPertanyaan) {
                         $opsi = $opsiPerPertanyaan->get($item->pertanyaan_id);

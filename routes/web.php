@@ -140,6 +140,8 @@ Route::prefix('survei')->name('survei.')->group(function () {
 
     // Halaman responden
     Route::middleware(SurveiRole::class.':siswa,guru,tendik,tamu')->group(function () {
+        Route::get('/isi/review', [IsiController::class, 'review'])->name('isi.review');
+        Route::post('/isi/draft', [IsiController::class, 'simpanDraft'])->name('isi.draft');
         Route::get('/isi', [IsiController::class, 'index'])->name('isi');
         Route::post('/isi', [IsiController::class, 'store'])->name('isi.simpan');
         Route::get('/terima-kasih', [IsiController::class, 'selesai'])->name('selesai');
