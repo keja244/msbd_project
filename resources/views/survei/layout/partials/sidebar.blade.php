@@ -177,15 +177,18 @@
             'kesiswaan' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8m13 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
         ];
         $itemsSurvei = [];
+        $adaSurveiAktif = ! empty($surveiId);
 
-        foreach (($bagianNavigasi ?? []) as $bagianKey => $bagian) {
-            $itemsSurvei[] = [
-                'label' => $bagian['nama'],
-                'route' => 'survei.isi',
-                'aktif' => ['survei.isi'],
-                'bagian' => $bagianKey,
-                'ikon' => $ikonBagian[$bagianKey],
-            ];
+        if ($adaSurveiAktif) {
+            foreach (($bagianNavigasi ?? []) as $bagianKey => $bagian) {
+                $itemsSurvei[] = [
+                    'label' => $bagian['nama'],
+                    'route' => 'survei.isi',
+                    'aktif' => ['survei.isi'],
+                    'bagian' => $bagianKey,
+                    'ikon' => $ikonBagian[$bagianKey],
+                ];
+            }
         }
 
         if ($itemsSurvei === []) {
@@ -283,7 +286,7 @@
                             : 'text-gray-600 dark:text-gray-300 hover:bg-smanda-green-light dark:hover:bg-gray-700 hover:text-smanda-green-dark dark:hover:text-smanda-green');
                 @endphp
 
-                @if(isset($item['bagian']) && ($formBagianAktif ?? false))
+                @if(isset($item['bagian']) && ($formBagianAktif ?? false) && ! empty($surveiId))
                     <button type="submit" form="survey-section-form" name="bagian_tujuan" value="{{ $item['bagian'] }}"
                         title="{{ $item['label'] }}" aria-current="{{ $aktif ? 'page' : 'false' }}"
                         class="{{ $kelasMenu }} w-full">
@@ -310,7 +313,7 @@
                             @endif
                         </span>
                     @endif
-                @if(isset($item['bagian']) && ($formBagianAktif ?? false))
+                @if(isset($item['bagian']) && ($formBagianAktif ?? false) && ! empty($surveiId))
                     </button>
                 @else
                     </a>

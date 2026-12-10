@@ -22,10 +22,17 @@ class IsiController extends Controller
 
     private const KUNCI_DRAF = 'survei.jawaban';
 
+    private const PESAN_SURVEI_TIDAK_AKTIF = 'Saat ini belum ada periode survei yang aktif. Silakan kembali saat periode survei dibuka.';
+
     public function index(Request $request)
     {
         if ($request->session()->get('survei.responden.selesai')) {
             return redirect()->route('survei.selesai');
+        }
+
+        $survei = DataSurvei::surveiAktif();
+        if (! $survei) {
+            return $this->redirectTanpaSurveiAktif();
         }
 
         $kategori = $this->kategori($request);
@@ -39,8 +46,7 @@ class IsiController extends Controller
             default => 'Responden',
         };
 
-        $survei = DataSurvei::surveiAktif();
-        $dataPertanyaan = $survei && $targetRespondenKode !== null
+        $dataPertanyaan = $targetRespondenKode !== null
             ? DataSurvei::pertanyaan(
                 (string) $kategori,
                 $survei->survei_id,
@@ -52,30 +58,26 @@ class IsiController extends Controller
 
         abort_unless(array_key_exists($bagianAktif, $bagian), 404);
 
-        $draf = $survei
-            ? $this->drafUntukSurvei($request, (int) $survei->survei_id)
-            : $this->drafKosong(null);
+        $draf = $this->drafUntukSurvei($request, (int) $survei->survei_id);
 
         return view('survei.responden.isi', [
             'role' => $request->session()->get('survei.role'),
             'namaKategori' => $namaKategori,
-            'surveiId' => $survei?->survei_id,
-            'skalaMin' => $survei?->skala_min,
-            'skalaMax' => $survei?->skala_max,
-            'bagianNavigasi' => $bagian,
+            'surveiId' => $survei->survei_id,
+            'skalaMin' => $survei->skala_min,
+            'skalaMax' => $survei->skala_max,
+            'bagianNavigasi' => $survei ? $bagian : [],
             'bagianAktif' => $bagianAktif,
             'bagianData' => $bagian[$bagianAktif],
             'pertanyaan' => $bagian[$bagianAktif]['pertanyaan'],
-            'statusBagian' => $survei
-                ? $this->statusBagian(
-                    $bagian,
-                    $draf,
-                    (int) $survei->skala_min,
-                    (int) $survei->skala_max
-                )
-                : array_fill_keys(array_keys($bagian), false),
+            'statusBagian' => $this->statusBagian(
+                $bagian,
+                $draf,
+                (int) $survei->skala_min,
+                (int) $survei->skala_max
+            ),
             'draf' => $draf,
-            'formBagianAktif' => true,
+            'formBagianAktif' => $survei !== null,
         ]);
     }
 
@@ -85,10 +87,14 @@ class IsiController extends Controller
             return redirect()->route('survei.selesai');
         }
 
+        $survei = DataSurvei::surveiAktif();
+        if (! $survei) {
+            return $this->redirectTanpaSurveiAktif();
+        }
+
         $kategori = $this->kategori($request);
         $targetRespondenKode = $this->targetRespondenKode($request);
-        $survei = DataSurvei::surveiAktif();
-        $dataPertanyaan = $survei && $targetRespondenKode !== null
+        $dataPertanyaan = $targetRespondenKode !== null
             ? DataSurvei::pertanyaan(
                 (string) $kategori,
                 $survei->survei_id,
@@ -96,9 +102,7 @@ class IsiController extends Controller
             )
             : [];
         $bagian = $this->bentukBagian($dataPertanyaan);
-        $draf = $survei
-            ? $this->drafUntukSurvei($request, (int) $survei->survei_id)
-            : $this->drafKosong(null);
+        $draf = $this->drafUntukSurvei($request, (int) $survei->survei_id);
 
         return view('survei.responden.review', [
             'namaKategori' => match ((string) $kategori) {
@@ -108,16 +112,14 @@ class IsiController extends Controller
                 '3' => $request->session()->get('survei.jenis_responden_eksternal', 'Orang Tua/Wali'),
                 default => 'Responden',
             },
-            'surveiId' => $survei?->survei_id,
-            'bagianNavigasi' => $bagian,
-            'statusBagian' => $survei
-                ? $this->statusBagian(
-                    $bagian,
-                    $draf,
-                    (int) $survei->skala_min,
-                    (int) $survei->skala_max
-                )
-                : array_fill_keys(array_keys($bagian), false),
+            'surveiId' => $survei->survei_id,
+            'bagianNavigasi' => $survei ? $bagian : [],
+            'statusBagian' => $this->statusBagian(
+                $bagian,
+                $draf,
+                (int) $survei->skala_min,
+                (int) $survei->skala_max
+            ),
             'draf' => $draf,
         ]);
     }
@@ -126,6 +128,10 @@ class IsiController extends Controller
     {
         if ($request->session()->get('survei.responden.selesai')) {
             return redirect()->route('survei.selesai');
+        }
+
+        if (! DataSurvei::surveiAktif()) {
+            return $this->redirectTanpaSurveiAktif();
         }
 
         $navigasi = $request->validate([
@@ -183,6 +189,10 @@ class IsiController extends Controller
     {
         if ($request->session()->get('survei.responden.selesai')) {
             return redirect()->route('survei.selesai');
+        }
+
+        if (! DataSurvei::surveiAktif()) {
+            return $this->redirectTanpaSurveiAktif();
         }
 
         $kategori = $this->kategori($request);
@@ -405,6 +415,15 @@ class IsiController extends Controller
     public function selesai()
     {
         return view('survei.responden.selesai');
+    }
+
+    private function redirectTanpaSurveiAktif()
+    {
+        return redirect()
+            ->route('survei.welcome')
+            ->withErrors([
+                'survei' => self::PESAN_SURVEI_TIDAK_AKTIF,
+            ]);
     }
 
     private function bentukBagian(array $dataPertanyaan): array

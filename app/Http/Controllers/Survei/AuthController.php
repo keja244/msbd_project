@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SurveiRole;
+use App\Support\DataSurvei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     private const PESAN_SALAH = 'NIS / NIP / Username atau kata sandi salah.';
+
+    private const PESAN_SURVEI_TIDAK_AKTIF = 'Saat ini belum ada periode survei yang aktif. Silakan kembali saat periode survei dibuka.';
 
     public function login(Request $request)
     {
@@ -55,6 +58,14 @@ class AuthController extends Controller
                         'username' => 'Data jabatan Guru atau Tendik tidak ditemukan.',
                     ]);
             }
+        }
+
+        if (in_array($role, ['siswa', 'guru', 'tendik'], true) && ! DataSurvei::surveiAktif()) {
+            return back()
+                ->withInput($request->only('username'))
+                ->withErrors([
+                    'survei' => self::PESAN_SURVEI_TIDAK_AKTIF,
+                ]);
         }
 
         $request->session()->regenerate();
@@ -345,6 +356,14 @@ class AuthController extends Controller
             'nama' => 'required|string|max:100',
             'kontak' => 'required|string|max:20',
         ]);
+
+        if (! DataSurvei::surveiAktif()) {
+            return back()
+                ->withInput($request->only('mode', 'kategori', 'nama', 'kontak'))
+                ->withErrors([
+                    'survei' => self::PESAN_SURVEI_TIDAK_AKTIF,
+                ]);
+        }
 
         $jenisResponden = match ($data['kategori']) {
             'orang_tua' => 'Orang Tua/Wali',
