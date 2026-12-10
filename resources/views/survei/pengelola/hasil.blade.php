@@ -4,13 +4,13 @@
 @section('title', 'Hasil Survei - SMAN 2 Medan')
 
 @section('isi')
-<section class="mb-8">
-  <div class="text-smanda-red text-xs font-bold uppercase tracking-[0.15em] mb-2">
+<section class="mb-6">
+  <div class="text-red-600 dark:text-red-400 text-xs font-bold uppercase tracking-[0.15em] mb-2">
     Hasil Survei
   </div>
 
-  <h1 class="text-[1.75rem] sm:text-[2.5rem] font-extrabold leading-[1.15] mb-2">
-    Rata-rata <span class="text-smanda-yellow">per Aspek</span>
+  <h1 class="text-[1.75rem] sm:text-[2.25rem] font-extrabold leading-[1.15] mb-2 text-gray-900 dark:text-white">
+    Rata-rata <span class="text-smanda-green-dark dark:text-smanda-yellow">per Aspek</span>
   </h1>
 
   <p class="text-sm text-gray-500 dark:text-gray-400">
@@ -37,7 +37,7 @@
         name="periode"
         id="periode"
         onchange="this.form.submit()"
-        class="w-full sm:w-80 px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm font-semibold focus:ring-2 focus:ring-smanda-green focus:outline-none"
+        class="w-full sm:w-80 px-3.5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-semibold text-gray-900 dark:text-white focus:ring-2 focus:ring-smanda-green focus:border-smanda-green focus:outline-none"
       >
         @foreach($periodes as $item)
           <option value="{{ $item->survei_id }}"
@@ -54,21 +54,21 @@
 
 <div class="mb-6 text-sm text-gray-500 dark:text-gray-400">
   Total responden:
-  <span class="font-bold text-gray-800 dark:text-white">
+  <span class="font-bold text-gray-900 dark:text-white tabular-nums">
     {{ $totalResponden }} orang
   </span>
 </div>
 
 @if($periode && $ikm !== null)
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
 
     @if(in_array($periode->metode_ikm, ['INTERNAL', 'BOTH']))
-      <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+      <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">
           Indeks Kepuasan Masyarakat
         </p>
 
-        <div class="text-3xl font-extrabold text-smanda-green">
+        <div class="text-3xl font-extrabold text-smanda-green-dark dark:text-smanda-green tabular-nums">
           {{ number_format($ikm, 2) }}
         </div>
 
@@ -80,12 +80,12 @@
     @endif
 
     @if(in_array($periode->metode_ikm, ['KONVERSI', 'BOTH']))
-      <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+      <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">
           Nilai Konversi IKM
         </p>
 
-        <div class="text-3xl font-extrabold text-smanda-green">
+        <div class="text-3xl font-extrabold text-smanda-green-dark dark:text-smanda-green tabular-nums">
           {{ number_format($nilaiKonversi, 2) }}
         </div>
 
@@ -100,24 +100,24 @@
 
 {{-- RINGKASAN EKSEKUTIF --}}
 @if($periode && !$rinci)
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
 
-    <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
-      <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+    <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">
         Perubahan IKM
       </p>
 
       @if(($deltaIkm ?? null) !== null && $ikm !== null)
         @if($deltaIkm > 0)
-          <div class="text-2xl font-extrabold text-smanda-green">
+          <div class="text-2xl font-extrabold text-smanda-green-dark dark:text-smanda-green tabular-nums">
             ▲ +{{ number_format($deltaIkm, 2) }}
           </div>
         @elseif($deltaIkm < 0)
-          <div class="text-2xl font-extrabold text-smanda-red">
+          <div class="text-2xl font-extrabold text-red-600 dark:text-red-400 tabular-nums">
             ▼ {{ number_format($deltaIkm, 2) }}
           </div>
         @else
-          <div class="text-2xl font-extrabold text-gray-500 dark:text-gray-400">
+          <div class="text-2xl font-extrabold text-gray-500 dark:text-gray-400 tabular-nums">
             ● 0,00
           </div>
         @endif
@@ -126,19 +126,19 @@
           Dibanding periode sebelumnya
         </p>
       @else
-        <div class="text-sm font-bold text-gray-400">
+        <div class="text-sm font-bold text-gray-500 dark:text-gray-400">
           Belum ada pembanding
         </div>
       @endif
     </div>
 
     @if($ringkasanTarget ?? null)
-      <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
-        <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+      <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">
           Partisipasi vs Target
         </p>
 
-        <div class="text-2xl font-extrabold text-gray-800 dark:text-white">
+        <div class="text-2xl font-extrabold text-gray-900 dark:text-white tabular-nums">
           {{ number_format($ringkasanTarget['aktual']) }}
           <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">
             / {{ number_format($ringkasanTarget['target']) }} responden
@@ -150,13 +150,13 @@
             {{ number_format($ringkasanTarget['persen']) }}% · hanya kelompok ber-target
           </span>
 
-          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full {{ $ringkasanTarget['status'] === 'Tercapai' ? 'bg-emerald-100 dark:bg-emerald-900/40 text-smanda-green' : 'bg-blue-100 dark:bg-blue-900/40 text-smanda-blue' }}">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md {{ $ringkasanTarget['status'] === 'Tercapai' ? 'bg-emerald-50 dark:bg-emerald-900/30 text-smanda-green-dark dark:text-smanda-green' : 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' }}">
             {{ $ringkasanTarget['status'] }}
           </span>
         </div>
 
         <div class="h-2 w-full bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden mt-2">
-          <div class="h-full rounded-full {{ $ringkasanTarget['status'] === 'Tercapai' ? 'bg-smanda-green' : 'bg-smanda-yellow' }}"
+          <div class="h-full rounded-full {{ $ringkasanTarget['status'] === 'Tercapai' ? 'bg-smanda-green-dark dark:bg-smanda-green' : 'bg-smanda-yellow' }}"
                style="width: {{ min($ringkasanTarget['persen'], 100) }}%">
           </div>
         </div>
@@ -170,8 +170,8 @@
   @endphp
 
   @if(count($temuanList))
-    <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm mb-8">
-      <h2 class="text-lg font-bold mb-3">Temuan Utama</h2>
+    <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 shadow-sm mb-6">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white mb-3">Temuan Utama</h2>
 
       <ul class="text-sm space-y-1.5 list-disc list-inside text-gray-600 dark:text-gray-300">
         @foreach($temuanList as $t)
@@ -234,8 +234,8 @@
   @endphp
 
   {{-- PENGATURAN GRAFIK --}}
-  <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 sm:p-6 shadow-sm mb-6">
-    <h2 class="text-lg font-bold mb-1">Pengaturan Grafik</h2>
+  <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 sm:p-6 shadow-sm mb-6">
+    <h2 class="text-base font-bold text-gray-900 dark:text-white mb-1">Pengaturan Grafik</h2>
     <p class="text-xs text-gray-500 dark:text-gray-400 mb-5">
       Pilih aspek yang ingin dibandingkan, lalu tekan Terapkan.
     </p>
@@ -247,18 +247,19 @@
 
         {{-- PILIHAN GRAFIK BATANG --}}
         <div>
-          <label class="block text-sm font-bold mb-2">
+          <label for="grafik_aspek" class="block text-sm font-bold text-gray-800 dark:text-gray-100 mb-1">
             Column Chart
           </label>
-          <p class="text-xs text-gray-500 mb-2">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
             Bandingkan rata-rata antar aspek.
           </p>
 
           <select
+            id="grafik_aspek"
             name="grafik_aspek[]"
             multiple
             size="4"
-            class="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm p-3"
+            class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm text-gray-900 dark:text-gray-100 p-2.5 focus:outline-none focus:ring-2 focus:ring-smanda-green focus:border-smanda-green"
           >
             @foreach($opsiAspek as $item)
               <option
@@ -269,25 +270,26 @@
               </option>
             @endforeach
           </select>
-          <p class="text-[11px] text-gray-400 mt-1">
-            Gunakan Ctrl untuk memilih beberapa aspek.
+          <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1.5">
+            Gunakan Ctrl / Cmd untuk memilih beberapa aspek.
           </p>
         </div>
 
         {{-- PILIHAN GRAFIK GARIS --}}
         <div>
-          <label class="block text-sm font-bold mb-2">
+          <label for="tren_aspek" class="block text-sm font-bold text-gray-800 dark:text-gray-100 mb-1">
             Line Chart
           </label>
-          <p class="text-xs text-gray-500 mb-2">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
             Bandingkan perkembangan aspek antarperiode.
           </p>
 
           <select
+            id="tren_aspek"
             name="tren_aspek[]"
             multiple
             size="4"
-            class="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm p-3"
+            class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm text-gray-900 dark:text-gray-100 p-2.5 focus:outline-none focus:ring-2 focus:ring-smanda-green focus:border-smanda-green"
           >
             @foreach($opsiAspek as $item)
               <option
@@ -298,23 +300,24 @@
               </option>
             @endforeach
           </select>
-          <p class="text-[11px] text-gray-400 mt-1">
-            Gunakan Ctrl untuk memilih beberapa aspek.
+          <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1.5">
+            Gunakan Ctrl / Cmd untuk memilih beberapa aspek.
           </p>
         </div>
 
         {{-- PILIHAN GRAFIK PIE --}}
         <div>
-          <label class="block text-sm font-bold mb-2">
+          <label for="pie_aspek" class="block text-sm font-bold text-gray-800 dark:text-gray-100 mb-1">
             Pie Chart
           </label>
-          <p class="text-xs text-gray-500 mb-2">
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
             Lihat distribusi jawaban berdasarkan skor.
           </p>
 
           <select
+            id="pie_aspek"
             name="pie_aspek"
-            class="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm p-3"
+            class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm text-gray-900 dark:text-gray-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-smanda-green focus:border-smanda-green"
           >
             <option value="">Semua Aspek</option>
 
@@ -333,7 +336,7 @@
 
       <button
         type="submit"
-        class="mt-5 px-5 py-3 rounded-xl bg-smanda-green text-white text-sm font-bold hover:opacity-90 transition"
+        class="mt-5 px-5 py-2.5 rounded-lg bg-smanda-green-dark hover:bg-smanda-green text-white text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 transition-colors"
       >
         Terapkan Grafik
       </button>
@@ -344,50 +347,52 @@
   <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
 
     {{-- COLUMN CHART --}}
-    <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
-      <h2 class="text-lg font-bold mb-1">Perbandingan Rata-rata Aspek</h2>
+    <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white mb-1">Perbandingan Rata-rata Aspek</h2>
       <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">
         {{ $semester }}
       </p>
 
       @if(count($chartBatang))
-        <div class="flex items-end justify-around gap-3 h-64 border-b border-gray-200 dark:border-gray-700 pb-2">
-          @foreach($chartBatang as $item)
-            <div class="flex-1 h-full flex flex-col items-center justify-end min-w-0">
-              @if($item['rata'] !== null)
-                <span class="text-xs font-bold mb-2">
-                  {{ number_format($item['rata'], 2) }}
+        <div class="overflow-x-auto">
+          <div class="flex items-end justify-around gap-3 h-64 min-w-[320px] border-b border-gray-200 dark:border-gray-700 pb-2">
+            @foreach($chartBatang as $item)
+              <div class="flex-1 min-w-[56px] h-full flex flex-col items-center justify-end" title="{{ $item['nama'] }}: {{ $item['rata'] !== null ? number_format($item['rata'], 2) : 'Belum ada nilai' }}">
+                @if($item['rata'] !== null)
+                  <span class="text-xs font-bold mb-2 text-gray-800 dark:text-gray-200 tabular-nums">
+                    {{ number_format($item['rata'], 2) }}
+                  </span>
+
+                  <div
+                    class="w-full max-w-14 rounded-t-md transition-all duration-300"
+                    style="height: {{ min(100, max(0, ($item['rata'] / $periode->skala_max) * 100)) }}%; background-color: {{ $warnaGrafik[$loop->index % 4] }};">
+                  </div>
+                @else
+                  <span class="text-xs text-gray-400 mb-2">–</span>
+                  <div class="w-full max-w-14 h-1 bg-gray-200 dark:bg-gray-700"></div>
+                @endif
+
+                <span class="text-[11px] text-center font-medium text-gray-600 dark:text-gray-300 mt-2.5 leading-tight line-clamp-2">
+                  {{ $item['nama'] }}
                 </span>
-
-                <div
-                  class="w-full max-w-16 rounded-t-lg transition-all duration-500"
-                  style="height: {{ min(100, max(0, ($item['rata'] / $periode->skala_max) * 100)) }}%; background-color: {{ $warnaGrafik[$loop->index % 4] }};">
-                </div>
-              @else
-                <span class="text-xs text-gray-400 mb-2">–</span>
-                <div class="w-full max-w-16 h-1 bg-gray-200"></div>
-              @endif
-
-              <span class="text-[10px] sm:text-xs text-center font-medium mt-3 leading-tight">
-                {{ $item['nama'] }}
-              </span>
-            </div>
-          @endforeach
+              </div>
+            @endforeach
+          </div>
         </div>
 
-        <p class="text-[11px] text-gray-400 text-center mt-3">
+        <p class="text-[11px] text-gray-500 dark:text-gray-400 text-center mt-3">
           Skala 0 sampai {{ $periode->skala_max }}
         </p>
       @else
-        <p class="text-sm text-gray-400 text-center py-16">
+        <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-16">
           Pilih minimal satu aspek.
         </p>
       @endif
     </div>
 
     {{-- PIE CHART --}}
-    <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
-      <h2 class="text-lg font-bold mb-1">Distribusi Jawaban</h2>
+    <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+      <h2 class="text-base font-bold text-gray-900 dark:text-white mb-1">Distribusi Jawaban</h2>
       <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">
         Berdasarkan skor jawaban responden.
       </p>
@@ -395,14 +400,16 @@
       @if($totalPie > 0)
         <div class="flex flex-col items-center">
           <div
-            class="w-48 h-48 rounded-full flex items-center justify-center"
+            class="w-44 h-44 rounded-full flex items-center justify-center"
             style="background: conic-gradient({{ implode(', ', $pieGradient) }});"
+            role="img"
+            aria-label="Grafik distribusi skor jawaban"
           >
-            <div class="w-28 h-28 rounded-full bg-white dark:bg-gray-800 flex flex-col items-center justify-center">
-              <span class="text-2xl font-extrabold">
+            <div class="w-26 h-26 rounded-full bg-white dark:bg-gray-800 flex flex-col items-center justify-center">
+              <span class="text-2xl font-extrabold text-gray-900 dark:text-white tabular-nums">
                 {{ $totalPie }}
               </span>
-              <span class="text-xs text-gray-400">
+              <span class="text-xs text-gray-500 dark:text-gray-400">
                 Jawaban
               </span>
             </div>
@@ -416,10 +423,10 @@
                   style="background-color: {{ $warnaSkorUntuk($item['skor']) }}">
                 </span>
                 <div class="min-w-0">
-                  <p class="text-xs font-semibold">
+                  <p class="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">
                     {{ $item['label'] }}
                   </p>
-                  <p class="text-[11px] text-gray-400">
+                  <p class="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums">
                     {{ $item['jumlah'] }} jawaban
                     ({{ number_format($item['jumlah'] / $totalPie * 100, 1) }}%)
                   </p>
@@ -429,7 +436,7 @@
           </div>
         </div>
       @else
-        <p class="text-sm text-gray-400 text-center py-16">
+        <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-16">
           Belum ada data jawaban.
         </p>
       @endif
@@ -438,8 +445,8 @@
   </div>
 
   {{-- LINE CHART --}}
-  <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm mb-6">
-    <h2 class="text-lg font-bold mb-1">Tren Hasil Survei</h2>
+  <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-5 shadow-sm mb-6">
+    <h2 class="text-base font-bold text-gray-900 dark:text-white mb-1">Tren Hasil Survei</h2>
     <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">
       Perkembangan rata-rata aspek dari setiap periode.
     </p>
@@ -448,8 +455,10 @@
       <div class="w-full overflow-x-auto">
         <svg
           viewBox="0 0 600 270"
-          class="w-full min-w-[500px]"
+          class="w-full min-w-[500px] text-gray-500 dark:text-gray-400"
           xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Grafik tren hasil survei"
         >
           {{-- GARIS GRID --}}
           @foreach(range(0, $periode->skala_max) as $angka)
@@ -463,7 +472,7 @@
               x2="560"
               y2="{{ $yGrid }}"
               stroke="currentColor"
-              opacity="0.12"
+              opacity="0.18"
               stroke-dasharray="4 4"
             />
 
@@ -523,7 +532,9 @@
                   cy="{{ $y }}"
                   r="5"
                   fill="{{ $warna }}"
-                />
+                >
+                  <title>{{ $dataset['nama'] }} ({{ $chartTren['labels'][$index] ?? '' }}): {{ number_format($nilai, 2) }}</title>
+                </circle>
               @endif
             @endforeach
           @endforeach
@@ -557,14 +568,14 @@
               class="w-3 h-3 rounded-full"
               style="background-color: {{ $warnaGrafik[$loop->index % 4] }}">
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-xs text-gray-600 dark:text-gray-300">
               {{ $dataset['nama'] }}
             </span>
           </div>
         @endforeach
       </div>
     @else
-      <p class="text-sm text-gray-400 text-center py-12">
+      <p class="text-sm text-gray-500 dark:text-gray-400 text-center py-12">
         Pilih minimal satu aspek untuk menampilkan tren.
       </p>
     @endif
@@ -574,32 +585,32 @@
 
 
 
-<div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-sm overflow-x-auto">
+<div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl shadow-sm overflow-x-auto">
   <table class="w-full text-sm">
     <thead>
-      <tr class="text-left text-xs uppercase tracking-wider text-gray-400 border-b border-gray-100 dark:border-gray-700">
-        <th class="px-5 py-4 font-bold">Aspek</th>
-        <th class="px-5 py-4 font-bold">Rata-rata</th>
-        <th class="px-5 py-4 font-bold">Perubahan</th>
+      <tr class="text-left text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/30">
+        <th class="px-5 py-3.5 font-bold">Aspek</th>
+        <th class="px-5 py-3.5 font-bold">Rata-rata</th>
+        <th class="px-5 py-3.5 font-bold">Perubahan</th>
 
         @if($rinci)
           @foreach($kategori as $nama)
-            <th class="px-3 py-4 font-bold text-center">{{ $nama }}</th>
+            <th class="px-3 py-3.5 font-bold text-center">{{ $nama }}</th>
           @endforeach
 
-          <th class="px-5 py-4"></th>
+          <th class="px-5 py-3.5"></th>
         @endif
       </tr>
     </thead>
 
-    <tbody>
+    <tbody class="divide-y divide-gray-100 dark:divide-gray-700/60">
       @forelse($aspek as $a)
-        <tr class="border-b border-gray-50 dark:border-gray-700/60 last:border-0">
-          <td class="px-5 py-4 font-semibold">
+        <tr class="hover:bg-gray-50/80 dark:hover:bg-gray-700/30 transition-colors">
+          <td class="px-5 py-4 font-semibold text-gray-900 dark:text-gray-100">
             {{ $a['nama'] }}
 
             @if($a['bersama'])
-              <span class="ml-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-smanda-blue">
+              <span class="ml-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
                 Bersama
               </span>
             @endif
@@ -607,7 +618,7 @@
 
           <td class="px-5 py-4">
             @if($a['rata'] !== null)
-              <span class="inline-block min-w-[2.75rem] text-center px-2.5 py-1 rounded-lg font-bold {{ \App\Support\DataHasil::warna($a['rata']) }}">
+              <span class="inline-block min-w-[2.75rem] text-center px-2.5 py-1 rounded-md font-bold tabular-nums {{ \App\Support\DataHasil::warna($a['rata']) }}">
                 {{ number_format($a['rata'], 2) }}
               </span>
             @else
@@ -615,19 +626,19 @@
             @endif
           </td>
 
-          <td class="px-5 py-4 font-bold whitespace-nowrap">
+          <td class="px-5 py-4 font-bold whitespace-nowrap tabular-nums">
             @if($a['delta'] === null)
-              <span class="text-gray-400">Belum ada pembanding</span>
+              <span class="text-gray-500 dark:text-gray-400 font-medium">Belum ada pembanding</span>
             @elseif($a['delta'] > 0)
-              <span class="text-smanda-green">
+              <span class="text-smanda-green-dark dark:text-smanda-green">
                 ▲ +{{ number_format($a['delta'], 2) }}
               </span>
             @elseif($a['delta'] < 0)
-              <span class="text-smanda-red">
+              <span class="text-red-600 dark:text-red-400">
                 ▼ {{ number_format($a['delta'], 2) }}
               </span>
             @else
-              <span class="text-gray-400">
+              <span class="text-gray-500 dark:text-gray-400">
                 ● 0,00
               </span>
             @endif
@@ -639,11 +650,11 @@
                 @if(! isset($a['kategori'][$key]))
                   <span class="text-gray-300 dark:text-gray-600">–</span>
                 @elseif(! $a['kategori'][$key]['tampil'])
-                  <span class="text-[11px] text-gray-400">
+                  <span class="text-[11px] text-gray-500 dark:text-gray-400">
                     n&lt;{{ \App\Support\DataHasil::MIN_KELOMPOK }}
                   </span>
                 @else
-                  <span class="inline-block min-w-[2.5rem] px-2 py-1 rounded-lg text-xs font-bold {{ \App\Support\DataHasil::warna($a['kategori'][$key]['skor']) }}">
+                  <span class="inline-block min-w-[2.5rem] px-2 py-1 rounded-md text-xs font-bold tabular-nums {{ \App\Support\DataHasil::warna($a['kategori'][$key]['skor']) }}">
                     {{ number_format($a['kategori'][$key]['skor'], 1) }}
                   </span>
                 @endif
@@ -652,7 +663,7 @@
 
             <td class="px-5 py-4 text-right">
               <a href="{{ route('survei.dashboard.hasil.aspek', $a['slug']) }}"
-                 class="text-xs font-bold uppercase tracking-wider text-smanda-green whitespace-nowrap">
+                 class="text-xs font-bold uppercase tracking-wider text-smanda-green-dark dark:text-smanda-green hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green rounded whitespace-nowrap">
                 Detail →
               </a>
             </td>
@@ -661,7 +672,7 @@
       @empty
         <tr>
           <td colspan="{{ $rinci ? 4 + count($kategori) : 3 }}"
-              class="px-5 py-10 text-center text-gray-400">
+              class="px-5 py-10 text-center text-gray-500 dark:text-gray-400">
             Belum ada data jawaban survei.
           </td>
         </tr>
@@ -774,8 +785,8 @@
     dengan periode survei sebelumnya.
   </p>
   <p>
-    <span class="text-smanda-green font-bold">▲ Positif:</span> nilai meningkat.
-    <span class="text-smanda-red font-bold">▼ Negatif:</span> nilai menurun.
+    <span class="text-smanda-green-dark dark:text-smanda-green font-bold">▲ Positif:</span> nilai meningkat.
+    <span class="text-red-600 dark:text-red-400 font-bold">▼ Negatif:</span> nilai menurun.
     <span class="font-bold">0,00:</span> tidak berubah.
   </p>
   <p>

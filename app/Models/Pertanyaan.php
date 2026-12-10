@@ -4,8 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pertanyaan extends Model
 {
@@ -59,6 +59,18 @@ class Pertanyaan extends Model
             'kategori_id',
             'pertanyaan_id',
             'kategori_id'
+        );
+    }
+
+    public function targetResponden(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            TargetResponden::class,
+            'pertanyaan_target_responden',
+            'pertanyaan_id',
+            'target_responden_id',
+            'pertanyaan_id',
+            'target_responden_id'
         );
     }
 }

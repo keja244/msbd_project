@@ -60,7 +60,8 @@ body.sv-sidebar-terbuka {
     html.sv-diciutkan .sv-teks,
     html.sv-diciutkan .sv-grup,
     html.sv-diciutkan .sv-identitas,
-    html.sv-diciutkan .sv-logo {
+    html.sv-diciutkan .sv-logo,
+    html.sv-diciutkan .sv-status {
         display: none;
     }
 

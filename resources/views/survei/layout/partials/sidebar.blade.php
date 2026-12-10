@@ -170,24 +170,40 @@
             ],
         ];
     } elseif (in_array($role, $responden, true)) {
-        // Sidebar minimal untuk responden: hanya pengisian survei.
-        $grupMenu = [
-            'Survei' => [
-                [
-                    'label' => 'Isi Survei',
-                    'route' => 'survei.isi',
-                    // Halaman terima kasih tetap menyorot menu Isi Survei.
-                    'aktif' => ['survei.isi', 'survei.selesai'],
-                    'ikon' => 'M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z',
-                ],
-            ],
+        $ikonBagian = [
+            'layanan' => 'M4 6h16M4 12h16M4 18h10',
+            'sarpras' => 'M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h.01M13 7h.01M9 11h.01M13 11h.01',
+            'kurikulum' => 'M4 5h16v14H4zM8 9h8M8 13h8M8 17h4',
+            'kesiswaan' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8m13 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75',
         ];
+        $itemsSurvei = [];
+
+        foreach (($bagianNavigasi ?? []) as $bagianKey => $bagian) {
+            $itemsSurvei[] = [
+                'label' => $bagian['nama'],
+                'route' => 'survei.isi',
+                'aktif' => ['survei.isi'],
+                'bagian' => $bagianKey,
+                'ikon' => $ikonBagian[$bagianKey],
+            ];
+        }
+
+        if ($itemsSurvei === []) {
+            $itemsSurvei[] = [
+                'label' => 'Isi Survei',
+                'route' => 'survei.isi',
+                'aktif' => ['survei.isi', 'survei.selesai'],
+                'ikon' => 'M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z',
+            ];
+        }
+
+        $grupMenu = ['Survei' => $itemsSurvei];
     }
 @endphp
 
 <!-- Header sidebar -->
-<div class="flex items-center justify-between gap-2 p-[12px] border-b border-gray-100 dark:border-gray-700 shrink-0">
-    <div class="flex items-center gap-[10px] min-w-0">
+<div class="flex items-center justify-between gap-2 p-3 border-b border-gray-200/80 dark:border-gray-700 shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
         <img src="{{ asset('images/logo_smandu.png') }}" alt="Logo SMAN 2 Medan"
             class="sv-logo w-[34px] h-[34px] object-contain shrink-0">
         <div class="sv-teks flex flex-col min-w-0">
@@ -199,17 +215,17 @@
         <!-- Toggle collapse (desktop saja); ikon hamburger sama saat
              terbuka maupun collapse -->
         <button id="sv-sidebar-toggle" type="button"
-            class="hidden lg:inline-flex p-[6px] rounded-lg text-gray-500 dark:text-gray-400 hover:text-smanda-green hover:bg-smanda-green-light dark:hover:bg-gray-700 focus:outline-none transition-colors"
+            class="hidden lg:inline-flex p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-smanda-green-dark dark:hover:text-smanda-green hover:bg-smanda-green-light dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green transition-colors"
             aria-controls="sv-sidebar" aria-expanded="true" title="Ciutkan menu" aria-label="Ciutkan menu">
-            <svg class="w-[20px] h-[20px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
         </button>
         <!-- Tutup drawer (mobile saja) -->
         <button id="sv-sidebar-close" type="button"
-            class="lg:hidden shrink-0 p-[6px] rounded-lg text-gray-500 dark:text-gray-400 hover:text-red-500 focus:outline-none"
-            aria-label="Tutup menu navigasi">
-            <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            class="lg:hidden shrink-0 p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green"
+            aria-label="Tutup menu navigasi" title="Tutup menu">
+            <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
             </svg>
         </button>
@@ -217,14 +233,14 @@
 </div>
 
 <!-- Identitas pengguna (dari session survei, bukan Auth) -->
-<div class="sv-identitas px-[16px] py-[14px] border-b border-gray-100 dark:border-gray-700 shrink-0">
+<div class="sv-identitas px-4 py-3.5 border-b border-gray-200/80 dark:border-gray-700 shrink-0">
     <div class="flex items-center gap-3">
-        <div class="w-[36px] h-[36px] rounded-full bg-smanda-green/15 dark:bg-smanda-green/20 text-smanda-green font-extrabold flex items-center justify-center text-sm shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-smanda-green/15 dark:bg-smanda-green/20 text-smanda-green-dark dark:text-smanda-green font-extrabold flex items-center justify-center text-sm shrink-0">
             {{ mb_strtoupper(mb_substr($nama ?? 'U', 0, 1)) }}
         </div>
         <div class="min-w-0">
-            <p class="text-[0.85rem] font-bold text-gray-800 dark:text-gray-100 truncate">{{ $nama ?? 'Pengguna' }}</p>
-            <p class="text-[0.68rem] font-bold uppercase tracking-wider text-smanda-yellow">{{ $labelRole[$role] ?? $role }}</p>
+            <p class="text-[0.85rem] font-bold text-gray-900 dark:text-gray-100 truncate">{{ $nama ?? 'Pengguna' }}</p>
+            <p class="text-[0.68rem] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">{{ $labelRole[$role] ?? $role }}</p>
         </div>
     </div>
 </div>
@@ -249,7 +265,10 @@
 
             @foreach ($itemsTampil as $item)
                 @php
-                    $aktif = request()->routeIs(...$item['aktif']);
+                    $aktif = isset($item['bagian'])
+                        ? request()->routeIs('survei.isi')
+                            && request()->query('bagian', 'layanan') === $item['bagian']
+                        : request()->routeIs(...$item['aktif']);
 
                     // Fasilitas Sarpras tidak aktif saat berada di halaman
                     // pertanyaan sarpras (menu terpisah menangani itu).
@@ -257,18 +276,45 @@
                         && request()->routeIs('survei.dashboard.sarpras.pertanyaan*')) {
                         $aktif = false;
                     }
+
+                    $kelasMenu = 'sv-menu-item flex items-center gap-[10px] px-[10px] py-[9px] rounded-lg text-left text-[0.85rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green '
+                        . ($aktif
+                            ? 'bg-smanda-green-dark text-white shadow-sm'
+                            : 'text-gray-600 dark:text-gray-300 hover:bg-smanda-green-light dark:hover:bg-gray-700 hover:text-smanda-green-dark dark:hover:text-smanda-green');
                 @endphp
 
-                <a href="{{ route($item['route']) }}" title="{{ $item['label'] }}"
-                   class="sv-menu-item flex items-center gap-[10px] px-[10px] py-[9px] rounded-lg text-[0.85rem] font-semibold transition-colors
-                   {{ $aktif
-                       ? 'bg-smanda-green text-white shadow-sm'
-                       : 'text-gray-600 dark:text-gray-300 hover:bg-smanda-green-light dark:hover:bg-gray-700 hover:text-smanda-green dark:hover:text-smanda-green' }}">
+                @if(isset($item['bagian']) && ($formBagianAktif ?? false))
+                    <button type="submit" form="survey-section-form" name="bagian_tujuan" value="{{ $item['bagian'] }}"
+                        title="{{ $item['label'] }}" aria-current="{{ $aktif ? 'page' : 'false' }}"
+                        class="{{ $kelasMenu }} w-full">
+                @else
+                    <a href="{{ isset($item['bagian']) ? route('survei.isi', ['bagian' => $item['bagian']]) : route($item['route']) }}"
+                       title="{{ $item['label'] }}" aria-current="{{ $aktif ? 'page' : 'false' }}"
+                       class="{{ $kelasMenu }}">
+                @endif
                     <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $item['ikon'] }}"/>
                     </svg>
                     <span class="sv-teks truncate">{{ $item['label'] }}</span>
-                </a>
+                    @if(isset($item['bagian']))
+                        @php $bagianLengkap = $statusBagian[$item['bagian']] ?? false; @endphp
+                        <span class="sv-status ml-auto shrink-0" aria-label="{{ $bagianLengkap ? 'Bagian lengkap' : 'Bagian belum lengkap' }}" title="{{ $bagianLengkap ? 'Bagian lengkap' : 'Bagian belum lengkap' }}">
+                            @if($bagianLengkap)
+                                <svg class="w-[15px] h-[15px]" data-section-status="complete" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12l4 4L19 6"/>
+                                </svg>
+                            @else
+                                <svg class="w-[15px] h-[15px]" data-section-status="incomplete" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="8" stroke-width="2"/>
+                                </svg>
+                            @endif
+                        </span>
+                    @endif
+                @if(isset($item['bagian']) && ($formBagianAktif ?? false))
+                    </button>
+                @else
+                    </a>
+                @endif
             @endforeach
         @endif
     @endforeach
@@ -276,11 +322,11 @@
 </nav>
 
 <!-- Footer sidebar: tema dan keluar -->
-<div class="p-[12px] border-t border-gray-100 dark:border-gray-700 shrink-0 space-y-[6px]">
+<div class="p-3 border-t border-gray-200/80 dark:border-gray-700 shrink-0 space-y-1.5">
 
-    <!-- Tombol tema (ikon saja): key 'color-theme' sama dengan website publik -->
+    <!-- Tombol tema: key 'color-theme' sama dengan website publik -->
     <button type="button" id="sv-theme-toggle"
-        class="sv-menu-item w-full flex items-center justify-center gap-[10px] px-[10px] py-[9px] rounded-lg text-gray-600 dark:text-gray-300 hover:bg-smanda-green-light dark:hover:bg-gray-700 hover:text-smanda-green dark:hover:text-smanda-green transition-colors"
+        class="sv-menu-item w-full flex items-center gap-[10px] px-[10px] py-[9px] rounded-lg text-gray-600 dark:text-gray-300 hover:bg-smanda-green-light dark:hover:bg-gray-700 hover:text-smanda-green-dark dark:hover:text-smanda-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green transition-colors"
         title="Ganti ke Mode Gelap" aria-label="Ganti ke Mode Gelap" aria-pressed="false">
         <svg id="sv-ikon-terang" class="hidden w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66l1.41-1.41M4.93 19.07l1.41-1.41m11.32 0l1.41 1.41M4.93 4.93l1.41 1.41M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
@@ -288,12 +334,21 @@
         <svg id="sv-ikon-gelap" class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
         </svg>
+        <span id="sv-theme-label" class="sv-teks truncate text-[0.85rem] font-semibold">Mode Gelap</span>
     </button>
 
-    <form method="POST" action="{{ route('survei.keluar') }}">
+    @php
+        $sedangIsiSurvei = request()->routeIs('survei.isi', 'survei.isi.review');
+    @endphp
+    <form method="POST" action="{{ route('survei.keluar') }}"
+        data-sv-confirm
+        data-sv-confirm-tone="danger"
+        data-sv-confirm-title="{{ $sedangIsiSurvei ? 'Keluar dari Sesi Survei?' : 'Keluar dari Aplikasi Survei?' }}"
+        data-sv-confirm-message="{{ $sedangIsiSurvei ? 'Keluar dari sesi survei akan menghapus draft jawaban yang tersimpan di sesi ini. Lanjutkan keluar?' : 'Anda akan keluar dari sesi aplikasi survei saat ini. Lanjutkan keluar?' }}"
+        data-sv-confirm-ok="Ya, Keluar">
         @csrf
         <button type="submit" title="Keluar dari aplikasi survei"
-            class="sv-menu-item w-full flex items-center gap-[10px] px-[10px] py-[9px] rounded-lg text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-colors shadow-sm">
+            class="sv-menu-item w-full flex items-center gap-[10px] px-[10px] py-[9px] rounded-lg text-sm font-bold text-white bg-red-600 hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 transition-colors shadow-sm">
             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 8h-5a2 2 0 01-2-2V6a2 2 0 012-2h5"/>
             </svg>

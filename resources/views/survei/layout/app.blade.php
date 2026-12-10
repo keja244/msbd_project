@@ -55,7 +55,7 @@
                  variabel --sv-sidebar (lihat app.css), termasuk mode collapse. --}}
             <aside id="sv-sidebar"
                 class="sv-sidebar fixed inset-y-0 left-0 z-[2400] max-w-[85vw] flex flex-col
-                       bg-white dark:bg-gray-800 border-r border-gray-100 dark:border-gray-700
+                       bg-white dark:bg-gray-800 border-r border-gray-200/80 dark:border-gray-700
                        shadow-[0_4px_25px_rgba(0,0,0,0.12)] lg:shadow-none
                        -translate-x-full lg:translate-x-0">
                 @include('survei.layout.partials.sidebar')
@@ -71,12 +71,27 @@
 
                 <!-- Header internal (hanya mobile): judul aplikasi + tombol buka sidebar.
                      Bukan navigasi website; tidak menduplikasi menu. -->
-                <header class="lg:hidden sticky top-0 z-[2200] bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 px-[16px] h-[60px] flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-[10px] min-w-0">
+                @php
+                    $svMobileRole = session('survei.role');
+                    $svMobileLabels = [
+                        'admin' => 'Super Admin',
+                        'kepsek' => 'Kepala Sekolah',
+                        'humas' => 'Humas',
+                        'sarpras' => 'Sarpras',
+                        'kesiswaan' => 'Kesiswaan',
+                        'kurikulum' => 'Kurikulum',
+                        'guru' => 'Guru',
+                        'tendik' => 'Tendik',
+                        'siswa' => 'Siswa',
+                        'tamu' => 'Tamu',
+                    ];
+                @endphp
+                <header class="lg:hidden sticky top-0 z-[2200] bg-white dark:bg-gray-800 border-b border-gray-200/80 dark:border-gray-700 px-4 h-[60px] flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
                         <button id="sv-sidebar-open" type="button"
-                            class="shrink-0 p-[8px] -ml-[8px] rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none"
+                            class="shrink-0 p-2 -ml-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green"
                             aria-label="Buka menu navigasi" aria-controls="sv-sidebar" aria-expanded="false">
-                            <svg class="w-[26px] h-[26px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                             </svg>
                         </button>
@@ -86,8 +101,8 @@
                             <span class="text-[0.65rem] text-gray-500 dark:text-gray-400 font-medium tracking-wide">SMAN 2 Medan</span>
                         </div>
                     </div>
-                    <span class="shrink-0 text-[0.65rem] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-yellow-100 dark:bg-yellow-900/40 text-smanda-yellow">
-                        {{ session('survei.role') }}
+                    <span class="shrink-0 text-[0.68rem] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-700/50">
+                        {{ $svMobileLabels[$svMobileRole] ?? $svMobileRole }}
                     </span>
                 </header>
 
@@ -97,6 +112,41 @@
 
             </div>
 
+        </div>
+
+        <!-- MODAL KONFIRMASI APLIKASI SURVEI -->
+        <div id="sv-confirm-modal"
+            class="hidden fixed inset-0 z-[2600] items-center justify-center p-4 bg-black/50 transition-opacity duration-150 opacity-0"
+            role="dialog" aria-modal="true" aria-labelledby="sv-confirm-title" aria-describedby="sv-confirm-message">
+            <div id="sv-confirm-panel"
+                class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xl p-5 sm:p-6 transition-transform duration-150 scale-95">
+                <div class="flex items-start gap-3.5">
+                    <div id="sv-confirm-icon" class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400" aria-hidden="true">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86l-7.1 12.28A2 2 0 004.92 19h14.16a2 2 0 001.73-2.86l-7.1-12.28a2 2 0 00-3.42 0z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h2 id="sv-confirm-title" class="text-base font-extrabold text-gray-900 dark:text-white leading-snug">
+                            Konfirmasi Tindakan
+                        </h2>
+                        <p id="sv-confirm-message" class="text-sm text-gray-600 dark:text-gray-300 mt-1.5 leading-relaxed">
+                            Apakah Anda yakin ingin melanjutkan tindakan ini?
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                    <button id="sv-confirm-cancel" type="button"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green transition-colors">
+                        Batal
+                    </button>
+                    <button id="sv-confirm-ok" type="button"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-lg text-sm font-bold text-white bg-red-600 hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 transition-colors shadow-sm">
+                        Konfirmasi
+                    </button>
+                </div>
+            </div>
         </div>
 
         <!-- SCRIPT APLIKASI SURVEI: tema, collapse desktop, drawer mobile.
@@ -140,10 +190,12 @@
                     var gelap = svSedangGelap();
                     var ikonTerang = document.getElementById('sv-ikon-terang');
                     var ikonGelap = document.getElementById('sv-ikon-gelap');
+                    var labelTema = document.getElementById('sv-theme-label');
                     var tombol = document.getElementById('sv-theme-toggle');
 
                     if (ikonTerang) ikonTerang.classList.toggle('hidden', !gelap);
                     if (ikonGelap) ikonGelap.classList.toggle('hidden', gelap);
+                    if (labelTema) labelTema.textContent = gelap ? 'Mode Terang' : 'Mode Gelap';
 
                     if (tombol) {
                         var teksAksi = gelap ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
@@ -236,9 +288,133 @@
                 if (closeBtn) closeBtn.addEventListener('click', svTutupSidebar);
                 if (overlay) overlay.addEventListener('click', svTutupSidebar);
 
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && !BATAS_DESKTOP.matches) {
+                        svTutupSidebar();
+                    }
+                });
+
+                /* ---------- MODAL KONFIRMASI ---------- */
+
+                var modal = document.getElementById('sv-confirm-modal');
+                var panel = document.getElementById('sv-confirm-panel');
+                var modalTitle = document.getElementById('sv-confirm-title');
+                var modalMessage = document.getElementById('sv-confirm-message');
+                var modalIcon = document.getElementById('sv-confirm-icon');
+                var btnCancel = document.getElementById('sv-confirm-cancel');
+                var btnOk = document.getElementById('sv-confirm-ok');
+                var formTertunda = null;
+                var pemicuSebelumnya = null;
+
+                var GAYA_TONE = {
+                    danger: {
+                        icon: 'w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400',
+                        ok: 'w-full sm:w-auto px-4 py-2.5 rounded-lg text-sm font-bold text-white bg-red-600 hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 transition-colors shadow-sm'
+                    },
+                    warning: {
+                        icon: 'w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
+                        ok: 'w-full sm:w-auto px-4 py-2.5 rounded-lg text-sm font-bold text-gray-950 bg-smanda-yellow hover:bg-smanda-yellow-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition-colors shadow-sm'
+                    },
+                    primary: {
+                        icon: 'w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-emerald-50 dark:bg-emerald-900/30 text-smanda-green-dark dark:text-smanda-green',
+                        ok: 'w-full sm:w-auto px-4 py-2.5 rounded-lg text-sm font-bold text-white bg-smanda-green-dark hover:bg-smanda-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green transition-colors shadow-sm'
+                    }
+                };
+
+                function svBukaKonfirmasi(form) {
+                    if (!modal) return;
+
+                    formTertunda = form;
+                    pemicuSebelumnya = document.activeElement;
+
+                    var tone = form.getAttribute('data-sv-confirm-tone') || 'danger';
+                    var gaya = GAYA_TONE[tone] || GAYA_TONE.danger;
+
+                    if (modalTitle) modalTitle.textContent = form.getAttribute('data-sv-confirm-title') || 'Konfirmasi Tindakan';
+                    if (modalMessage) modalMessage.textContent = form.getAttribute('data-sv-confirm-message') || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+                    if (btnOk) {
+                        btnOk.textContent = form.getAttribute('data-sv-confirm-ok') || 'Konfirmasi';
+                        btnOk.className = gaya.ok;
+                    }
+                    if (modalIcon) modalIcon.className = gaya.icon;
+
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    requestAnimationFrame(function () {
+                        modal.classList.remove('opacity-0');
+                        if (panel) panel.classList.remove('scale-95');
+                    });
+
+                    if (tone === 'primary' && btnOk) {
+                        btnOk.focus();
+                    } else if (btnCancel) {
+                        btnCancel.focus();
+                    }
+                }
+
+                function svTutupKonfirmasi() {
+                    if (!modal || modal.classList.contains('hidden')) return;
+
+                    modal.classList.add('opacity-0');
+                    if (panel) panel.classList.add('scale-95');
+                    setTimeout(function () {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }, 150);
+
+                    formTertunda = null;
+                    if (pemicuSebelumnya && typeof pemicuSebelumnya.focus === 'function') {
+                        pemicuSebelumnya.focus();
+                    }
+                    pemicuSebelumnya = null;
+                }
+
+                document.addEventListener('submit', function (event) {
+                    var form = event.target;
+                    if (!form || !form.hasAttribute('data-sv-confirm')) return;
+
+                    event.preventDefault();
+                    svBukaKonfirmasi(form);
+                });
+
+                if (btnCancel) btnCancel.addEventListener('click', svTutupKonfirmasi);
+
+                if (btnOk) {
+                    btnOk.addEventListener('click', function () {
+                        if (!formTertunda) return;
+                        var targetForm = formTertunda;
+                        window.__svBypassUnload = true;
+                        svTutupKonfirmasi();
+                        HTMLFormElement.prototype.submit.call(targetForm);
+                    });
+                }
+
+                if (modal) {
+                    modal.addEventListener('click', function (event) {
+                        if (event.target === modal) svTutupKonfirmasi();
+                    });
+                }
+
+                document.addEventListener('keydown', function (event) {
+                    if (!modal || modal.classList.contains('hidden')) return;
+
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        svTutupKonfirmasi();
+                    } else if (event.key === 'Tab' && btnCancel && btnOk) {
+                        if (event.shiftKey && document.activeElement === btnCancel) {
+                            event.preventDefault();
+                            btnOk.focus();
+                        } else if (!event.shiftKey && document.activeElement === btnOk) {
+                            event.preventDefault();
+                            btnCancel.focus();
+                        }
+                    }
+                });
+
                 // Tutup drawer ketika salah satu menu dipilih (mobile)
                 if (sidebar) {
-                    sidebar.querySelectorAll('a').forEach(function (tautan) {
+                    sidebar.querySelectorAll('a, button[form="survey-section-form"]').forEach(function (tautan) {
                         tautan.addEventListener('click', svTutupSidebar);
                     });
                 }
