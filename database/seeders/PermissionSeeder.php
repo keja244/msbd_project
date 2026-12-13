@@ -35,16 +35,22 @@ class PermissionSeeder extends Seeder
             [21, 'lihat_halaman_publik', 'Melihat halaman website sekolah.'],
             [22, 'isi_survei', 'Mengisi survei kepuasan publik.'],
             [23, 'lihat_hasil_survei_publik', 'Melihat hasil survei yang telah dipublikasikan.'],
+            [24, 'kelola_artikel', 'Mengelola artikel edukasi sekolah.'],
+            [25, 'kelola_galeri', 'Mengelola galeri foto dan video sekolah.'],
+            [26, 'kelola_osis', 'Mengelola informasi dan kepengurusan OSIS sekolah.'],
+            [27, 'kelola_kalender', 'Mengelola kalender akademik dan kegiatan sekolah.'],
         ];
 
         foreach ($permissions as [$id, $nama, $deskripsi]) {
-            DB::table('permissions')->insert([
-                'permission_id' => $id,
-                'nama_permission' => $nama,
-                'deskripsi' => $deskripsi,
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ]);
+            DB::table('permissions')->updateOrInsert(
+                ['permission_id' => $id],
+                [
+                    'nama_permission' => $nama,
+                    'deskripsi' => $deskripsi,
+                    'created_at' => $timestamp,
+                    'updated_at' => $timestamp,
+                ]
+            );
         }
     }
 }

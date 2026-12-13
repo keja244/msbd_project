@@ -4,17 +4,16 @@ namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pertanyaan;
-use App\Models\TargetResponden;
+use App\Support\TargetRespondenMapper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class PertanyaanController extends Controller
 {
     private function bolehAturTargetResponden(): bool
     {
-        return in_array(session('survei.role'), ['admin', 'humas'], true);
+        return in_array(session('survei.role'), ['admin', 'humas', 'kesiswaan', 'kurikulum'], true);
     }
 
     private function targetRespondenFallback(int $aspekId, int $surveiId): array
@@ -25,25 +24,18 @@ class PertanyaanController extends Controller
             ->first(['kategori_id']);
 
         if (!$aspekKategori) {
-            return [];
+            return ['siswa', 'guru_tendik', 'orang_tua_masyarakat'];
         }
 
-        $kodeTarget = match ($aspekKategori->kategori_id === null
+        return match ($aspekKategori->kategori_id === null
             ? null
             : (int) $aspekKategori->kategori_id) {
-            null => ['siswa', 'guru', 'tendik', 'orang_tua_wali', 'masyarakat'],
+            null => ['siswa', 'guru_tendik', 'orang_tua_masyarakat'],
             1 => ['siswa'],
-            2 => ['guru', 'tendik'],
-            3 => ['orang_tua_wali', 'masyarakat'],
+            2 => ['guru_tendik'],
+            3 => ['orang_tua_masyarakat'],
             default => [],
         };
-
-        return TargetResponden::query()
-            ->whereIn('kode', $kodeTarget)
-            ->orderBy('target_responden_id')
-            ->pluck('target_responden_id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
     }
 
     private function validasiTargetResponden(): array
@@ -52,28 +44,11 @@ class PertanyaanController extends Controller
             'target_responden' => ['required', 'array', 'min:1'],
             'target_responden.*' => [
                 'required',
-                'integer',
+                'string',
                 'distinct',
-                Rule::exists('target_responden', 'target_responden_id'),
+                Rule::in(array_keys(TargetRespondenMapper::GRUP)),
             ],
         ];
-    }
-
-    private function sinkronkanTargetResponden(
-        Pertanyaan $pertanyaan,
-        array $targetIds
-    ): void {
-        $targets = TargetResponden::query()
-            ->whereKey($targetIds)
-            ->get();
-
-        if ($targets->count() !== count($targetIds)) {
-            throw ValidationException::withMessages([
-                'target_responden' => 'Pilihan target responden tidak valid.',
-            ]);
-        }
-
-        $pertanyaan->targetResponden()->sync($targets);
     }
 
     // Mengambil aspek yang boleh dikelola berdasarkan role.
@@ -181,10 +156,8 @@ class PertanyaanController extends Controller
             'survei' => $survei,
             'aspek' => $aspek,
             'bolehAturTargetResponden' => $this->bolehAturTargetResponden(),
-            'targetResponden' => $this->bolehAturTargetResponden()
-                ? TargetResponden::query()->orderBy('target_responden_id')->get()
-                : collect(),
-            'targetRespondenTerpilih' => [],
+            'opsiTargetResponden' => TargetRespondenMapper::opsiGrup(),
+            'targetRespondenTerpilih' => ['siswa', 'guru_tendik', 'orang_tua_masyarakat'],
         ]);
     }
 
@@ -198,17 +171,13 @@ class PertanyaanController extends Controller
             'Anda tidak memiliki akses untuk mengatur target responden.'
         );
 
-        $rules = [
+        $rules = array_merge([
             'survei_id' => 'required|exists:survei,survei_id',
             'aspek_id' => 'required|exists:aspek,aspek_id',
             'teks_pertanyaan' => 'required|string',
             'jenis' => 'required|in:Skala,Pilihan,Esai',
             'urutan' => 'required|integer|min:1',
-        ];
-
-        if ($bolehAturTargetResponden) {
-            $rules = array_merge($rules, $this->validasiTargetResponden());
-        }
+        ], $this->validasiTargetResponden());
 
         $data = $request->validate($rules);
 
@@ -217,25 +186,18 @@ class PertanyaanController extends Controller
             (int) $data['survei_id']
         );
 
-        $targetIds = $bolehAturTargetResponden
-            ? array_map('intval', $data['target_responden'])
-            : [];
+        $targetInputs = $data['target_responden'];
         unset($data['target_responden']);
 
         $data['inti'] = $request->boolean('inti');
         $data['aktif'] = $request->boolean('aktif');
+        $data['created_at'] = now();
+        $data['updated_at'] = now();
 
-        if ($bolehAturTargetResponden) {
-            DB::transaction(function () use ($data, $targetIds) {
-                $pertanyaan = Pertanyaan::create($data);
-                $this->sinkronkanTargetResponden($pertanyaan, $targetIds);
-            });
-        } else {
-            $data['created_at'] = now();
-            $data['updated_at'] = now();
-
-            DB::table($this->sumberPertanyaan())->insert($data);
-        }
+        DB::transaction(function () use ($data, $targetInputs) {
+            $pertanyaanId = (int) DB::table($this->sumberPertanyaan())->insertGetId($data);
+            TargetRespondenMapper::sinkronkanUntukPertanyaan($pertanyaanId, $targetInputs);
+        });
 
         return redirect()
             ->route('survei.dashboard.pertanyaan.index')
@@ -247,11 +209,7 @@ class PertanyaanController extends Controller
         $bolehAturTargetResponden = $this->bolehAturTargetResponden();
         $aspekIds = $this->aspekIdsPengelola();
 
-        $queryPertanyaan = $bolehAturTargetResponden
-            ? Pertanyaan::query()
-            : DB::table($this->sumberPertanyaan());
-
-        $pertanyaanData = $queryPertanyaan
+        $pertanyaanData = DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->whereIn('aspek_id', $aspekIds)
             ->whereNull('deleted_at')
@@ -275,23 +233,15 @@ class PertanyaanController extends Controller
             ->orderBy('nama_aspek')
             ->get();
 
-        $targetResponden = $bolehAturTargetResponden
-            ? TargetResponden::query()->orderBy('target_responden_id')->get()
-            : collect();
-        $targetRespondenTerpilih = [];
+        $targetRespondenTerpilih = TargetRespondenMapper::grupUntukPertanyaan(
+            (int) $pertanyaanData->pertanyaan_id
+        );
 
-        if ($bolehAturTargetResponden) {
-            $targetRespondenTerpilih = $pertanyaanData->targetResponden()
-                ->pluck('target_responden.target_responden_id')
-                ->map(fn ($targetId) => (int) $targetId)
-                ->all();
-
-            if ($targetRespondenTerpilih === []) {
-                $targetRespondenTerpilih = $this->targetRespondenFallback(
-                    (int) $pertanyaanData->aspek_id,
-                    (int) $pertanyaanData->survei_id
-                );
-            }
+        if ($targetRespondenTerpilih === []) {
+            $targetRespondenTerpilih = $this->targetRespondenFallback(
+                (int) $pertanyaanData->aspek_id,
+                (int) $pertanyaanData->survei_id
+            );
         }
 
         return view('survei.pengelola.pertanyaan', [
@@ -300,7 +250,7 @@ class PertanyaanController extends Controller
             'survei' => $survei,
             'aspek' => $aspek,
             'bolehAturTargetResponden' => $bolehAturTargetResponden,
-            'targetResponden' => $targetResponden,
+            'opsiTargetResponden' => TargetRespondenMapper::opsiGrup(),
             'targetRespondenTerpilih' => $targetRespondenTerpilih,
         ]);
     }
@@ -317,11 +267,7 @@ class PertanyaanController extends Controller
 
         $aspekIds = $this->aspekIdsPengelola();
 
-        $queryPertanyaan = $bolehAturTargetResponden
-            ? Pertanyaan::query()
-            : DB::table($this->sumberPertanyaan());
-
-        $pertanyaanData = $queryPertanyaan
+        $pertanyaanData = DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->whereIn('aspek_id', $aspekIds)
             ->whereNull('deleted_at')
@@ -329,17 +275,13 @@ class PertanyaanController extends Controller
 
         abort_if(!$pertanyaanData, 404);
 
-        $rules = [
+        $rules = array_merge([
             'survei_id' => 'required|exists:survei,survei_id',
             'aspek_id' => 'required|exists:aspek,aspek_id',
             'teks_pertanyaan' => 'required|string',
             'jenis' => 'required|in:Skala,Pilihan,Esai',
             'urutan' => 'required|integer|min:1',
-        ];
-
-        if ($bolehAturTargetResponden) {
-            $rules = array_merge($rules, $this->validasiTargetResponden());
-        }
+        ], $this->validasiTargetResponden());
 
         $data = $request->validate($rules);
 
@@ -348,26 +290,20 @@ class PertanyaanController extends Controller
             (int) $data['survei_id']
         );
 
-        $targetIds = $bolehAturTargetResponden
-            ? array_map('intval', $data['target_responden'])
-            : [];
+        $targetInputs = $data['target_responden'];
         unset($data['target_responden']);
 
         $data['inti'] = $request->boolean('inti');
         $data['aktif'] = $request->boolean('aktif');
+        $data['updated_at'] = now();
 
-        if ($bolehAturTargetResponden) {
-            DB::transaction(function () use ($pertanyaanData, $data, $targetIds) {
-                $pertanyaanData->fill($data)->save();
-                $this->sinkronkanTargetResponden($pertanyaanData, $targetIds);
-            });
-        } else {
-            $data['updated_at'] = now();
-
+        DB::transaction(function () use ($id, $data, $targetInputs) {
             DB::table($this->sumberPertanyaan())
                 ->where('pertanyaan_id', $id)
                 ->update($data);
-        }
+
+            TargetRespondenMapper::sinkronkanUntukPertanyaan((int) $id, $targetInputs);
+        });
 
         return redirect()
             ->route('survei.dashboard.pertanyaan.index')

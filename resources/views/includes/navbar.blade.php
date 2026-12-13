@@ -1,3 +1,24 @@
+@php
+    $navEkskulGroups = collect();
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('ekskul_master')) {
+            $navEkskulGroups = \Illuminate\Support\Facades\DB::table('ekskul_master')
+                ->whereNull('deleted_at')
+                ->where('status', 'Aktif')
+                ->orderBy('nama_ekskul')
+                ->get(['ekskul_master_id', 'nama_ekskul', 'slug', 'kategori_ekskul'])
+                ->groupBy(fn ($e) => $e->kategori_ekskul ?: 'Keterampilan');
+        }
+    } catch (\Throwable) {
+        $navEkskulGroups = collect();
+    }
+    $navKategoriEkskul = [
+        'Keterampilan' => 'text-smanda-green',
+        'Olahraga' => 'text-smanda-yellow',
+        'Seni & Budaya' => 'text-smanda-red',
+        'Akademik & Agama' => 'text-smanda-blue',
+    ];
+@endphp
 <!-- HEADER NAVBAR FLOATING -->
 <header id="main-header" class="fixed top-0 left-0 w-full z-[2000] px-[2%] sm:px-[4%] pt-3 sm:pt-4 transition-all duration-300">
     <nav id="main-navbar" class="max-w-[1320px] mx-auto bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 flex justify-between items-center px-[20px] sm:px-[28px] h-[72px] rounded-[16px] shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-100 dark:border-gray-700 transition-all duration-300">
@@ -55,40 +76,24 @@
                             </a>
                         </div>
 
-                        <!-- DAFTAR PER SATUAN EKSKUL (LANGSUNG KE HALAMAN DETAIL) -->
+                        <!-- DAFTAR PER SATUAN EKSKUL (DINAMIS DARI DATABASE) -->
                         <div class="grid grid-cols-4 gap-[20px]">
-                            <div>
-                                <span class="text-[0.75rem] font-extrabold uppercase text-smanda-green block mb-[8px] pb-[4px] border-b dark:border-gray-700">Keterampilan</span>
-                                <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
-                                    @for ($i = 1; $i <= 6; $i++)
-                                    <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
-                                    @endfor
-                                </ul>
-                            </div>
-                            <div>
-                                <span class="text-[0.75rem] font-extrabold uppercase text-smanda-yellow block mb-[8px] pb-[4px] border-b dark:border-gray-700">Olahraga</span>
-                                <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
-                                    @for ($i = 7; $i <= 13; $i++)
-                                    <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
-                                    @endfor
-                                </ul>
-                            </div>
-                            <div>
-                                <span class="text-[0.75rem] font-extrabold uppercase text-smanda-red block mb-[8px] pb-[4px] border-b dark:border-gray-700">Seni & Budaya</span>
-                                <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
-                                    @for ($i = 14; $i <= 19; $i++)
-                                    <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
-                                    @endfor
-                                </ul>
-                            </div>
-                            <div>
-                                <span class="text-[0.75rem] font-extrabold uppercase text-smanda-blue block mb-[8px] pb-[4px] border-b dark:border-gray-700">Akademik & Agama</span>
-                                <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
-                                    @for ($i = 20; $i <= 25; $i++)
-                                    <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="hover:text-smanda-green block transition-colors">ekskul{{ $i }}</a></li>
-                                    @endfor
-                                </ul>
-                            </div>
+                            @foreach($navKategoriEkskul as $katNama => $katWarna)
+                                <div>
+                                    <span class="text-[0.75rem] font-extrabold uppercase {{ $katWarna }} block mb-[8px] pb-[4px] border-b dark:border-gray-700">{{ $katNama }}</span>
+                                    <ul class="list-none p-0 m-0 space-y-[4px] text-[0.85rem] text-gray-600 dark:text-gray-300">
+                                        @forelse(($navEkskulGroups[$katNama] ?? collect()) as $ekNav)
+                                            <li>
+                                                <a href="{{ url('/ekskul/' . ($ekNav->slug ?: $ekNav->ekskul_master_id)) }}" class="hover:text-smanda-green block transition-colors truncate" title="{{ $ekNav->nama_ekskul }}">
+                                                    {{ $ekNav->nama_ekskul }}
+                                                </a>
+                                            </li>
+                                        @empty
+                                            <li class="text-xs text-gray-400 italic">Belum ada data</li>
+                                        @endforelse
+                                    </ul>
+                                </div>
+                            @endforeach
                         </div>
 
                     </div>
@@ -149,7 +154,7 @@
 
                 <!-- Kontak -->
                 <li class="h-full flex items-center">
-                    <a href="{{ url('/kontak') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Kontak</a>
+                    <a href="{{ url('/') }}#footer-kontak" class="nav-kontak-link text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Kontak</a>
                 </li>
             </ul>
 
@@ -230,7 +235,7 @@
 
                 <li><a href="{{ url('/survei') }}" class="block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Survei</a></li>
 
-                <li><a href="{{ url('/kontak') }}" class="block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Kontak</a></li>
+                <li><a href="{{ url('/') }}#footer-kontak" class="nav-kontak-link block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Kontak</a></li>
             </ul>
         </div>
 
@@ -264,40 +269,33 @@
 
             <h4 class="font-extrabold text-[1rem] text-gray-800 dark:text-gray-200 mb-[16px]">Satuan Ekstrakurikuler</h4>
             <div class="space-y-[16px]">
-                <div>
-                    <span class="text-[0.75rem] font-bold uppercase text-smanda-green block mb-[6px]">Keterampilan</span>
-                    <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
-                        @for ($i = 1; $i <= 6; $i++)
-                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
-                        @endfor
-                    </ul>
-                </div>
-                <div>
-                    <span class="text-[0.75rem] font-bold uppercase text-smanda-yellow block mb-[6px]">Olahraga</span>
-                    <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
-                        @for ($i = 7; $i <= 13; $i++)
-                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
-                        @endfor
-                    </ul>
-                </div>
-                <div>
-                    <span class="text-[0.75rem] font-bold uppercase text-smanda-red block mb-[6px]">Seni & Budaya</span>
-                    <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
-                        @for ($i = 14; $i <= 19; $i++)
-                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
-                        @endfor
-                    </ul>
-                </div>
-                <div>
-                    <span class="text-[0.75rem] font-bold uppercase text-smanda-blue block mb-[6px]">Akademik & Agama</span>
-                    <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
-                        @for ($i = 20; $i <= 25; $i++)
-                        <li><a href="{{ url('/ekskul/ekskul-' . $i) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">ekskul{{ $i }}</a></li>
-                        @endfor
-                    </ul>
-                </div>
+                @foreach($navKategoriEkskul as $katNama => $katWarna)
+                    <div>
+                        <span class="text-[0.75rem] font-bold uppercase {{ $katWarna }} block mb-[6px]">{{ $katNama }}</span>
+                        <ul class="list-none p-0 m-0 space-y-[6px] text-[0.88rem] pl-[10px]">
+                            @forelse(($navEkskulGroups[$katNama] ?? collect()) as $ekNav)
+                                <li><a href="{{ url('/ekskul/' . ($ekNav->slug ?: $ekNav->ekskul_master_id)) }}" class="text-gray-600 dark:text-gray-300 block hover:text-smanda-green">{{ $ekNav->nama_ekskul }}</a></li>
+                            @empty
+                                <li class="text-xs text-gray-400 italic">Belum ada data</li>
+                            @endforelse
+                        </ul>
+                    </div>
+                @endforeach
             </div>
         </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('.nav-kontak-link').forEach(function (link) {
+                    link.addEventListener('click', function (e) {
+                        var target = document.getElementById('footer-kontak');
+                        if (target) {
+                            e.preventDefault();
+                            target.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    });
+                });
+            });
+        </script>
 
         <div id="sub-akademik" class="absolute top-0 left-0 w-full h-full bg-white dark:bg-gray-900 p-[20px] overflow-y-auto translate-x-full transition-transform duration-300">
             <button onclick="closeSubmenu('sub-akademik')" class="flex items-center gap-[6px] text-xs font-bold text-smanda-green uppercase mb-[16px] pb-[8px] border-b dark:border-gray-800 w-full">

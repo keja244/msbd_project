@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
 use App\Support\DataSurvei;
+use App\Support\TargetRespondenMapper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
 
 class SarprasController extends Controller
 {
@@ -212,15 +214,30 @@ class SarprasController extends Controller
             ->whereNull('deleted_at')
             ->max('urutan') + 1;
 
-        return view('survei.dashboard.sarpras.pertanyaan-create', compact('periode', 'nextUrutan'));
+        $opsiTargetResponden = TargetRespondenMapper::opsiGrup();
+        $targetRespondenTerpilih = ['siswa', 'guru_tendik', 'orang_tua_masyarakat'];
+
+        return view('survei.dashboard.sarpras.pertanyaan-create', compact(
+            'periode',
+            'nextUrutan',
+            'opsiTargetResponden',
+            'targetRespondenTerpilih'
+        ));
     }
 
     public function pertanyaanStore(Request $request)
     {
         $validated = $request->validate([
             'teks_pertanyaan' => 'required|string|max:500',
-            'jenis'           => 'required|in:Skala,Pilihan,Esai',
-            'urutan'          => 'required|integer|min:1',
+            'jenis' => 'required|in:Skala,Pilihan,Esai',
+            'urutan' => 'required|integer|min:1',
+            'target_responden' => ['required', 'array', 'min:1'],
+            'target_responden.*' => [
+                'required',
+                'string',
+                'distinct',
+                Rule::in(array_keys(TargetRespondenMapper::GRUP)),
+            ],
         ]);
 
         $periode = $this->periodeAktif();
@@ -231,17 +248,23 @@ class SarprasController extends Controller
                 ->with('error', 'Belum ada periode survei aktif untuk menyimpan pertanyaan.');
         }
 
-        DB::table($this->sumberPertanyaan())->insert([
-            'survei_id'       => $periode->survei_id,
-            'aspek_id'        => 4,
-            'teks_pertanyaan' => $validated['teks_pertanyaan'],
-            'jenis'           => $validated['jenis'],
-            'urutan'          => $validated['urutan'],
-            'inti'            => 0,
-            'aktif'           => 1,
-            'created_at'      => now(),
-            'updated_at'      => now(),
-        ]);
+        $targetInputs = $validated['target_responden'];
+
+        DB::transaction(function () use ($periode, $validated, $targetInputs) {
+            $pertanyaanId = (int) DB::table($this->sumberPertanyaan())->insertGetId([
+                'survei_id' => $periode->survei_id,
+                'aspek_id' => 4,
+                'teks_pertanyaan' => $validated['teks_pertanyaan'],
+                'jenis' => $validated['jenis'],
+                'urutan' => $validated['urutan'],
+                'inti' => 0,
+                'aktif' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            TargetRespondenMapper::sinkronkanUntukPertanyaan($pertanyaanId, $targetInputs);
+        });
 
         return redirect()
             ->route('survei.dashboard.sarpras.pertanyaan')
@@ -256,30 +279,53 @@ class SarprasController extends Controller
             ->whereNull('deleted_at')
             ->firstOrFail();
 
-        return view('survei.dashboard.sarpras.pertanyaan-edit', compact('pertanyaan'));
+        $opsiTargetResponden = TargetRespondenMapper::opsiGrup();
+        $targetRespondenTerpilih = TargetRespondenMapper::grupUntukPertanyaan((int) $pertanyaan->pertanyaan_id);
+        if ($targetRespondenTerpilih === []) {
+            $targetRespondenTerpilih = ['siswa', 'guru_tendik', 'orang_tua_masyarakat'];
+        }
+
+        return view('survei.dashboard.sarpras.pertanyaan-edit', compact(
+            'pertanyaan',
+            'opsiTargetResponden',
+            'targetRespondenTerpilih'
+        ));
     }
 
     public function pertanyaanUpdate(Request $request, $id)
     {
         $validated = $request->validate([
             'teks_pertanyaan' => 'required|string|max:500',
-            'jenis'           => 'required|in:Skala,Pilihan,Esai',
-            'urutan'          => 'required|integer|min:1',
-            'aktif'           => 'nullable|boolean',
-            'inti'            => 'nullable|boolean',
+            'jenis' => 'required|in:Skala,Pilihan,Esai',
+            'urutan' => 'required|integer|min:1',
+            'aktif' => 'nullable|boolean',
+            'inti' => 'nullable|boolean',
+            'target_responden' => ['required', 'array', 'min:1'],
+            'target_responden.*' => [
+                'required',
+                'string',
+                'distinct',
+                Rule::in(array_keys(TargetRespondenMapper::GRUP)),
+            ],
         ]);
 
-        DB::table($this->sumberPertanyaan())
-            ->where('pertanyaan_id', $id)
-            ->where('aspek_id', 4)
-            ->update([
-                'teks_pertanyaan' => $validated['teks_pertanyaan'],
-                'jenis'           => $validated['jenis'],
-                'urutan'          => $validated['urutan'],
-                'aktif'           => $request->boolean('aktif') ? 1 : 0,
-                'inti'            => $request->boolean('inti') ? 1 : 0,
-                'updated_at'      => now(),
-            ]);
+        $targetInputs = $validated['target_responden'];
+
+        DB::transaction(function () use ($id, $validated, $request, $targetInputs) {
+            DB::table($this->sumberPertanyaan())
+                ->where('pertanyaan_id', $id)
+                ->where('aspek_id', 4)
+                ->update([
+                    'teks_pertanyaan' => $validated['teks_pertanyaan'],
+                    'jenis' => $validated['jenis'],
+                    'urutan' => $validated['urutan'],
+                    'aktif' => $request->boolean('aktif') ? 1 : 0,
+                    'inti' => $request->boolean('inti') ? 1 : 0,
+                    'updated_at' => now(),
+                ]);
+
+            TargetRespondenMapper::sinkronkanUntukPertanyaan((int) $id, $targetInputs);
+        });
 
         return redirect()
             ->route('survei.dashboard.sarpras.pertanyaan')

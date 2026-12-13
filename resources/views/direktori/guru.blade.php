@@ -1,171 +1,67 @@
 @extends('layouts.app')
 
-@section('title', 'Direktori Guru Berdasarkan Jabatan - SMAN 2 Medan')
+@section('title', 'Direktori Guru & Pegawai - SMAN 2 Medan')
 
 @section('content')
-
 <div class="bg-[#f8f9fa] dark:bg-gray-900 text-[#2d3748] dark:text-gray-100 font-sans pt-[90px] sm:pt-[100px] pb-[80px] transition-colors duration-300">
-
-    <!-- HERO HEADER & NAVIGASI HALAMAN -->
     <section class="max-w-[1280px] mx-auto px-[24px] pt-[20px] pb-[40px] text-center">
         <span class="text-xs font-bold tracking-[2px] text-smanda-green uppercase block mb-[8px]">Direktori Akademik</span>
         <h1 class="text-[2.2rem] sm:text-[3.2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-[1.2] mb-[16px]">
-            Direktori Guru <br>
+            Direktori Guru &amp; Pegawai <br>
             <span class="text-smanda-green">SMA Negeri 2 Medan</span>
         </h1>
     </section>
 
-    <!-- KONTEN BERDASARKAN JABATAN -->
     <div class="max-w-[1280px] mx-auto px-[16px] sm:px-[24px] space-y-[40px]">
+        @php
+            $kelompokJabatan = ($guruList ?? collect())->groupBy('jabatan');
+        @endphp
 
-        <!-- 1. KEPALA SEKOLAH -->
-        <div>
-            <div class="text-center mb-[20px]">
-                <h3 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">Kepala Sekolah</h3>
-            </div>
-            <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[50px]">
-                <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[10px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group cursor-pointer">
-                    <div class="w-full aspect-[4/5] bg-gray-200 dark:bg-gray-900 overflow-hidden p-[8px] sm:p-[12px] pb-0">
-                        <img src="{{ asset('images/slide4.jpeg') }}" alt="Kepala Sekolah" class="w-full h-full object-cover rounded-t-[8px]">
-                    </div>
-                    <div class="p-[12px] sm:p-[16px]">
-                        <h4 class="font-bold text-[0.9rem] sm:text-[1rem] text-gray-900 dark:text-white group-hover:text-white mb-[2px]">Drs. Marsito, M.Si</h4>
-                        <p class="text-[0.75rem] sm:text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">Kepala SMAN 2 Medan</p>
-                    </div>
+        @forelse($kelompokJabatan as $jabatan => $anggota)
+            <div>
+                <div class="text-center mb-[20px]">
+                    <h2 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">
+                        {{ $jabatan ?: 'Tenaga Pendidik' }}
+                    </h2>
+                </div>
+                <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[28px]">
+                    @foreach($anggota as $g)
+                        @php
+                            $fotoVal = $g->foto ?? null;
+                            $fotoAda = $fotoVal && (str_starts_with($fotoVal, 'http://') || str_starts_with($fotoVal, 'https://') || file_exists(public_path($fotoVal)));
+                        @endphp
+                        <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[12px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group">
+                            <div class="w-full aspect-[4/5] bg-gray-100 dark:bg-gray-900 overflow-hidden flex items-center justify-center">
+                                @if($fotoAda)
+                                    <img src="{{ str_starts_with($fotoVal, 'http') ? $fotoVal : asset($fotoVal) }}" alt="{{ $g->nama_lengkap }}" class="w-full h-full object-cover">
+                                @else
+                                    <div class="w-20 h-20 rounded-full bg-emerald-100 dark:bg-gray-700 text-smanda-green group-hover:bg-white/20 group-hover:text-white font-extrabold flex items-center justify-center text-3xl">
+                                        {{ mb_strtoupper(mb_substr($g->nama_lengkap, 0, 1)) }}
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="p-[14px] sm:p-[18px]">
+                                <h3 class="font-bold text-[0.95rem] sm:text-[1.02rem] text-gray-900 dark:text-white group-hover:text-white mb-[4px]">
+                                    {{ $g->nama_lengkap }}
+                                </h3>
+                                <p class="text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">
+                                    {{ $g->jabatan ?: 'Tenaga Pendidik' }}
+                                </p>
+                                @if(!empty($g->bidang_studi))
+                                    <p class="text-xs text-smanda-green group-hover:text-white mt-1 font-semibold">
+                                        {{ $g->bidang_studi }}
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-        </div>
-
-        <!-- 2. HUMAS -->
-        <div>
-            <div class="text-center mb-[20px]">
-                <h3 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">Humas</h3>
+        @empty
+            <div class="text-center py-12 bg-white dark:bg-gray-800 rounded-[16px] border border-gray-100 dark:border-gray-700 text-gray-500">
+                Belum ada data guru dan pegawai yang tersedia.
             </div>
-            <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[50px]">
-                <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[10px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group cursor-pointer">
-                    <div class="w-full aspect-[4/5] bg-gray-200 dark:bg-gray-900 overflow-hidden p-[8px] sm:p-[12px] pb-0">
-                        <img src="{{ asset('images/slide1.jpeg') }}" alt="Humas" class="w-full h-full object-cover rounded-t-[8px]">
-                    </div>
-                    <div class="p-[12px] sm:p-[16px]">
-                        <h4 class="font-bold text-[0.9rem] sm:text-[1rem] text-gray-900 dark:text-white group-hover:text-white mb-[2px]">Dra. Hj. Siti Aminah</h4>
-                        <p class="text-[0.75rem] sm:text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">Koordinator Humas</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. KESISWAAN -->
-        <div>
-            <div class="text-center mb-[20px]">
-                <h3 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">Kesiswaan</h3>
-            </div>
-            <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[50px]">
-                <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[10px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group cursor-pointer">
-                    <div class="w-full aspect-[4/5] bg-gray-200 dark:bg-gray-900 overflow-hidden p-[8px] sm:p-[12px] pb-0">
-                        <img src="{{ asset('images/slide2.jpeg') }}" alt="Kesiswaan" class="w-full h-full object-cover rounded-t-[8px]">
-                    </div>
-                    <div class="p-[12px] sm:p-[16px]">
-                        <h4 class="font-bold text-[0.9rem] sm:text-[1rem] text-gray-900 dark:text-white group-hover:text-white mb-[2px]">Budi Santoso, S.Pd</h4>
-                        <p class="text-[0.75rem] sm:text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">Wakil Kesiswaan</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 4. KURIKULUM -->
-        <div>
-            <div class="text-center mb-[20px]">
-                <h3 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">Kurikulum</h3>
-            </div>
-            <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[50px]">
-                <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[10px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group cursor-pointer">
-                    <div class="w-full aspect-[4/5] bg-gray-200 dark:bg-gray-900 overflow-hidden p-[8px] sm:p-[12px] pb-0">
-                        <img src="{{ asset('images/slide3.jpeg') }}" alt="Kurikulum" class="w-full h-full object-cover rounded-t-[8px]">
-                    </div>
-                    <div class="p-[12px] sm:p-[16px]">
-                        <h4 class="font-bold text-[0.9rem] sm:text-[1rem] text-gray-900 dark:text-white group-hover:text-white mb-[2px]">Dr. Rina Handayani</h4>
-                        <p class="text-[0.75rem] sm:text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">Bidang Kurikulum</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 5. SARANA & PRASARANA -->
-        <div>
-            <div class="text-center mb-[20px]">
-                <h3 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">Sarana & Prasarana</h3>
-            </div>
-            <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[50px]">
-                <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[10px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group cursor-pointer">
-                    <div class="w-full aspect-[4/5] bg-gray-200 dark:bg-gray-900 overflow-hidden p-[8px] sm:p-[12px] pb-0">
-                        <img src="{{ asset('images/slide4.jpeg') }}" alt="Sarpras" class="w-full h-full object-cover rounded-t-[8px]">
-                    </div>
-                    <div class="p-[12px] sm:p-[16px]">
-                        <h4 class="font-bold text-[0.9rem] sm:text-[1rem] text-gray-900 dark:text-white group-hover:text-white mb-[2px]">Ahmad Fauzi, S.T</h4>
-                        <p class="text-[0.75rem] sm:text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">Pengelola Sarpras</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 6. PERPUSTAKAAN -->
-        <div>
-            <div class="text-center mb-[20px]">
-                <h3 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">Perpustakaan</h3>
-            </div>
-            <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[50px]">
-                <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[10px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group cursor-pointer">
-                    <div class="w-full aspect-[4/5] bg-gray-200 dark:bg-gray-900 overflow-hidden p-[8px] sm:p-[12px] pb-0">
-                        <img src="{{ asset('images/slide1.jpeg') }}" alt="Perpus" class="w-full h-full object-cover rounded-t-[8px]">
-                    </div>
-                    <div class="p-[12px] sm:p-[16px]">
-                        <h4 class="font-bold text-[0.9rem] sm:text-[1rem] text-gray-900 dark:text-white group-hover:text-white mb-[2px]">Nurul Hidayah, S.IP</h4>
-                        <p class="text-[0.75rem] sm:text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">Kepala Pustaka</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- GURU -->
-        <div>
-            <div class="text-center mb-[20px]">
-                <h3 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">Guru Mata Pelajaran</h3>
-            </div>
-            <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[50px]">
-                @for ($i = 1; $i <= 5; $i++)
-                <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[10px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group cursor-pointer">
-                    <div class="w-full aspect-[4/5] bg-gray-200 dark:bg-gray-900 overflow-hidden p-[8px] sm:p-[12px] pb-0">
-                        <img src="{{ asset('images/slide1.jpeg') }}" alt="Guru" class="w-full h-full object-cover rounded-t-[8px]">
-                    </div>
-                    <div class="p-[12px] sm:p-[16px]">
-                        <h4 class="font-bold text-[0.9rem] sm:text-[1rem] text-gray-900 dark:text-white group-hover:text-white mb-[2px]">Guru Teladan {{ $i }}</h4>
-                        <p class="text-[0.75rem] sm:text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">Bidang Studi</p>
-                    </div>
-                </div>
-                @endfor
-            </div>
-        </div>
-
-        <!-- 7. TENAGA KEPENDIDIKAN -->
-        <div>
-            <div class="text-center mb-[20px]">
-                <h3 class="text-[1.4rem] sm:text-[1.6rem] font-extrabold text-[#4a5568] dark:text-gray-100 inline-block border-b-2 border-smanda-green pb-1">Tenaga Kependidikan</h3>
-            </div>
-            <div class="max-w-[1200px] mx-auto flex flex-wrap justify-center gap-[16px] sm:gap-[50px]">
-                <div class="w-[46%] sm:w-[240px] md:w-[260px] bg-white dark:bg-gray-800 rounded-[10px] shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden transition-all duration-300 hover:bg-smanda-green hover:text-white group cursor-pointer">
-                    <div class="w-full aspect-[4/5] bg-gray-200 dark:bg-gray-900 overflow-hidden p-[8px] sm:p-[12px] pb-0">
-                        <img src="{{ asset('images/slide2.jpeg') }}" alt="Tata Usaha" class="w-full h-full object-cover rounded-t-[8px]">
-                    </div>
-                    <div class="p-[12px] sm:p-[16px]">
-                        <h4 class="font-bold text-[0.9rem] sm:text-[1rem] text-gray-900 dark:text-white group-hover:text-white mb-[2px]">Drs. Suharmanto</h4>
-                        <p class="text-[0.75rem] sm:text-xs text-[#718096] dark:text-gray-400 group-hover:text-emerald-100 font-medium">Kepala Tata Usaha</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+        @endforelse
     </div>
-
 </div>
-
 @endsection

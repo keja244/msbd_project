@@ -203,25 +203,25 @@
             @php
                 $targetRespondenTerpilihForm = (array) old(
                     'target_responden',
-                    $targetRespondenTerpilih ?? []
+                    $targetRespondenTerpilih ?? ['siswa', 'guru_tendik', 'orang_tua_masyarakat']
                 );
             @endphp
             <fieldset>
                 <legend class="block text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
-                    Target Responden
+                    Target Responden <span class="text-red-500">*</span>
                 </legend>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                    Pilih minimal satu kategori. Pertanyaan lama tanpa target tersimpan menampilkan target berdasarkan kategori aspek.
+                    Pilih minimal satu target responden. Pertanyaan hanya akan muncul kepada responden yang dipilih.
                 </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    @foreach($targetResponden as $target)
-                        <label class="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    @foreach(($opsiTargetResponden ?? []) as $kodeTarget => $labelTarget)
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/40">
                             <input type="checkbox"
                                    name="target_responden[]"
-                                   value="{{ $target->target_responden_id }}"
-                                   @checked(in_array($target->target_responden_id, $targetRespondenTerpilihForm))
+                                   value="{{ $kodeTarget }}"
+                                   @checked(in_array($kodeTarget, $targetRespondenTerpilihForm, true))
                                    class="rounded border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green">
-                            {{ $target->nama }}
+                            <span>{{ $labelTarget }}</span>
                         </label>
                     @endforeach
                 </div>

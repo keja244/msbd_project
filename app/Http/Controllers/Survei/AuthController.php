@@ -78,12 +78,20 @@ class AuthController extends Controller
             'survei.jawaban',
         ]);
 
+        $now = now()->timestamp;
+
         $request->session()->put([
             'survei.user_id' => $user->user_id,
             'survei.username' => $user->username,
             'survei.nama' => $user->nama_lengkap,
             'survei.role' => $role,
+            'survei.auth_at' => $now,
+            'survei.last_activity' => $now,
         ]);
+
+        if ($role === 'kepala_ekskul') {
+            return redirect()->route('survei.dashboard.ekskul.index');
+        }
 
         return in_array($role, ['siswa', 'guru', 'tendik'], true)
             ? redirect()->route('survei.isi')
@@ -385,20 +393,14 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->session()->forget([
-            'survei.user_id',
-            'survei.username',
-            'survei.nama',
-            'survei.kontak',
-            'survei.role',
-            'survei.kategori',
-            'survei.jenis_responden_eksternal',
-            'survei.responden.selesai',
-            'survei.jawaban',
-        ]);
+        $adalahPengelola = $request->session()->get('survei.portal') === 'pengelola'
+            || SurveiRole::adalahRolePengelola($request->session()->get('survei.role'));
 
+        SurveiRole::bersihkanSession($request);
         $request->session()->regenerate();
 
-        return redirect()->route('survei.welcome');
+        return $adalahPengelola
+            ? redirect()->route('home')
+            : redirect()->route('survei.welcome');
     }
 }

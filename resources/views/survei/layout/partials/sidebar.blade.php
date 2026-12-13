@@ -21,7 +21,7 @@
     $role = session('survei.role');
     $nama = session('survei.nama');
 
-    $pengelola = ['admin', 'kepsek', 'humas', 'sarpras', 'kesiswaan', 'kurikulum'];
+    $pengelola = ['admin', 'kepsek', 'humas', 'sarpras', 'kepala_ekskul', 'kesiswaan', 'kurikulum'];
     $responden = ['siswa', 'guru', 'tendik', 'tamu'];
 
     // Label tampilan role untuk identitas pengguna.
@@ -30,6 +30,7 @@
         'kepsek' => 'Kepala Sekolah',
         'humas' => 'Humas',
         'sarpras' => 'Sarpras',
+        'kepala_ekskul' => 'Kepala Ekskul',
         'kesiswaan' => 'Kesiswaan',
         'kurikulum' => 'Kurikulum',
         'guru' => 'Guru',
@@ -47,7 +48,15 @@
                     'label' => 'Ringkasan',
                     'route' => 'survei.dashboard.index',
                     'aktif' => ['survei.dashboard.index'],
+                    'roles' => ['admin', 'kepsek', 'humas', 'sarpras', 'kesiswaan', 'kurikulum'],
                     'ikon' => 'M4 5h6v6H4V5zm10 0h6v6h-6V5zM4 15h6v6H4v-6zm10 0h6v6h-6v-6z',
+                ],
+                [
+                    'label' => 'Dashboard Ekskul & OSIS',
+                    'route' => 'survei.dashboard.ekskul.index',
+                    'aktif' => ['survei.dashboard.ekskul*'],
+                    'roles' => ['kepala_ekskul'],
+                    'ikon' => 'M12 6l-8 4 8 4 8-4-8-4zm-8 8l8 4 8-4',
                 ],
             ],
             'Pertanyaan' => [
@@ -83,28 +92,28 @@
                     'label' => 'Hasil',
                     'route' => 'survei.dashboard.hasil',
                     'aktif' => ['survei.dashboard.hasil', 'survei.dashboard.hasil.aspek*'],
-                    'roles' => $pengelola,
+                    'roles' => ['admin', 'kepsek', 'humas', 'sarpras', 'kesiswaan', 'kurikulum'],
                     'ikon' => 'M12 3a9 9 0 109 9h-9V3zm3 .5A9 9 0 0120.5 9H15V3.5z',
                 ],
                 [
                     'label' => 'Generator Laporan',
                     'route' => 'survei.dashboard.laporan.preview',
                     'aktif' => ['survei.dashboard.laporan.preview*'],
-                    'roles' => $pengelola,
+                    'roles' => ['admin', 'kepsek', 'humas', 'sarpras', 'kesiswaan', 'kurikulum'],
                     'ikon' => 'M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2zm7 0v5h5M9 13h6m-6 4h6',
                 ],
                 [
                     'label' => 'Evaluasi Pertanyaan',
                     'route' => 'survei.dashboard.hasil.pertanyaan',
                     'aktif' => ['survei.dashboard.hasil.pertanyaan'],
-                    'roles' => $pengelola,
+                    'roles' => ['admin', 'kepsek', 'humas', 'sarpras', 'kesiswaan', 'kurikulum'],
                     'ikon' => 'M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
                 ],
                 [
                     'label' => 'Rekomendasi',
                     'route' => 'survei.dashboard.hasil.rekomendasi',
                     'aktif' => ['survei.dashboard.hasil.rekomendasi'],
-                    'roles' => $pengelola,
+                    'roles' => ['admin', 'kepsek', 'humas', 'sarpras', 'kesiswaan', 'kurikulum'],
                     'ikon' => 'M9 18h6m-5 3h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z',
                 ],
                 [
@@ -166,6 +175,71 @@
                     // bukan ke Fasilitas (dicek khusus di perulangan bawah).
                     'roles' => ['admin', 'sarpras'],
                     'ikon' => 'M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h.01M13 7h.01M9 11h.01M13 11h.01M9 15h.01M13 15h.01M9 19h6',
+                ],
+            ],
+            'Portal Sekolah' => [
+                [
+                    'label' => 'Berita',
+                    'route' => 'survei.dashboard.konten.berita.index',
+                    'aktif' => ['survei.dashboard.konten.berita*'],
+                    'roles' => ['admin', 'humas'],
+                    'ikon' => 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2',
+                ],
+                [
+                    'label' => 'Artikel',
+                    'route' => 'survei.dashboard.konten.artikel.index',
+                    'aktif' => ['survei.dashboard.konten.artikel*'],
+                    'roles' => ['admin', 'humas'],
+                    'ikon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+                ],
+                [
+                    'label' => 'Galeri Foto & Video',
+                    'route' => 'survei.dashboard.konten.galeri.index',
+                    'aktif' => ['survei.dashboard.konten.galeri*'],
+                    'roles' => ['admin', 'humas'],
+                    'ikon' => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+                ],
+                [
+                    'label' => 'Guru & Pegawai',
+                    'route' => 'survei.dashboard.konten.guru.index',
+                    'aktif' => ['survei.dashboard.konten.guru*'],
+                    'roles' => ['admin', 'humas'],
+                    'ikon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+                ],
+                [
+                    'label' => 'Prestasi Siswa',
+                    'route' => 'survei.dashboard.konten.prestasi.index',
+                    'aktif' => ['survei.dashboard.konten.prestasi*'],
+                    'roles' => ['kesiswaan', 'admin', 'humas'],
+                    'ikon' => 'M8 21h8m-4-4v4M7 4h10v5a5 5 0 01-10 0V4z',
+                ],
+                [
+                    'label' => 'Direktori Siswa',
+                    'route' => 'survei.dashboard.konten.siswa.index',
+                    'aktif' => ['survei.dashboard.konten.siswa*'],
+                    'roles' => ['kesiswaan', 'admin', 'humas'],
+                    'ikon' => 'M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z',
+                ],
+                [
+                    'label' => 'Direktori Alumni',
+                    'route' => 'survei.dashboard.konten.alumni.index',
+                    'aktif' => ['survei.dashboard.konten.alumni*'],
+                    'roles' => ['kesiswaan', 'admin', 'humas'],
+                    'ikon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+                ],
+                [
+                    'label' => 'SPMB, RPM & Kalender',
+                    'route' => 'survei.dashboard.konten.akademik.index',
+                    'aktif' => ['survei.dashboard.konten.akademik*'],
+                    'roles' => ['kurikulum', 'admin', 'humas'],
+                    'ikon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+                ],
+                [
+                    'label' => 'Ekskul & OSIS',
+                    'route' => 'survei.dashboard.ekskul.index',
+                    'aktif' => ['survei.dashboard.ekskul*'],
+                    'roles' => ['admin', 'humas'],
+                    'ikon' => 'M12 6l-8 4 8 4 8-4-8-4zm-8 8l8 4 8-4',
                 ],
             ],
         ];

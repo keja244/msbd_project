@@ -14,6 +14,10 @@ class DashboardController extends Controller
     {
         $role = $request->session()->get('survei.role');
 
+        if ($role === 'kepala_ekskul') {
+            return redirect()->route('survei.dashboard.ekskul.index');
+        }
+
         $periode = DataSurvei::surveiAktif();
 
         // Dashboard khusus Sarpras (Skala 1 - 4)

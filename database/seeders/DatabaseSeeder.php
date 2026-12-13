@@ -23,10 +23,22 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        $tabel = [
+            'jawaban', 'partisipasi', 'pertanyaan_target_responden', 'pertanyaan_kategori', 'pertanyaan_opsi', 'pertanyaan',
+            'aspek_kategori', 'survei', 'prestasi_siswa', 'prestasi', 'ekskul_organisasi',
+            'ekskul_galeri', 'ekskul_aktivitas', 'ekskul_master', 'berita_foto', 'berita',
+            'artikel', 'galeri_media', 'halaman_konten', 'kalender_kegiatan',
+            'sarana_prasarana', 'alumni', 'guru_tendik', 'siswa', 'role_aspek', 'role_permissions',
+            'password_reset_tokens', 'login_attempts', 'log_aktivitas', 'sessions', 'users',
+            'target_responden', 'kategori_responden', 'aspek', 'permissions', 'roles',
+        ];
+
         // Kosongkan data lama agar seeder aman dijalankan berulang (TRUNCATE tidak memicu trigger).
         Schema::disableForeignKeyConstraints();
-        foreach ($this->tabel as $nama) {
-            DB::table($nama)->truncate();
+        foreach ($tabel as $nama) {
+            if (Schema::hasTable($nama)) {
+                DB::table($nama)->truncate();
+            }
         }
         Schema::enableForeignKeyConstraints();
 
@@ -54,6 +66,7 @@ class DatabaseSeeder extends Seeder
             // 4. Konten & kegiatan sekolah
             BeritaSeeder::class,
             BeritaFotoSeeder::class,
+            KontenPortalSeeder::class,
             EkskulMasterSeeder::class,
             EkskulAktivitasSeeder::class,
             EkskulGaleriSeeder::class,

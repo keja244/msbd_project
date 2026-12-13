@@ -6,14 +6,26 @@ use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\GaleriController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\KepalaSekolahController;
+use App\Http\Controllers\PengelolaAuthController;
+use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Survei\AkunController;
 use App\Http\Controllers\Survei\AspekController;
 use App\Http\Controllers\Survei\AuthController;
 use App\Http\Controllers\Survei\DashboardController;
+use App\Http\Controllers\Survei\EkskulController;
 use App\Http\Controllers\Survei\HasilController;
 use App\Http\Controllers\Survei\IsiController;
+use App\Http\Controllers\Survei\Konten\AkademikKontenController;
+use App\Http\Controllers\Survei\Konten\AlumniKontenController;
+use App\Http\Controllers\Survei\Konten\ArtikelKontenController;
+use App\Http\Controllers\Survei\Konten\BeritaKontenController;
+use App\Http\Controllers\Survei\Konten\GaleriKontenController;
+use App\Http\Controllers\Survei\Konten\GuruPegawaiController;
+use App\Http\Controllers\Survei\Konten\PrestasiKontenController;
+use App\Http\Controllers\Survei\Konten\SiswaKontenController;
 use App\Http\Controllers\Survei\LaporanPreviewController;
 use App\Http\Controllers\Survei\PartisipasiController;
 use App\Http\Controllers\Survei\PeriodeController;
@@ -23,8 +35,10 @@ use App\Http\Controllers\Survei\TargetController;
 use App\Http\Controllers\Survei\WelcomeController;
 use App\Http\Middleware\RoleDatabaseConnection;
 use App\Http\Middleware\SurveiRole;
+use App\Support\PrestasiStatistik;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 // --- HALAMAN UTAMA & PROFIL ---
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -46,7 +60,11 @@ Route::prefix('profil')->group(function () {
         return view('profil-sekolah.sarpras', compact('fasilitas'));
     })->name('profil.sarpras');
     Route::get('/osis', function () {
-        return view('profil-sekolah.osis');
+        $konten = Schema::hasTable('halaman_konten')
+            ? DB::table('halaman_konten')->where('kunci', 'osis')->first()
+            : null;
+
+        return view('profil-sekolah.osis', compact('konten'));
     })->name('profil.osis');
 
     // Galeri foto & video (satu halaman, tab awal ditentukan dari alamat)
@@ -65,12 +83,29 @@ Route::redirect('/akademik/berita', '/berita');
 // --- AKADEMIK & INFORMASI ---
 Route::prefix('akademik')->group(function () {
     Route::get('/silabus', function () {
-        return view('akademik.rpm');
+        $konten = Schema::hasTable('halaman_konten')
+            ? DB::table('halaman_konten')->where('kunci', 'rencana_pembelajaran')->first()
+            : null;
+
+        return view('akademik.rpm', compact('konten'));
     });
 
     // Kalender
     Route::get('/kalender', function () {
-        $events = [];
+        $events = Schema::hasTable('kalender_kegiatan')
+            ? DB::table('kalender_kegiatan')
+                ->whereNull('deleted_at')
+                ->orderBy('tanggal_mulai')
+                ->get()
+                ->map(fn ($e) => [
+                    'judul' => $e->judul,
+                    'tanggal_mulai' => $e->tanggal_mulai,
+                    'tanggal_selesai' => $e->tanggal_selesai,
+                    'kategori' => $e->kategori,
+                    'deskripsi' => $e->deskripsi,
+                ])
+                ->all()
+            : [];
 
         return view('akademik.kalender', compact('events'));
     })->name('kalender');
@@ -79,9 +114,7 @@ Route::prefix('akademik')->group(function () {
         return view('akademik.kalender-tahunan');
     })->name('kalender.tahunan');
 
-    Route::get('/prestasi', function () {
-        return view('akademik.prestasi');
-    });
+    Route::get('/prestasi', [PrestasiController::class, 'index'])->name('akademik.prestasi');
 
     Route::get('/artikel', [ArtikelController::class, 'index'])->name('artikel');
     Route::get('/artikel/{slug}', [ArtikelController::class, 'show'])
@@ -92,10 +125,25 @@ Route::prefix('akademik')->group(function () {
 // --- DIREKTORI GURU & STAFF ---
 Route::prefix('direktori')->group(function () {
     Route::get('/siswa', function () {
-        return view('direktori.siswa');
+        $siswaList = Schema::hasTable('siswa')
+            ? DB::table('siswa')->whereNull('deleted_at')->orderBy('kelas')->orderBy('nama_lengkap')->get()
+            : collect();
+
+        return view('direktori.siswa', compact('siswaList'));
     });
     Route::get('/guru', function () {
-        return view('direktori.guru');
+        $guruList = Schema::hasTable('guru_tendik')
+            ? DB::table('guru_tendik')
+                ->whereNull('deleted_at')
+                ->when(
+                    Schema::hasColumn('guru_tendik', 'status'),
+                    fn ($q) => $q->where('status', 'Aktif')
+                )
+                ->orderBy('nama_lengkap')
+                ->get()
+            : collect();
+
+        return view('direktori.guru', compact('guruList'));
     });
     Route::get('/alumni', [AlumniController::class, 'index'])
         ->name('alumni');
@@ -103,24 +151,67 @@ Route::prefix('direktori')->group(function () {
 
 // --- EKSTRAKURIKULER & OSIS ---
 Route::get('/ekstrakurikuler', function () {
-    return view('osis-ekskul.index');
+    $ekskulList = Schema::hasTable('ekskul_master')
+        ? DB::table('ekskul_master as em')
+            ->leftJoin('guru_tendik as gt', 'gt.tendik_id', '=', 'em.pembina_id')
+            ->whereNull('em.deleted_at')
+            ->where('em.status', 'Aktif')
+            ->select('em.*', 'gt.nama_lengkap as nama_pembina')
+            ->orderBy('em.nama_ekskul')
+            ->get()
+        : collect();
+
+    return view('osis-ekskul.index', compact('ekskulList'));
 });
 
 Route::get('/ekskul/{nama}', function ($nama) {
-    return view('osis-ekskul.detail', ['nama' => $nama]);
+    $ekskul = Schema::hasTable('ekskul_master')
+        ? DB::table('ekskul_master as em')
+            ->leftJoin('guru_tendik as gt', 'gt.tendik_id', '=', 'em.pembina_id')
+            ->whereNull('em.deleted_at')
+            ->where(function ($q) use ($nama): void {
+                $q->where('em.slug', $nama)
+                    ->orWhere('em.ekskul_master_id', is_numeric($nama) ? (int) $nama : -1);
+            })
+            ->select('em.*', 'gt.nama_lengkap as nama_pembina')
+            ->first()
+        : null;
+
+    return view('osis-ekskul.detail', [
+        'nama' => $ekskul->nama_ekskul ?? $nama,
+        'ekskul' => $ekskul,
+    ]);
 });
 
 // --- SPMB & KELULUSAN ---
 Route::get('/spmb', function () {
-    return view('spmb.penerimaan');
+    $konten = Schema::hasTable('halaman_konten')
+        ? DB::table('halaman_konten')->where('kunci', 'spmb')->first()
+        : null;
+    $penerimaan = Schema::hasTable('halaman_konten')
+        ? DB::table('halaman_konten')->where('kunci', 'penerimaan_siswa_baru')->first()
+        : null;
+
+    return view('spmb.penerimaan', compact('konten', 'penerimaan'));
 });
 Route::get('/kelulusan', function () {
-    return view('spmb.kelulusan');
+    $konten = Schema::hasTable('halaman_konten')
+        ? DB::table('halaman_konten')->where('kunci', 'pengumuman_siswa')->first()
+        : null;
+
+    return view('spmb.kelulusan', compact('konten'));
 });
 
 // --- KONTAK ---
 Route::get('/kontak', function () {
     return view('kontak');
+});
+
+// --- LOGIN KHUSUS PENGELOLA (DARI FOOTER) ---
+Route::prefix('pengelola')->name('pengelola.')->group(function () {
+    Route::get('/masuk', [PengelolaAuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/masuk', [PengelolaAuthController::class, 'login'])->name('login.proses');
+    Route::post('/keluar', [PengelolaAuthController::class, 'logout'])->name('keluar');
 });
 
 // --- ADMIN (WAJIB LOGIN) ---
@@ -245,6 +336,48 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::get('/pertanyaan/{id}/edit', [SarprasController::class, 'pertanyaanEdit'])->name('pertanyaan.edit');
             Route::put('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanUpdate'])->name('pertanyaan.update');
             Route::delete('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
+        });
+
+        // Ekstrakurikuler & OSIS: khusus Kepala Ekskul, Super Admin, Humas.
+        Route::middleware(SurveiRole::class.':kepala_ekskul,admin,humas')
+            ->prefix('ekskul')
+            ->name('ekskul.')
+            ->group(function () {
+                Route::get('/', [EkskulController::class, 'index'])->name('index');
+                Route::post('/', [EkskulController::class, 'store'])->name('store');
+                Route::get('/{id}/edit', [EkskulController::class, 'edit'])->name('edit');
+                Route::put('/{id}', [EkskulController::class, 'update'])->name('update');
+                Route::delete('/{id}', [EkskulController::class, 'destroy'])->name('destroy');
+                Route::post('/aktivitas', [EkskulController::class, 'storeAktivitas'])->name('aktivitas.store');
+                Route::delete('/aktivitas/{id}', [EkskulController::class, 'destroyAktivitas'])->name('aktivitas.destroy');
+                Route::put('/osis/konten', [EkskulController::class, 'updateOsis'])->name('osis.update');
+            });
+
+        // Manajemen Konten Portal Sekolah Berbasis Role (RBAC Ketat)
+        Route::prefix('konten')->name('konten.')->group(function () {
+            // Kelompok 1: Super Admin & Humas
+            Route::middleware(SurveiRole::class.':admin,humas')->group(function () {
+                Route::resource('berita', BeritaKontenController::class)->except(['show']);
+                Route::resource('artikel', ArtikelKontenController::class)->except(['show']);
+                Route::resource('galeri', GaleriKontenController::class)->except(['show']);
+                Route::resource('guru', GuruPegawaiController::class)->except(['show']);
+            });
+
+            // Kelompok 2: Kesiswaan, Super Admin & Humas
+            Route::middleware(SurveiRole::class.':kesiswaan,admin,humas')->group(function () {
+                Route::resource('prestasi', PrestasiKontenController::class)->except(['show']);
+                Route::resource('siswa', SiswaKontenController::class)->except(['show']);
+                Route::resource('alumni', AlumniKontenController::class)->except(['show']);
+            });
+
+            // Kelompok 3: Kurikulum, Super Admin & Humas
+            Route::middleware(SurveiRole::class.':kurikulum,admin,humas')->prefix('akademik')->name('akademik.')->group(function () {
+                Route::get('/', [AkademikKontenController::class, 'index'])->name('index');
+                Route::put('/halaman/{kunci}', [AkademikKontenController::class, 'updateHalaman'])->name('halaman.update');
+                Route::post('/kalender', [AkademikKontenController::class, 'storeKalender'])->name('kalender.store');
+                Route::put('/kalender/{id}', [AkademikKontenController::class, 'updateKalender'])->name('kalender.update');
+                Route::delete('/kalender/{id}', [AkademikKontenController::class, 'destroyKalender'])->name('kalender.destroy');
+            });
         });
 
     });

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -11,27 +12,19 @@ class BeritaSeeder extends Seeder
 {
     public function run(): void
     {
-        $table = Schema::hasTable('berita') ? 'berita' : (Schema::hasTable('beritas') ? 'beritas' : null);
+        $connectionName = config('database.default', 'mysql');
+        $db = DB::connection($connectionName);
 
-        if (! $table) {
+        $table = $this->resolveBeritaTable($connectionName);
+
+        if ($table === null) {
             return;
         }
 
-        $hasUserId = Schema::hasColumn($table, 'user_id');
-        $defaultUserId = null;
-
-        if ($hasUserId && Schema::hasTable('users')) {
-            $defaultUserId = DB::table('users')->value('id');
-            if (! $defaultUserId) {
-                $defaultUserId = DB::table('users')->insertGetId([
-                    'name' => 'Admin Sekolah',
-                    'email' => 'admin@sman2medan.test',
-                    'password' => bcrypt('password-sementara-123'),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-        }
+        $hasUserId = Schema::connection($connectionName)->hasColumn($table, 'user_id');
+        $defaultUserId = $hasUserId
+            ? $this->resolveDefaultUserId($db, $connectionName)
+            : null;
 
         $items = [
             [
@@ -146,63 +139,119 @@ class BeritaSeeder extends Seeder
             ],
         ];
 
-        $isPublished = strtolower($item['status'] ?? '') === 'published';
+        $schema = Schema::connection($connectionName);
 
         foreach ($items as $item) {
             $slug = $item['slug'] ?: Str::slug($item['judul']);
             $data = [];
 
-            if (Schema::hasColumn($table, 'berita_id')) {
+            if ($schema->hasColumn($table, 'berita_id')) {
                 $data['berita_id'] = $item['id'];
             }
-            if (Schema::hasColumn($table, 'judul')) {
+            if ($schema->hasColumn($table, 'judul')) {
                 $data['judul'] = $item['judul'];
             }
-            if (Schema::hasColumn($table, 'slug')) {
+            if ($schema->hasColumn($table, 'slug')) {
                 $data['slug'] = $slug;
             }
-            if (Schema::hasColumn($table, 'ringkasan')) {
+            if ($schema->hasColumn($table, 'ringkasan')) {
                 $data['ringkasan'] = $item['ringkasan'];
             }
-            if (Schema::hasColumn($table, 'konten')) {
+            if ($schema->hasColumn($table, 'konten')) {
                 $data['konten'] = $item['konten'];
             }
-            if (Schema::hasColumn($table, 'isi')) {
+            if ($schema->hasColumn($table, 'isi')) {
                 $data['isi'] = $item['konten'];
             }
-            if (Schema::hasColumn($table, 'kategori')) {
+            if ($schema->hasColumn($table, 'kategori')) {
                 $data['kategori'] = $item['kategori'];
             }
-            if (Schema::hasColumn($table, 'status')) {
+            if ($schema->hasColumn($table, 'status')) {
                 $data['status'] = $item['status'];
             }
-            if (Schema::hasColumn($table, 'is_published')) {
+            if ($schema->hasColumn($table, 'is_published')) {
                 $data['is_published'] = strtolower($item['status']) === 'published';
             }
-            if (Schema::hasColumn($table, 'tanggal_terbit')) {
+            if ($schema->hasColumn($table, 'tanggal_terbit')) {
                 $data['tanggal_terbit'] = substr($item['tanggal'], 0, 10);
             }
-            if (Schema::hasColumn($table, 'gambar_utama')) {
+            if ($schema->hasColumn($table, 'gambar_utama')) {
                 $data['gambar_utama'] = $item['gambar'];
             }
-            if (Schema::hasColumn($table, 'gambar')) {
+            if ($schema->hasColumn($table, 'gambar')) {
                 $data['gambar'] = $item['gambar'];
             }
-            if ($hasUserId && $defaultUserId) {
+            if ($hasUserId && $defaultUserId !== null) {
                 $data['user_id'] = $defaultUserId;
             }
-            if (Schema::hasColumn($table, 'created_at')) {
+            if ($schema->hasColumn($table, 'created_at')) {
                 $data['created_at'] = $item['tanggal'];
             }
-            if (Schema::hasColumn($table, 'updated_at')) {
+            if ($schema->hasColumn($table, 'updated_at')) {
                 $data['updated_at'] = $item['tanggal'];
             }
 
-            $lookup = Schema::hasColumn($table, 'slug')
+            $lookup = $schema->hasColumn($table, 'slug')
                 ? ['slug' => $slug]
-                : (Schema::hasColumn($table, 'berita_id') ? ['berita_id' => $item['id']] : ['id' => $item['id']]);
+                : ($schema->hasColumn($table, 'berita_id') ? ['berita_id' => $item['id']] : ['id' => $item['id']]);
 
-            DB::table($table)->updateOrInsert($lookup, $data);
+            $db->table($table)->updateOrInsert($lookup, $data);
         }
+    }
+
+    private function resolveBeritaTable(string $connectionName): ?string
+    {
+        $schema = Schema::connection($connectionName);
+
+        if ($schema->hasTable('berita')) {
+            return 'berita';
+        }
+
+        if ($schema->hasTable('beritas')) {
+            return 'beritas';
+        }
+
+        return null;
+    }
+
+    private function resolveDefaultUserId(ConnectionInterface $db, string $connectionName): ?int
+    {
+        $schema = Schema::connection($connectionName);
+
+        if (! $schema->hasTable('users')) {
+            return null;
+        }
+
+        $keyColumn = $schema->hasColumn('users', 'user_id') ? 'user_id' : 'id';
+
+        $existingId = $db->table('users')
+            ->whereNull('deleted_at')
+            ->orderBy($keyColumn)
+            ->value($keyColumn);
+
+        if ($existingId !== null) {
+            return (int) $existingId;
+        }
+
+        // Fallback aman hanya jika tabel users kosong dan role_id tersedia
+        if ($schema->hasTable('roles')) {
+            $roleId = $db->table('roles')->value('role_id');
+            if ($roleId !== null) {
+                $insertedId = $db->table('users')->insertGetId([
+                    'role_id' => $roleId,
+                    'username' => 'admin_seeder',
+                    'email' => 'admin@sman2medan.test',
+                    'password' => bcrypt('password1234'),
+                    'nama_lengkap' => 'Admin Sekolah',
+                    'status' => 'Aktif',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                return (int) $insertedId;
+            }
+        }
+
+        return null;
     }
 }

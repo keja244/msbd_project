@@ -1,5 +1,5 @@
 <!-- FOOTER UTAMA -->
-<footer class="bg-white dark:bg-gray-800 border-t border-gray-200/80 dark:border-gray-700 text-[#4a5568] dark:text-gray-300 font-sans transition-colors duration-300">
+<footer id="footer-kontak" class="scroll-mt-[90px] bg-white dark:bg-gray-800 border-t border-gray-200/80 dark:border-gray-700 text-[#4a5568] dark:text-gray-300 font-sans transition-colors duration-300">
     <div class="max-w-[1280px] mx-auto px-[24px] pt-[60px] pb-[40px]">
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-[40px]">
@@ -80,14 +80,31 @@
                     </li>
                 </ul>
 
-                <!-- TOMBOL LOGIN DI FOOTER -->
+                <!-- TOMBOL LOGIN PENGELOLA DI FOOTER -->
+                @php
+                    $roleFooter = session('survei.role');
+                    $pengelolaRolesFooter = ['admin', 'kepsek', 'humas', 'sarpras', 'kepala_ekskul', 'kurikulum', 'kesiswaan'];
+                    $sedangLoginPengelola = in_array($roleFooter, $pengelolaRolesFooter, true);
+                    $tujuanDashboardFooter = $roleFooter === 'kepala_ekskul'
+                        ? route('survei.dashboard.ekskul.index')
+                        : route('survei.dashboard.index');
+                @endphp
                 <div>
-                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-[8px] bg-smanda-green hover:bg-smanda-green-dark text-white px-[20px] py-[10px] rounded-[10px] font-semibold text-[0.9rem] transition-all duration-300 shadow-sm w-full sm:w-auto">
-                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
-                        </svg>
-                        <span>Login Sistem / Dashboard</span>
-                    </a>
+                    @if($sedangLoginPengelola)
+                        <a href="{{ $tujuanDashboardFooter }}" class="inline-flex items-center justify-center gap-[8px] bg-smanda-green hover:bg-smanda-green-dark text-white px-[20px] py-[10px] rounded-[10px] font-semibold text-[0.9rem] transition-all duration-300 shadow-sm w-full sm:w-auto">
+                            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
+                            </svg>
+                            <span>Dashboard Pengelola</span>
+                        </a>
+                    @else
+                        <a href="{{ route('pengelola.login') }}" class="inline-flex items-center justify-center gap-[8px] bg-smanda-green hover:bg-smanda-green-dark text-white px-[20px] py-[10px] rounded-[10px] font-semibold text-[0.9rem] transition-all duration-300 shadow-sm w-full sm:w-auto">
+                            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                            </svg>
+                            <span>Login Pengelola</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 

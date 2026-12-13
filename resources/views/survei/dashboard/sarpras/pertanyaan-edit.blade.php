@@ -76,6 +76,25 @@
             </div>
         </div>
 
+        @php
+            $targetTerpilihForm = (array) old('target_responden', $targetRespondenTerpilih ?? ['siswa', 'guru_tendik', 'orang_tua_masyarakat']);
+        @endphp
+        <fieldset>
+            <legend class="block text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-2">
+                Target Responden <span class="text-red-500">*</span>
+            </legend>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                @foreach(($opsiTargetResponden ?? []) as $kodeTarget => $labelTarget)
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/40">
+                        <input type="checkbox" name="target_responden[]" value="{{ $kodeTarget }}"
+                               @checked(in_array($kodeTarget, $targetTerpilihForm, true))
+                               class="rounded border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green">
+                        <span>{{ $labelTarget }}</span>
+                    </label>
+                @endforeach
+            </div>
+        </fieldset>
+
         <!-- Status & Indikator Inti -->
         <div class="space-y-3 pt-1">
             <div>

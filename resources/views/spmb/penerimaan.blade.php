@@ -10,12 +10,25 @@
     <section class="max-w-[1280px] mx-auto px-[24px] pt-[20px] pb-[40px] text-center">
         <span class="text-xs font-bold tracking-[2px] text-smanda-green uppercase block mb-[8px]">Informasi Resmi</span>
         <h1 class="text-[2.5rem] sm:text-[3.2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-[1.2]">
-            Penerimaan Siswa Baru <br>
+            {{ $konten->judul ?? 'Penerimaan Siswa Baru' }} <br>
             <span class="text-smanda-green">SMA Negeri 2 Medan</span>
         </h1>
         <p class="max-w-[700px] mx-auto mt-[16px] text-[1.02rem] text-[#718096] dark:text-gray-400 font-light leading-[1.7]">
-            Pilih jalur pendaftaran di bawah ini untuk melihat informasi persyaratan lengkap, kuota daya tampung, serta jadwal seleksi masing-masing kategori.
+            {{ $konten->subjudul ?? 'Pilih jalur pendaftaran di bawah ini untuk melihat informasi persyaratan lengkap, kuota daya tampung, serta jadwal seleksi masing-masing kategori.' }}
         </p>
+        @if(($konten && $konten->isi) || ($penerimaan && $penerimaan->isi))
+            <div class="max-w-[900px] mx-auto mt-6 text-left bg-white dark:bg-gray-800 rounded-[16px] p-6 border border-gray-100 dark:border-gray-700 shadow-sm space-y-3 text-sm text-gray-700 dark:text-gray-300">
+                @if($konten && $konten->isi)
+                    <div>{!! $konten->isi !!}</div>
+                @endif
+                @if($penerimaan && $penerimaan->isi)
+                    <div class="pt-3 border-t border-gray-100 dark:border-gray-700">
+                        <div class="font-bold text-smanda-green mb-1">{{ $penerimaan->judul ?? 'Ketentuan Penerimaan Siswa Baru' }}</div>
+                        {!! $penerimaan->isi !!}
+                    </div>
+                @endif
+            </div>
+        @endif
     </section>
 
     <!-- DAFTAR KATEGORI JALUR MASUK (MEMANJANG HORIZONTAL / SIDE-BY-SIDE) -->
