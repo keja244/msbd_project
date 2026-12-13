@@ -3,105 +3,401 @@
 namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SurveiRole;
+use App\Support\DataSurvei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function showLogin()
-    {
-        return view('survei.publik.welcome');
-    }
+    private const PESAN_SALAH = 'NIS / NIP / Username atau kata sandi salah.';
+
+    private const PESAN_SURVEI_TIDAK_AKTIF = 'Saat ini belum ada periode survei yang aktif. Silakan kembali saat periode survei dibuka.';
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $data = $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        $user = DB::table('users')
-         ->join('roles', 'users.role_id', '=', 'roles.role_id')
-         ->leftJoin('siswa', 'siswa.user_id', '=', 'users.user_id')
-         ->leftJoin('guru_tendik', 'guru_tendik.user_id', '=', 'users.user_id')
-         ->where(function ($q) use ($credentials) {
-             $q->where('users.username', $credentials['username'])
-                 ->orWhere('siswa.nis', $credentials['username'])
-                 ->orWhere('siswa.nisn', $credentials['username'])
-                 ->orWhere('guru_tendik.nip', $credentials['username']);
-         })
-         ->select('users.*', 'roles.nama_role')
-         ->first();
+        $identifier = trim($data['username']);
+        $password = $data['password'];
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
-            try {
-                DB::statement('CALL sp_catat_percobaan_login(?, ?, ?, ?)', [
-                    $user->user_id ?? null,
-                    $request->ip(),
-                    'Username atau password salah',
-                    0,
-                ]);
-            } catch (\Throwable $e) {
-                // Abaikan jika user_id null tidak diizinkan oleh tabel log
-            }
+        [$user, $error] = $this->autentikasiPengguna($identifier, $password);
 
+        if ($error !== null || ! $user) {
             return back()
-                ->withErrors(['username' => 'Username atau password tidak sesuai.'])
-                ->onlyInput('username');
+                ->withInput($request->only('username'))
+                ->withErrors([
+                    'username' => $error ?? self::PESAN_SALAH,
+                ]);
         }
 
-        // Ambil siswa_id atau tendik_id untuk memenuhi validasi trigger partisipasi
-        $siswa = DB::table('siswa')->where('user_id', $user->user_id)->first();
-        $guruTendik = DB::table('guru_tendik')->where('user_id', $user->user_id)->first();
+        // Pemetaan nama_role (DB) -> role session. Role di luar daftar
+        // (mis. Ekstrakulikuler, khusus website sekolah) tidak punya akses
+        // ke modul survei.
+        $role = SurveiRole::roleDariNamaRole($user->nama_role);
 
-        $rawRole = strtolower($user->nama_role);
-
-        if (str_contains($rawRole, 'guru')) {
-            // Guru jika bidang studi terisi, tendik jika bidang studi kosong.
-            $subRole = filled($guruTendik->bidang_studi ?? null) ? 'guru' : 'tendik';
-        } else {
-            $subRole = $rawRole;
+        if (! $role) {
+            return back()
+                ->withInput($request->only('username'))
+                ->withErrors([
+                    'username' => 'Role akun belum memiliki akses ke sistem survei.',
+                ]);
         }
 
-        // Samakan nilai role dengan parameter middleware SurveiRole (huruf kecil)
-        $sessionRole = $subRole;
+        if ($role === 'guru_tendik') {
+            $role = SurveiRole::roleGuruTendik((int) $user->user_id) ?? '';
 
-        session([
-            'survei' => [
-                'user_id'        => $user->user_id,
-                'username'       => $user->username,
-                'nama_lengkap'   => $user->nama_lengkap ?? $user->username,
-                'role'           => $sessionRole,
-                'sub_role'       => $subRole,
-                'siswa_id'       => $siswa->siswa_id ?? null,
-                'guru_tendik_id' => $guruTendik->tendik_id ?? $guruTendik->guru_tendik_id ?? null,
-            ],
+            if ($role === '') {
+                return back()
+                    ->withInput($request->only('username'))
+                    ->withErrors([
+                        'username' => 'Data jabatan Guru atau Tendik tidak ditemukan.',
+                    ]);
+            }
+        }
+
+        if (in_array($role, ['siswa', 'guru', 'tendik'], true) && ! DataSurvei::surveiAktif()) {
+            return back()
+                ->withInput($request->only('username'))
+                ->withErrors([
+                    'survei' => self::PESAN_SURVEI_TIDAK_AKTIF,
+                ]);
+        }
+
+        $request->session()->regenerate();
+
+        $request->session()->forget([
+            'survei.kontak',
+            'survei.kategori',
+            'survei.jenis_responden_eksternal',
+            'survei.responden.selesai',
+            'survei.jawaban',
         ]);
 
-        DB::statement('CALL sp_catat_percobaan_login(?, ?, ?, ?)', [
-            $user->user_id,
-            $request->ip(),
-            'Login berhasil',
-            1,
+        $request->session()->put([
+            'survei.user_id' => $user->user_id,
+            'survei.username' => $user->username,
+            'survei.nama' => $user->nama_lengkap,
+            'survei.role' => $role,
         ]);
 
-        return $this->redirectByRole($sessionRole);
+        return in_array($role, ['siswa', 'guru', 'tendik'], true)
+            ? redirect()->route('survei.isi')
+            : redirect()->route('survei.dashboard.index');
     }
 
-    private function redirectByRole(string $role)
+    /**
+     * Cari dan verifikasi akun berdasarkan username, NIS/NISN siswa, atau NIP guru/tendik.
+     *
+     * @return array{0: ?object, 1: ?string}
+     */
+    private function autentikasiPengguna(string $identifier, string $password): array
     {
-        return match ($role) {
-            'admin', 'kepsek', 'humas', 'kurikulum', 'sarpras', 'kesiswaan' => redirect()->route('survei.dashboard.index'),
-            default => redirect()->route('survei.isi'),
+        if ($identifier === '') {
+            return [null, self::PESAN_SALAH];
+        }
+
+        $user = $this->cariUserByKolom('users.username', $identifier);
+        if ($user) {
+            return $this->verifikasiUserTerdaftar($user, $password);
+        }
+
+        $siswa = $this->cariSiswa($identifier);
+        if ($siswa) {
+            return $this->autentikasiSiswa($siswa, $password);
+        }
+
+        $guruTendik = DB::connection('mysql_auth')
+            ->table('guru_tendik')
+            ->where('nip', $identifier)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if ($guruTendik) {
+            return $this->autentikasiGuruTendik($guruTendik, $password);
+        }
+
+        return [null, self::PESAN_SALAH];
+    }
+
+    private function cariSiswa(string $identifier): ?object
+    {
+        $db = DB::connection('mysql_auth');
+
+        return $db->table('siswa')
+            ->where('nis', $identifier)
+            ->whereNull('deleted_at')
+            ->first()
+            ?? $db->table('siswa')
+                ->where('nisn', $identifier)
+                ->whereNull('deleted_at')
+                ->first();
+    }
+
+    private function autentikasiSiswa(object $siswa, string $password): array
+    {
+        if ($siswa->status !== 'Aktif') {
+            return [null, 'Status siswa tidak aktif untuk mengisi survei.'];
+        }
+
+        if ($siswa->user_id !== null) {
+            $user = $this->cariUserByKolom('users.user_id', (int) $siswa->user_id);
+
+            return $user
+                ? $this->verifikasiUserTerdaftar($user, $password)
+                : [null, 'Akun siswa tidak ditemukan.'];
+        }
+
+        $kandidatAwal = array_values(array_filter([$siswa->nis, $siswa->nisn]));
+        if (! in_array($password, $kandidatAwal, true)) {
+            return [null, self::PESAN_SALAH];
+        }
+
+        $userId = $this->buatAkunOtomatis(
+            tabel: 'siswa',
+            primaryKey: 'siswa_id',
+            recordId: (int) $siswa->siswa_id,
+            namaRole: 'Siswa',
+            roleFallback: 8,
+            baseUsername: $siswa->nis ?: $siswa->nisn,
+            domainEmail: 'siswa.sekolah.sch.id',
+            namaLengkap: $siswa->nama_lengkap,
+            password: $password
+        );
+
+        $user = $this->cariUserByKolom('users.user_id', $userId);
+
+        return $user
+            ? [$user, null]
+            : [null, 'Gagal menyiapkan akun siswa.'];
+    }
+
+    private function autentikasiGuruTendik(object $guruTendik, string $password): array
+    {
+        if ($guruTendik->user_id !== null) {
+            $user = $this->cariUserByKolom('users.user_id', (int) $guruTendik->user_id);
+
+            return $user
+                ? $this->verifikasiUserTerdaftar($user, $password)
+                : [null, 'Akun guru atau tendik tidak ditemukan.'];
+        }
+
+        if ($password !== $guruTendik->nip) {
+            return [null, self::PESAN_SALAH];
+        }
+
+        $userId = $this->buatAkunOtomatis(
+            tabel: 'guru_tendik',
+            primaryKey: 'tendik_id',
+            recordId: (int) $guruTendik->tendik_id,
+            namaRole: 'Guru dan Tendik',
+            roleFallback: 7,
+            baseUsername: $guruTendik->nip,
+            domainEmail: 'tendik.sekolah.sch.id',
+            namaLengkap: $guruTendik->nama_lengkap,
+            password: $password
+        );
+
+        $user = $this->cariUserByKolom('users.user_id', $userId);
+
+        return $user
+            ? [$user, null]
+            : [null, 'Gagal menyiapkan akun guru atau tendik.'];
+    }
+
+    private function cariUserByKolom(string $kolom, mixed $nilai): ?object
+    {
+        return DB::connection('mysql_auth')
+            ->table('users')
+            ->join('roles', 'users.role_id', '=', 'roles.role_id')
+            ->where($kolom, $nilai)
+            ->whereNull('users.deleted_at')
+            ->select(
+                'users.user_id',
+                'users.username',
+                'users.password',
+                'users.nama_lengkap',
+                'users.role_id',
+                'users.status',
+                'roles.nama_role'
+            )
+            ->first();
+    }
+
+    private function verifikasiUserTerdaftar(object $user, string $password): array
+    {
+        if ($user->status !== 'Aktif') {
+            return [null, 'Akun Anda sedang nonaktif.'];
+        }
+
+        if (! Hash::check($password, $user->password)) {
+            return [null, self::PESAN_SALAH];
+        }
+
+        return [$user, null];
+    }
+
+    /**
+     * Buat akun users secara otomatis bagi siswa atau guru/tendik yang
+     * sudah terdaftar di data sekolah namun belum memiliki user_id.
+     */
+    private function buatAkunOtomatis(
+        string $tabel,
+        string $primaryKey,
+        int $recordId,
+        string $namaRole,
+        int $roleFallback,
+        string $baseUsername,
+        string $domainEmail,
+        string $namaLengkap,
+        string $password
+    ): int {
+        $db = DB::connection('mysql_auth');
+
+        return $db->transaction(function () use (
+            $db,
+            $tabel,
+            $primaryKey,
+            $recordId,
+            $namaRole,
+            $roleFallback,
+            $baseUsername,
+            $domainEmail,
+            $namaLengkap,
+            $password
+        ) {
+            $existingUserId = $db->table($tabel)
+                ->where($primaryKey, $recordId)
+                ->lockForUpdate()
+                ->value('user_id');
+
+            if ($existingUserId !== null) {
+                return (int) $existingUserId;
+            }
+
+            $roleId = (int) ($db->table('roles')
+                ->where('nama_role', $namaRole)
+                ->value('role_id') ?? $roleFallback);
+
+            $username = $this->buatUsernameUnik($db, $baseUsername, $recordId);
+            $email = $this->buatEmailUnik($db, $username, $domainEmail, $recordId);
+            $now = now();
+
+            $userId = (int) $db->table('users')->insertGetId([
+                'role_id' => $roleId,
+                'username' => $username,
+                'password' => Hash::make($password),
+                'email' => $email,
+                'status' => 'Aktif',
+                'nama_lengkap' => $namaLengkap,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            $db->table($tabel)
+                ->where($primaryKey, $recordId)
+                ->whereNull('user_id')
+                ->update([
+                    'user_id' => $userId,
+                    'updated_at' => $now,
+                ]);
+
+            return $userId;
+        });
+    }
+
+    private function buatUsernameUnik($db, string $baseUsername, int $recordId): string
+    {
+        $kandidat = substr($baseUsername, 0, 50);
+
+        if (! $db->table('users')->where('username', $kandidat)->exists()) {
+            return $kandidat;
+        }
+
+        $suffix = '-' . $recordId;
+        $kandidat = substr($baseUsername, 0, 50 - strlen($suffix)) . $suffix;
+
+        $counter = 1;
+        while ($db->table('users')->where('username', $kandidat)->exists()) {
+            $suffix = '-' . $recordId . '-' . $counter++;
+            $kandidat = substr($baseUsername, 0, 50 - strlen($suffix)) . $suffix;
+        }
+
+        return $kandidat;
+    }
+
+    private function buatEmailUnik($db, string $username, string $domain, int $recordId): string
+    {
+        $local = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) ?: ('user' . $recordId);
+        $kandidat = substr($local, 0, 99 - strlen($domain)) . '@' . $domain;
+
+        if (! $db->table('users')->where('email', $kandidat)->exists()) {
+            return $kandidat;
+        }
+
+        $counter = 1;
+        do {
+            $suffix = '.' . $recordId . ($counter > 1 ? '.' . $counter : '');
+            $kandidat = substr($local, 0, 99 - strlen($domain) - strlen($suffix)) . $suffix . '@' . $domain;
+            $counter++;
+        } while ($db->table('users')->where('email', $kandidat)->exists());
+
+        return $kandidat;
+    }
+
+    public function tamu(Request $request)
+    {
+        $data = $request->validate([
+            'kategori' => 'required|in:orang_tua,masyarakat',
+            'nama' => 'required|string|max:100',
+            'kontak' => 'required|string|max:20',
+        ]);
+
+        if (! DataSurvei::surveiAktif()) {
+            return back()
+                ->withInput($request->only('mode', 'kategori', 'nama', 'kontak'))
+                ->withErrors([
+                    'survei' => self::PESAN_SURVEI_TIDAK_AKTIF,
+                ]);
+        }
+
+        $jenisResponden = match ($data['kategori']) {
+            'orang_tua' => 'Orang Tua/Wali',
+            'masyarakat' => 'Masyarakat',
         };
+
+        $request->session()->regenerate();
+
+        $request->session()->put([
+            'survei.role' => 'tamu',
+            'survei.kategori' => 3,
+            'survei.jenis_responden_eksternal' => $jenisResponden,
+            'survei.nama' => $data['nama'],
+            'survei.kontak' => $data['kontak'],
+        ]);
+
+        return redirect()->route('survei.isi');
     }
 
     public function logout(Request $request)
     {
-        $request->session()->forget('survei');
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->session()->forget([
+            'survei.user_id',
+            'survei.username',
+            'survei.nama',
+            'survei.kontak',
+            'survei.role',
+            'survei.kategori',
+            'survei.jenis_responden_eksternal',
+            'survei.responden.selesai',
+            'survei.jawaban',
+        ]);
+
+        $request->session()->regenerate();
 
         return redirect()->route('survei.welcome');
     }

@@ -3,12 +3,47 @@
 namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
+use App\Support\DataSurvei;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 
 class SarprasController extends Controller
 {
+    // Sumber pertanyaan aspek sarpras. Role sarpras membaca/menulis lewat
+    // view aspeknya (SIUD di level database); admin tetap aman memakai view
+    // yang sama karena halaman ini memang khusus aspek sarpras.
+    private function sumberPertanyaan(): string
+    {
+        return HasilController::sumberPertanyaanDivisi('sarpras') ?? 'pertanyaan';
+    }
+
+    private function periodeAktif(): ?object
+    {
+        return DataSurvei::surveiAktif()
+            ?? DB::table('survei')
+                ->where('status', 'Aktif')
+                ->whereNull('deleted_at')
+                ->orderByDesc('survei_id')
+                ->first();
+    }
+
+    // Menyimpan foto fasilitas ke public/uploads/sarpras agar langsung bisa
+    // diakses lewat asset() tanpa perlu symlink storage.
+    private function simpanFoto($file): string
+    {
+        $dir = public_path('uploads/sarpras');
+
+        if (!File::exists($dir)) {
+            File::makeDirectory($dir, 0755, true);
+        }
+
+        $nama = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+        $file->move($dir, $nama);
+
+        return 'uploads/sarpras/' . $nama;
+    }
+
     // =========================================================================
     // MANAJEMEN FASILITAS (sarana_prasarana)
     // =========================================================================
@@ -53,7 +88,7 @@ class SarprasController extends Controller
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('sarpras', 'public');
+            $fotoPath = $this->simpanFoto($request->file('foto'));
         }
 
         DB::table('sarana_prasarana')->insert([
@@ -76,12 +111,12 @@ class SarprasController extends Controller
 
     public function edit($id)
     {
-        $item = DB::table('sarana_prasarana')
+        $fasilitas = DB::table('sarana_prasarana')
             ->where('sarpras_id', $id)
             ->whereNull('deleted_at')
             ->firstOrFail();
 
-        return view('survei.dashboard.sarpras.fasilitas-edit', compact('item'));
+        return view('survei.dashboard.sarpras.fasilitas-edit', compact('fasilitas'));
     }
 
     public function update(Request $request, $id)
@@ -103,10 +138,10 @@ class SarprasController extends Controller
 
         $fotoPath = $item->foto;
         if ($request->hasFile('foto')) {
-            if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
-                Storage::disk('public')->delete($fotoPath);
+            if ($fotoPath && str_starts_with($fotoPath, 'uploads/') && File::exists(public_path($fotoPath))) {
+                File::delete(public_path($fotoPath));
             }
-            $fotoPath = $request->file('foto')->store('sarpras', 'public');
+            $fotoPath = $this->simpanFoto($request->file('foto'));
         }
 
         DB::table('sarana_prasarana')
@@ -147,14 +182,10 @@ class SarprasController extends Controller
 
     public function pertanyaanIndex()
     {
-        $periode = DB::table('survei')
-            ->where('status', 'Aktif')
-            ->whereNull('deleted_at')
-            ->orderByDesc('survei_id')
-            ->first();
+        $periode = $this->periodeAktif();
 
         $pertanyaan = $periode
-            ? DB::table('pertanyaan')
+            ? DB::table($this->sumberPertanyaan())
                 ->where('survei_id', $periode->survei_id)
                 ->where('aspek_id', 4)
                 ->whereNull('deleted_at')
@@ -167,60 +198,50 @@ class SarprasController extends Controller
 
     public function pertanyaanCreate()
     {
-        $periode = DB::table('survei')
-            ->where('status', 'Aktif')
-            ->whereNull('deleted_at')
-            ->orderByDesc('survei_id')
-            ->firstOrFail();
+        $periode = $this->periodeAktif();
 
-        $nextUrutan = (int) DB::table('pertanyaan')
+        if (! $periode) {
+            return redirect()
+                ->route('survei.dashboard.sarpras.pertanyaan')
+                ->with('error', 'Belum ada periode survei aktif untuk menambahkan pertanyaan.');
+        }
+
+        $nextUrutan = (int) DB::table($this->sumberPertanyaan())
             ->where('survei_id', $periode->survei_id)
             ->where('aspek_id', 4)
             ->whereNull('deleted_at')
             ->max('urutan') + 1;
 
-        $kategoriList = DB::table('kategori_responden')
-            ->orderBy('kategori_id')
-            ->get();
-
-        return view('survei.dashboard.sarpras.pertanyaan-create', compact('periode', 'nextUrutan', 'kategoriList'));
+        return view('survei.dashboard.sarpras.pertanyaan-create', compact('periode', 'nextUrutan'));
     }
 
     public function pertanyaanStore(Request $request)
     {
         $validated = $request->validate([
             'teks_pertanyaan' => 'required|string|max:500',
-            'jenis'           => 'required|in:Skala,Isian',
+            'jenis'           => 'required|in:Skala,Pilihan,Esai',
             'urutan'          => 'required|integer|min:1',
-            'kategori_id'     => 'required|array|min:1',
-            'kategori_id.*'   => 'integer|exists:kategori_responden,kategori_id',
         ]);
 
-        $periode = DB::table('survei')
-            ->where('status', 'Aktif')
-            ->whereNull('deleted_at')
-            ->orderByDesc('survei_id')
-            ->firstOrFail();
+        $periode = $this->periodeAktif();
 
-        DB::transaction(function () use ($validated, $periode) {
-            $pertanyaanId = DB::table('pertanyaan')->insertGetId([
-                'survei_id'       => $periode->survei_id,
-                'aspek_id'        => 4,
-                'teks_pertanyaan' => $validated['teks_pertanyaan'],
-                'jenis'           => $validated['jenis'],
-                'urutan'          => $validated['urutan'],
-                'aktif'           => 1,
-                'created_at'      => now(),
-                'updated_at'      => now(),
-            ]);
+        if (! $periode) {
+            return redirect()
+                ->route('survei.dashboard.sarpras.pertanyaan')
+                ->with('error', 'Belum ada periode survei aktif untuk menyimpan pertanyaan.');
+        }
 
-            $pivotRows = collect($validated['kategori_id'])->unique()->map(fn ($katId) => [
-                'pertanyaan_id' => $pertanyaanId,
-                'kategori_id'   => $katId,
-            ])->all();
-
-            DB::table('pertanyaan_kategori')->insert($pivotRows);
-        });
+        DB::table($this->sumberPertanyaan())->insert([
+            'survei_id'       => $periode->survei_id,
+            'aspek_id'        => 4,
+            'teks_pertanyaan' => $validated['teks_pertanyaan'],
+            'jenis'           => $validated['jenis'],
+            'urutan'          => $validated['urutan'],
+            'inti'            => 0,
+            'aktif'           => 1,
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ]);
 
         return redirect()
             ->route('survei.dashboard.sarpras.pertanyaan')
@@ -229,56 +250,36 @@ class SarprasController extends Controller
 
     public function pertanyaanEdit($id)
     {
-        $pertanyaan = DB::table('pertanyaan')
+        $pertanyaan = DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->where('aspek_id', 4)
             ->whereNull('deleted_at')
             ->firstOrFail();
 
-        $kategoriList = DB::table('kategori_responden')
-            ->orderBy('kategori_id')
-            ->get();
-
-        $selectedKategori = DB::table('pertanyaan_kategori')
-            ->where('pertanyaan_id', $id)
-            ->pluck('kategori_id')
-            ->all();
-
-        return view('survei.dashboard.sarpras.pertanyaan-edit', compact('pertanyaan', 'kategoriList', 'selectedKategori'));
+        return view('survei.dashboard.sarpras.pertanyaan-edit', compact('pertanyaan'));
     }
 
     public function pertanyaanUpdate(Request $request, $id)
     {
         $validated = $request->validate([
             'teks_pertanyaan' => 'required|string|max:500',
-            'jenis'           => 'required|in:Skala,Isian',
+            'jenis'           => 'required|in:Skala,Pilihan,Esai',
             'urutan'          => 'required|integer|min:1',
             'aktif'           => 'nullable|boolean',
-            'kategori_id'     => 'required|array|min:1',
-            'kategori_id.*'   => 'integer|exists:kategori_responden,kategori_id',
+            'inti'            => 'nullable|boolean',
         ]);
 
-        DB::transaction(function () use ($validated, $request, $id) {
-            DB::table('pertanyaan')
-                ->where('pertanyaan_id', $id)
-                ->where('aspek_id', 4)
-                ->update([
-                    'teks_pertanyaan' => $validated['teks_pertanyaan'],
-                    'jenis'           => $validated['jenis'],
-                    'urutan'          => $validated['urutan'],
-                    'aktif'           => $request->boolean('aktif', true) ? 1 : 0,
-                    'updated_at'      => now(),
-                ]);
-
-            DB::table('pertanyaan_kategori')->where('pertanyaan_id', $id)->delete();
-
-            $pivotRows = collect($validated['kategori_id'])->unique()->map(fn ($katId) => [
-                'pertanyaan_id' => $id,
-                'kategori_id'   => $katId,
-            ])->all();
-
-            DB::table('pertanyaan_kategori')->insert($pivotRows);
-        });
+        DB::table($this->sumberPertanyaan())
+            ->where('pertanyaan_id', $id)
+            ->where('aspek_id', 4)
+            ->update([
+                'teks_pertanyaan' => $validated['teks_pertanyaan'],
+                'jenis'           => $validated['jenis'],
+                'urutan'          => $validated['urutan'],
+                'aktif'           => $request->boolean('aktif') ? 1 : 0,
+                'inti'            => $request->boolean('inti') ? 1 : 0,
+                'updated_at'      => now(),
+            ]);
 
         return redirect()
             ->route('survei.dashboard.sarpras.pertanyaan')
@@ -287,7 +288,7 @@ class SarprasController extends Controller
 
     public function pertanyaanDestroy($id)
     {
-        DB::table('pertanyaan')
+        DB::table($this->sumberPertanyaan())
             ->where('pertanyaan_id', $id)
             ->where('aspek_id', 4)
             ->update([

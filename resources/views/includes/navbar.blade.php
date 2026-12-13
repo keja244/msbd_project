@@ -241,11 +241,11 @@
             </button>
             <h4 class="font-extrabold text-[1rem] text-gray-800 dark:text-gray-200 mb-[12px]">Profil Sekolah</h4>
             <ul class="list-none p-0 m-0 space-y-[10px] text-[0.9rem]">
-                <li><a href="{{ url('/profil-sekolah/tentang') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Tentang Sekolah</a></li>
-                <li><a href="{{ url('/profil-sekolah/kepala-sekolah') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Kepala Sekolah</a></li>
-                <li><a href="{{ url('/profil-sekolah/sarpras') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Sarana & Prasarana</a></li>
-                <li><a href="{{ url('/profil-sekolah/osis') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">OSIS</a></li>
-                <li><a href="{{ url('/profil-sekolah/galeri-video') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Galeri Video</a></li>
+                <li><a href="{{ url('/profil/tentang') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Tentang Sekolah</a></li>
+                <li><a href="{{ url('/profil/kepala-sekolah') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Kepala Sekolah</a></li>
+                <li><a href="{{ url('/profil/sarpras') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Sarana & Prasarana</a></li>
+                <li><a href="{{ url('/profil/osis') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">OSIS</a></li>
+                <li><a href="{{ url('/profil/galeri-video') }}" class="block py-[4px] text-gray-600 dark:text-gray-300 hover:text-smanda-green">Galeri Video</a></li>
             </ul>
         </div>
 

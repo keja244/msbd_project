@@ -13,12 +13,12 @@ class DatabaseSeeder extends Seeder
      * karena dikelola langsung oleh `php artisan migrate`.
      */
     private array $tabel = [
-        'jawaban', 'partisipasi', 'pertanyaan_kategori', 'pertanyaan_opsi', 'pertanyaan',
+        'jawaban', 'partisipasi', 'pertanyaan_target_responden', 'pertanyaan_kategori', 'pertanyaan_opsi', 'pertanyaan',
         'aspek_kategori', 'survei', 'prestasi_siswa', 'prestasi', 'ekskul_organisasi',
         'ekskul_galeri', 'ekskul_aktivitas', 'ekskul_master', 'berita_foto', 'berita',
         'sarana_prasarana', 'alumni', 'guru_tendik', 'siswa', 'role_aspek', 'role_permissions',
         'password_reset_tokens', 'login_attempts', 'log_aktivitas', 'sessions', 'users',
-        'kategori_responden', 'aspek', 'permissions', 'roles',
+        'target_responden', 'kategori_responden', 'aspek', 'permissions', 'roles',
     ];
 
     public function run(): void
@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             AspekSeeder::class,
             KategoriRespondenSeeder::class,
+            TargetRespondenSeeder::class,
             UserSeeder::class,
             RolePermissionSeeder::class,
             RoleAspekSeeder::class,
