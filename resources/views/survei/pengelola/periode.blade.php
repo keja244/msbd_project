@@ -1,4 +1,3 @@
-
 @extends('survei.layout.utama')
 
 @section('title', 'Periode Survei - SMAN 2 Medan')
@@ -327,11 +326,7 @@
                                 {{ $item->nama_aspek }}
                             </label>
 
-<<<<<<< HEAD
-                            <div class="mt-3 ml-7 space-y-2.5">
-=======
                             <div class="mt-3 ml-7 space-y-2.5" data-aspek-kategori="{{ $item->aspek_id }}">
->>>>>>> main
                                 <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
                                     <input
                                         type="checkbox"
@@ -348,11 +343,7 @@
                                 </label>
 
                                 <div class="text-xs font-semibold text-gray-500 dark:text-gray-400">
-<<<<<<< HEAD
-                                    Atau pilih kategori tertentu:
-=======
                                     Atau pilih satu kategori tertentu:
->>>>>>> main
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -367,11 +358,7 @@
                                                     $k->kategori_id,
                                                     (array) ($pilihanKategori[$item->aspek_id] ?? [])
                                                 ))
-<<<<<<< HEAD
-                                                class="rounded border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green"
-=======
                                                 class="border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green"
->>>>>>> main
                                             >
                                             {{ $k->nama }}
                                         </label>

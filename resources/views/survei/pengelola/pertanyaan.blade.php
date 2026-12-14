@@ -35,19 +35,11 @@
 @endif
 
 <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl shadow-sm overflow-hidden">
-<<<<<<< HEAD
-    <div class="p-5 border-b border-gray-200/80 dark:border-gray-700 flex items-center justify-between gap-3">
-=======
     <div class="p-5 border-b border-gray-200/80 dark:border-gray-700 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
->>>>>>> main
         <div>
             <h2 class="font-bold text-gray-900 dark:text-white">Daftar Pertanyaan</h2>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                 {{ $pertanyaan->total() }} pertanyaan terdaftar
-<<<<<<< HEAD
-            </p>
-        </div>
-=======
                 @if($periodeTerpilih)
                     · {{ $periodeTerpilih->judul_survei }}
                 @else
@@ -116,7 +108,6 @@
                 </select>
             </div>
         </form>
->>>>>>> main
     </div>
 
     @if($pertanyaan->isEmpty())
@@ -163,9 +154,6 @@
                                 </span>
                             @endif
                         </td>
-<<<<<<< HEAD
-                        <td class="px-5 py-4 min-w-[160px] text-gray-600 dark:text-gray-300">{{ $p->judul_survei }}</td>
-=======
                         <td class="px-5 py-4 min-w-[190px] text-gray-600 dark:text-gray-300">
                             <div class="font-medium text-gray-800 dark:text-gray-200">{{ $p->judul_survei }}</div>
                             <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
@@ -175,7 +163,6 @@
                                 </span>
                             </div>
                         </td>
->>>>>>> main
                         <td class="px-5 py-4 text-gray-800 dark:text-gray-200">{{ $p->nama_aspek }}</td>
                         <td class="px-5 py-4 text-gray-700 dark:text-gray-300">{{ $p->jenis }}</td>
                         <td class="px-5 py-4 text-center tabular-nums">{{ $p->urutan }}</td>
@@ -192,15 +179,6 @@
                                 </a>
 
                                 <form method="POST"
-<<<<<<< HEAD
-                                      action="{{ route('survei.dashboard.pertanyaan.destroy', $p->pertanyaan_id) }}"
-                                      data-sv-confirm
-                                      data-sv-confirm-tone="danger"
-                                      data-sv-confirm-title="Hapus Pertanyaan?"
-                                      data-sv-confirm-message="Pertanyaan ini akan dihapus dari daftar pertanyaan survei."
-                                      data-sv-confirm-ok="Ya, Hapus"
-                                      class="inline">
-=======
                                     action="{{ route('survei.dashboard.pertanyaan.destroy', $p->pertanyaan_id) }}"
                                     data-sv-confirm
                                     data-sv-confirm-tone="danger"
@@ -208,17 +186,13 @@
                                     data-sv-confirm-message="Pertanyaan ini akan dihapus dari daftar pertanyaan survei."
                                     data-sv-confirm-ok="Ya, Hapus"
                                     class="inline">
->>>>>>> main
                                     @csrf
 
                                     <input type="hidden" name="survei_id" value="{{ $filterSurveiId }}">
                                     <input type="hidden" name="aspek_id" value="{{ $filterAspekId }}">
 
                                     @method('DELETE')
-<<<<<<< HEAD
-=======
 
->>>>>>> main
                                     <button type="submit"
                                             class="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-800 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 transition-colors">
                                         Hapus
@@ -308,16 +282,11 @@
             @php
                 $targetRespondenTerpilihForm = (array) old(
                     'target_responden',
-<<<<<<< HEAD
                     $targetRespondenTerpilih ?? ['siswa', 'guru_tendik', 'orang_tua_masyarakat']
-=======
-                    $targetRespondenTerpilih ?? []
->>>>>>> main
                 );
             @endphp
             <fieldset>
                 <legend class="block text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
-<<<<<<< HEAD
                     Target Responden <span class="text-red-500">*</span>
                 </legend>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
@@ -332,22 +301,6 @@
                                    @checked(in_array($kodeTarget, $targetRespondenTerpilihForm, true))
                                    class="rounded border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green">
                             <span>{{ $labelTarget }}</span>
-=======
-                    Target Responden
-                </legend>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                    Pilih minimal satu kategori. Pertanyaan lama tanpa target tersimpan menampilkan target berdasarkan kategori aspek.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    @foreach($targetResponden as $target)
-                        <label class="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
-                            <input type="checkbox"
-                                   name="target_responden[]"
-                                   value="{{ $target->target_responden_id }}"
-                                   @checked(in_array($target->target_responden_id, $targetRespondenTerpilihForm))
-                                   class="rounded border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green">
-                            {{ $target->nama }}
->>>>>>> main
                         </label>
                     @endforeach
                 </div>
@@ -377,11 +330,7 @@
                 <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-2">
                     Jenis Pertanyaan
                 </label>
-<<<<<<< HEAD
-                <select name="jenis" required
-=======
                 <select id="jenis-pertanyaan" name="jenis" required
->>>>>>> main
                         class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm text-gray-900 dark:text-white px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-smanda-green focus:border-smanda-green">
                     @foreach(['Skala', 'Pilihan', 'Esai'] as $jenis)
                         <option value="{{ $jenis }}"
@@ -408,8 +357,6 @@
             </div>
         </div>
 
-<<<<<<< HEAD
-=======
         @php
             $jenisSaatIni = old('jenis', $mode === 'edit' ? $pertanyaanData->jenis : 'Skala');
             $opsiForm = old('opsi', $opsiPertanyaan ?? []);
@@ -512,7 +459,6 @@
             </div>
         </div>
 
->>>>>>> main
         <div class="flex flex-col sm:flex-row gap-4 pt-1">
             <label class="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
                 <input type="checkbox" name="inti" value="1"
