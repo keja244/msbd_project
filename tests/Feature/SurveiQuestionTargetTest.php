@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\RoleDatabaseConnection;
 use App\Http\Middleware\SurveiRole;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,7 @@ class SurveiQuestionTargetTest extends TestCase
         parent::setUp();
 
         $this->withoutMiddleware(SurveiRole::class);
+        $this->withoutMiddleware(RoleDatabaseConnection::class);
         $this->siapkanSkemaIsolasi();
         $this->siapkanDataMaster();
     }

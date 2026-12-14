@@ -270,7 +270,18 @@ class PeriodeController extends Controller implements HasMiddleware
         foreach ($data['aspek_ids'] as $aspekId) {
             $aspekId = (int) $aspekId;
 
+            $pilihan = array_values(array_unique(array_map(
+                'intval',
+                (array) ($kategoriIds[$aspekId] ?? [])
+            )));
+
             if (isset($semuaKategori[$aspekId])) {
+                if (! empty($pilihan)) {
+                    throw ValidationException::withMessages([
+                        'kategori_ids' => 'Pilih "Berlaku untuk semua kategori" atau satu kategori tertentu saja untuk setiap aspek.',
+                    ]);
+                }
+
                 $relasi[] = [
                     'aspek_id' => $aspekId,
                     'kategori_id' => null,
@@ -279,31 +290,29 @@ class PeriodeController extends Controller implements HasMiddleware
                 continue;
             }
 
-            $pilihan = array_map(
-                'intval',
-                $kategoriIds[$aspekId] ?? []
-            );
-
-            $pilihan = array_values(array_unique($pilihan));
-
             if (empty($pilihan)) {
                 throw ValidationException::withMessages([
-                    'aspek_ids' => 'Pilih semua kategori atau minimal satu kategori untuk setiap aspek yang dipilih.',
+                    'aspek_ids' => 'Pilih semua kategori atau satu kategori tertentu untuk setiap aspek yang dipilih.',
                 ]);
             }
 
-            foreach ($pilihan as $kategoriId) {
-                if (!in_array($kategoriId, $kategoriValid, true)) {
-                    throw ValidationException::withMessages([
-                        'kategori_ids' => 'Kategori responden tidak valid.',
-                    ]);
-                }
-
-                $relasi[] = [
-                    'aspek_id' => $aspekId,
-                    'kategori_id' => $kategoriId,
-                ];
+            if (count($pilihan) > 1) {
+                throw ValidationException::withMessages([
+                    'kategori_ids' => 'Setiap aspek hanya boleh memiliki satu kategori responden per periode. Untuk target lebih dari satu kelompok, pilih "Berlaku untuk semua kategori" lalu atur target pada masing-masing pertanyaan.',
+                ]);
             }
+
+            $kategoriId = $pilihan[0];
+            if (! in_array($kategoriId, $kategoriValid, true)) {
+                throw ValidationException::withMessages([
+                    'kategori_ids' => 'Kategori responden tidak valid.',
+                ]);
+            }
+
+            $relasi[] = [
+                'aspek_id' => $aspekId,
+                'kategori_id' => $kategoriId,
+            ];
         }
 
         return $relasi;

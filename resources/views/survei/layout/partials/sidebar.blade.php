@@ -2,19 +2,19 @@
      SIDEBAR APLIKASI SURVEI
      Sumber role: session('survei.role') — BUKAN Auth::user().
      Menu disinkronkan dengan middleware SurveiRole di routes/web.php:
-     - humas mendapat Periode + Target (diizinkan middleware, web.php:187-192)
-     - role divisi (sarpras/kesiswaan/kurikulum) hanya menu yang
+- humas mendapat Periode + Target (diizinkan middleware, web.php:187-192)
+- role divisi (sarpras/kesiswaan/kurikulum) hanya menu yang
        middleware izinkan; scope aspek tetap di backend.
 
      Kelas perilaku (lihat app.css):
-     - .sv-menu-item : item menu (ikon + teks); saat collapse ikon
+- .sv-menu-item : item menu (ikon + teks); saat collapse ikon
        dipusatkan dan teks disembunyikan.
-     - .sv-teks      : teks yang disembunyikan saat collapse desktop.
-     - .sv-grup      : label grup; disembunyikan saat collapse.
-     - .sv-garis     : pemisah grup; tampil menggantikan label saat collapse.
-     - .sv-identitas : blok identitas pengguna; disembunyikan saat collapse.
-     - .sv-logo      : logo sidebar; disembunyikan saat collapse.
-     - .sv-menu      : area menu yang bisa di-scroll tanpa scrollbar visual.
+- .sv-teks      : teks yang disembunyikan saat collapse desktop.
+- .sv-grup      : label grup; disembunyikan saat collapse.
+- .sv-garis     : pemisah grup; tampil menggantikan label saat collapse.
+- .sv-identitas : blok identitas pengguna; disembunyikan saat collapse.
+- .sv-logo      : logo sidebar; disembunyikan saat collapse.
+- .sv-menu      : area menu yang bisa di-scroll tanpa scrollbar visual.
      ============================================================ --}}
 
 @php

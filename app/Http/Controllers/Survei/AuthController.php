@@ -380,6 +380,13 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        $request->session()->forget([
+            'survei.user_id',
+            'survei.username',
+            'survei.responden.selesai',
+            'survei.jawaban',
+        ]);
+
         $request->session()->put([
             'survei.role' => 'tamu',
             'survei.kategori' => 3,
@@ -398,6 +405,7 @@ class AuthController extends Controller
 
         SurveiRole::bersihkanSession($request);
         $request->session()->regenerate();
+        $request->session()->regenerateToken();
 
         return $adalahPengelola
             ? redirect()->route('home')

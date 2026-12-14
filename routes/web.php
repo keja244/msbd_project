@@ -6,15 +6,20 @@ use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\GaleriController;
 use App\Http\Controllers\HomeController;
+<<<<<<< HEAD
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\KepalaSekolahController;
 use App\Http\Controllers\PengelolaAuthController;
 use App\Http\Controllers\PrestasiController;
+=======
+use App\Http\Controllers\KepalaSekolahController;
+>>>>>>> main
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Survei\AkunController;
 use App\Http\Controllers\Survei\AspekController;
 use App\Http\Controllers\Survei\AuthController;
 use App\Http\Controllers\Survei\DashboardController;
+<<<<<<< HEAD
 use App\Http\Controllers\Survei\EkskulController;
 use App\Http\Controllers\Survei\HasilController;
 use App\Http\Controllers\Survei\IsiController;
@@ -26,6 +31,10 @@ use App\Http\Controllers\Survei\Konten\GaleriKontenController;
 use App\Http\Controllers\Survei\Konten\GuruPegawaiController;
 use App\Http\Controllers\Survei\Konten\PrestasiKontenController;
 use App\Http\Controllers\Survei\Konten\SiswaKontenController;
+=======
+use App\Http\Controllers\Survei\HasilController;
+use App\Http\Controllers\Survei\IsiController;
+>>>>>>> main
 use App\Http\Controllers\Survei\LaporanPreviewController;
 use App\Http\Controllers\Survei\PartisipasiController;
 use App\Http\Controllers\Survei\PeriodeController;
@@ -35,7 +44,10 @@ use App\Http\Controllers\Survei\TargetController;
 use App\Http\Controllers\Survei\WelcomeController;
 use App\Http\Middleware\RoleDatabaseConnection;
 use App\Http\Middleware\SurveiRole;
+<<<<<<< HEAD
 use App\Support\PrestasiStatistik;
+=======
+>>>>>>> main
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -60,11 +72,15 @@ Route::prefix('profil')->group(function () {
         return view('profil-sekolah.sarpras', compact('fasilitas'));
     })->name('profil.sarpras');
     Route::get('/osis', function () {
+<<<<<<< HEAD
         $konten = Schema::hasTable('halaman_konten')
             ? DB::table('halaman_konten')->where('kunci', 'osis')->first()
             : null;
 
         return view('profil-sekolah.osis', compact('konten'));
+=======
+        return view('profil-sekolah.osis');
+>>>>>>> main
     })->name('profil.osis');
 
     // Galeri foto & video (satu halaman, tab awal ditentukan dari alamat)
@@ -83,6 +99,7 @@ Route::redirect('/akademik/berita', '/berita');
 // --- AKADEMIK & INFORMASI ---
 Route::prefix('akademik')->group(function () {
     Route::get('/silabus', function () {
+<<<<<<< HEAD
         $konten = Schema::hasTable('halaman_konten')
             ? DB::table('halaman_konten')->where('kunci', 'rencana_pembelajaran')->first()
             : null;
@@ -106,6 +123,14 @@ Route::prefix('akademik')->group(function () {
                 ])
                 ->all()
             : [];
+=======
+        return view('akademik.rpm');
+    });
+
+    // Kalender
+    Route::get('/kalender', function () {
+        $events = [];
+>>>>>>> main
 
         return view('akademik.kalender', compact('events'));
     })->name('kalender');
@@ -114,7 +139,13 @@ Route::prefix('akademik')->group(function () {
         return view('akademik.kalender-tahunan');
     })->name('kalender.tahunan');
 
+<<<<<<< HEAD
     Route::get('/prestasi', [PrestasiController::class, 'index'])->name('akademik.prestasi');
+=======
+    Route::get('/prestasi', function () {
+        return view('akademik.prestasi');
+    });
+>>>>>>> main
 
     Route::get('/artikel', [ArtikelController::class, 'index'])->name('artikel');
     Route::get('/artikel/{slug}', [ArtikelController::class, 'show'])
@@ -207,6 +238,7 @@ Route::get('/kontak', function () {
     return view('kontak');
 });
 
+<<<<<<< HEAD
 // --- LOGIN KHUSUS PENGELOLA (DARI FOOTER) ---
 Route::prefix('pengelola')->name('pengelola.')->group(function () {
     Route::get('/masuk', [PengelolaAuthController::class, 'showLoginForm'])->name('login');
@@ -214,6 +246,8 @@ Route::prefix('pengelola')->name('pengelola.')->group(function () {
     Route::post('/keluar', [PengelolaAuthController::class, 'logout'])->name('keluar');
 });
 
+=======
+>>>>>>> main
 // --- ADMIN (WAJIB LOGIN) ---
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('berita', AdminBeritaController::class)->except('show');
@@ -229,8 +263,16 @@ Route::prefix('survei')->name('survei.')->group(function () {
     Route::post('/tamu', [AuthController::class, 'tamu'])->name('tamu.proses');
     Route::post('/keluar', [AuthController::class, 'logout'])->name('keluar');
 
+<<<<<<< HEAD
     // Halaman responden
     Route::middleware(SurveiRole::class.':siswa,guru,tendik,tamu')->group(function () {
+=======
+    // Halaman responden (SurveiRole dulu di mysql_auth, lalu RoleDatabaseConnection)
+    Route::middleware([
+        SurveiRole::class.':siswa,guru,tendik,tamu',
+        RoleDatabaseConnection::class,
+    ])->group(function () {
+>>>>>>> main
         Route::get('/isi/review', [IsiController::class, 'review'])->name('isi.review');
         Route::post('/isi/draft', [IsiController::class, 'simpanDraft'])->name('isi.draft');
         Route::get('/isi', [IsiController::class, 'index'])->name('isi');
@@ -275,21 +317,38 @@ Route::prefix('survei')->name('survei.')->group(function () {
         });
 
         // Analisis seluruh sekolah: Super Admin, Kepsek, Humas
+<<<<<<< HEAD
         Route::middleware(SurveiRole::class.':admin,kepsek,humas')->group(function () {
+=======
+        Route::middleware([
+            SurveiRole::class.':admin,kepsek,humas',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
+>>>>>>> main
             Route::get('/hasil/perbandingan', [HasilController::class, 'perbandingan'])->name('hasil.perbandingan');
             Route::get('/hasil/kategori', [HasilController::class, 'kategori'])->name('hasil.kategori');
             Route::get('/hasil/ranking', [HasilController::class, 'ranking'])->name('hasil.ranking');
         });
 
         // Partisipasi
-        Route::middleware(SurveiRole::class.':admin,kepsek,humas')->group(function () {
+        Route::middleware([
+            SurveiRole::class.':admin,kepsek,humas',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
             Route::get('/partisipasi', [PartisipasiController::class, 'index'])->name('partisipasi');
         });
 
         // Periode dan target partisipasi: Super Admin dan Humas.
         // Mengaktifkan periode (status Aktif) tetap khusus Super Admin —
         // divalidasi di PeriodeController, bukan hanya di sini.
+<<<<<<< HEAD
         Route::middleware(SurveiRole::class.':admin,humas')->group(function () {
+=======
+        Route::middleware([
+            SurveiRole::class.':admin,humas',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
+>>>>>>> main
             Route::resource('periode', PeriodeController::class)->except(['show']);
 
             // Target partisipasi per kelompok responden
@@ -298,7 +357,14 @@ Route::prefix('survei')->name('survei.')->group(function () {
         });
 
         // Aspek dan manajemen akun: khusus Super Admin
+<<<<<<< HEAD
         Route::middleware(SurveiRole::class.':admin')->group(function () {
+=======
+        Route::middleware([
+            SurveiRole::class.':admin',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
+>>>>>>> main
             Route::resource('aspek', AspekController::class)->except(['show']);
             Route::resource('akun', AkunController::class)->except(['show']);
         });
@@ -338,6 +404,7 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::delete('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
         });
 
+<<<<<<< HEAD
         // Ekstrakurikuler & OSIS: khusus Kepala Ekskul, Super Admin, Humas.
         Route::middleware(SurveiRole::class.':kepala_ekskul,admin,humas')
             ->prefix('ekskul')
@@ -380,6 +447,8 @@ Route::prefix('survei')->name('survei.')->group(function () {
             });
         });
 
+=======
+>>>>>>> main
     });
 });
 

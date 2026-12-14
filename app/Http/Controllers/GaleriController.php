@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 class GaleriController extends Controller
 {
+    // Jumlah item yang tampil di halaman galeri sebelum tombol "Lihat Lainnya"
     private const PREVIEW_FOTO = 3;
     private const PREVIEW_VIDEO = 3;
 
@@ -53,11 +54,17 @@ class GaleriController extends Controller
             }
         }
 
+        // Data fallback jika tabel galeri_media belum ada atau masih kosong
         return [
             [
                 'judul' => 'Upacara Hardiknas SMAN 2 Medan',
                 'kategori' => 'Kegiatan',
                 'src' => 'https://asset-2.tstatic.net/medan/foto/bank/images/Peringatan-Hari-Pendidikan-Nasional-di-SMA-Negeri-2-Medan.jpg',
+            ],
+            [
+                'judul' => 'Kegiatan Ekstrakurikuler Siswa',
+                'kategori' => 'Kegiatan',
+                'src' => 'https://tse2.mm.bing.net/th/id/OIP.qZAOvySOO5XS7LYVS_uj-wHaDt?r=0&rs=1&pid=ImgDetMain&o=7&rm=3',
             ],
             [
                 'judul' => 'Lingkungan Sekolah Asri',
@@ -87,10 +94,17 @@ class GaleriController extends Controller
             }
         }
 
+        // Data fallback jika tabel galeri_media belum ada atau masih kosong
         return [
             [
                 'judul' => 'Profil Resmi SMAN 2 Medan',
                 'deskripsi' => 'Kenali lebih dekat fasilitas, lingkungan, dan program unggulan yang ada di SMAN 2 Medan.',
+                'src' => 'videos/contoh_video.mp4',
+                'poster' => 'images/slide1.jpeg',
+            ],
+            [
+                'judul' => 'Pentas Seni & Kreasi Siswa SMANDA',
+                'deskripsi' => 'Dokumentasi kemeriahan pentas seni tahunan yang menampilkan bakat luar biasa siswa-siswi.',
                 'src' => 'videos/contoh_video.mp4',
                 'poster' => 'images/slide1.jpeg',
             ],
