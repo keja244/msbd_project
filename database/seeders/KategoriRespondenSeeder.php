@@ -16,12 +16,14 @@ class KategoriRespondenSeeder extends Seeder
         ];
 
         foreach ($kategori as [$id, $nama, $deskripsi, $wajib]) {
-            DB::table('kategori_responden')->insert([
-                'kategori_id' => $id,
-                'nama' => $nama,
-                'deskripsi' => $deskripsi,
-                'wajib' => $wajib,
-            ]);
+            DB::table('kategori_responden')->updateOrInsert(
+                ['kategori_id' => $id],
+                [
+                    'nama' => $nama,
+                    'deskripsi' => $deskripsi,
+                    'wajib' => $wajib,
+                ]
+            );
         }
     }
 }

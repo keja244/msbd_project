@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Middleware\SurveiRole;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
+
+class PengelolaAuthController extends Controller
+{
+    /**
+     * Daftar role pengelola yang diizinkan masuk melalui login footer.
+     *
+     * @var array<int, string>
+     */
+    public const PENGELOLA_ROLES = [
+        'admin',
+        'kepsek',
+        'humas',
+        'sarpras',
+        'kepala_ekskul',
+        'kurikulum',
+        'kesiswaan',
+    ];
+
+    public function showLoginForm(Request $request): View|RedirectResponse
+    {
+        $role = $request->session()->get('survei.role');
+
+        if (
+            in_array($role, self::PENGELOLA_ROLES, true)
+            && ! SurveiRole::sesiPengelolaKedaluwarsa($request)
+        ) {
+            SurveiRole::perbaruiAktivitasSesi($request);
+
+            return $this->redirectBerdasarkanRole($role);
+        }
+
+        return view('auth.pengelola-login');
+    }
+
+    public function login(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'username' => ['required', 'string', 'max:100'],
+            'password' => ['required', 'string', 'max:255'],
+        ]);
+
+        $identifier = trim($data['username']);
+        $password = $data['password'];
+
+        $user = DB::connection('mysql_auth')
+            ->table('users')
+            ->join('roles', 'roles.role_id', '=', 'users.role_id')
+            ->where(function ($q) use ($identifier): void {
+                $q->where('users.username', $identifier)
+                    ->orWhere('users.email', $identifier);
+            })
+            ->whereNull('users.deleted_at')
+            ->select(
+                'users.user_id',
+                'users.username',
+                'users.email',
+                'users.password',
+                'users.status',
+                'users.nama_lengkap',
+                'roles.nama_role'
+            )
+            ->first();
+
+        if (! $user || ! Hash::check($password, (string) $user->password)) {
+            $this->catatPercobaanLogin(
+                $user?->user_id ? (int) $user->user_id : null,
+                $identifier,
+                (string) $request->ip(),
+                false
+            );
+
+            return back()
+                ->withInput($request->only('username'))
+                ->withErrors(['username' => 'Username/email atau kata sandi tidak valid.']);
+        }
+
+        if ($user->status !== 'Aktif') {
+            return back()
+                ->withInput($request->only('username'))
+                ->withErrors(['username' => 'Akun Anda sedang nonaktif. Hubungi administrator.']);
+        }
+
+        $role = SurveiRole::roleDariNamaRole($user->nama_role);
+
+        // Blokir ketat role responden (siswa, guru_tendik, orang_tua_masyarakat, dll.)
+        if (! $role || ! in_array($role, self::PENGELOLA_ROLES, true)) {
+            $this->catatPercobaanLogin(
+                (int) $user->user_id,
+                $identifier,
+                (string) $request->ip(),
+                false
+            );
+
+            return back()
+                ->withInput($request->only('username'))
+                ->withErrors([
+                    'username' => 'Akses ditolak. Portal login ini hanya diperuntukkan bagi akun pengelola sekolah.',
+                ]);
+        }
+
+        $this->catatPercobaanLogin(
+            (int) $user->user_id,
+            $identifier,
+            (string) $request->ip(),
+            true
+        );
+
+        $request->session()->regenerate();
+        $now = now()->timestamp;
+
+        $request->session()->put([
+            'survei.user_id' => (int) $user->user_id,
+            'survei.username' => $user->username,
+            'survei.nama' => $user->nama_lengkap,
+            'survei.role' => $role,
+            'survei.portal' => 'pengelola',
+            'survei.auth_at' => $now,
+            'survei.last_activity' => $now,
+        ]);
+
+        return $this->redirectBerdasarkanRole($role);
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        SurveiRole::bersihkanSession($request);
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')->with('success', 'Anda telah keluar dari sesi pengelola.');
+    }
+
+    private function redirectBerdasarkanRole(string $role): RedirectResponse
+    {
+        if ($role === 'kepala_ekskul') {
+            return redirect()->route('survei.dashboard.ekskul.index');
+        }
+
+        return redirect()->route('survei.dashboard.index');
+    }
+
+    private function catatPercobaanLogin(?int $userId, string $identifier, string $ip, bool $berhasil): void
+    {
+        try {
+            DB::connection('mysql_auth')->table('login_attempts')->insert([
+                'user_id' => $userId,
+                'identifier_hash' => hash('sha256', mb_strtolower($identifier)),
+                'ip_address' => $ip !== '' ? $ip : '127.0.0.1',
+                'berhasil' => $berhasil ? 1 : 0,
+                'attempted_at' => now(),
+            ]);
+        } catch (\Throwable) {
+            // Abaikan jika tabel/koneksi log tidak tersedia pada environment uji
+        }
+    }
+}

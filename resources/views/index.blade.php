@@ -1,7 +1,5 @@
 @extends('layouts.app')
 
-@section('title', 'SMA Negeri 2 Medan')
-
 @section('content')
 
 <!-- BACKGROUND WRAPPER DENGAN SUPPORT DARK MODE -->
@@ -35,7 +33,6 @@
                         </a>
                     </div>
                 </div>
-                
             </div>
         </div>
 
@@ -404,21 +401,16 @@
                 </div>
 
                 <div class="lg:col-span-7 flex flex-col justify-center">
-                    <span class="text-lg font-bold tracking-[2px] text-smanda-green uppercase block mb-[8px]">Sambutan Utama</span>
-                    
-                    <p class="text-[#4a5568] dark:text-gray-300 text-[1.02rem] leading-[1.8] font-medium mb-[16px] mr-[20px]">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque sollicitudin orci nisl, ut cursus dolor commodo vitae. Aenean vitae erat sagittis, congue enim egestas, auctor mi.
+                    <span class="text-xs font-bold tracking-[2px] text-smanda-green uppercase block mb-[8px]">Sambutan Kepala Sekolah</span>
+                    <h2 class="text-[2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-[1.2] mb-[16px]">
+                        Membangun Generasi Unggul & Berkarakter
+                    </h2>
+                    <p class="text-[#4a5568] dark:text-gray-300 text-[1rem] leading-[1.8] font-light mb-[24px]">
+                        Selamat datang di portal resmi SMA Negeri 2 Medan. Mari bersama-sama mewujudkan lingkungan pendidikan yang harmonis, edukatif, bersih, asri, dan tertib demi masa depan peserta didik.
                     </p>
-                    
-                    <p class="text-[#4a5568] dark:text-gray-300 text-[1.02rem] leading-[1.8] font-light mb-[28px] mr-[20px]">
-                        Kami berkomitmen untuk terus menyelenggarakan pendidikan berkualitas, mengasah potensi akademis maupun non-akademis, serta membentuk karakter siswa yang berintegritas, berdaya saing, dan berjiwa nasionalisme.
-                    </p>
-                    <p class="text-xs font-bold tracking-[2px] text-smanda-green block mb-[8px]">- Drs. Marsito, M.Si -</p>
-                    <p class="text-xs font-bold tracking-[2px] text-smanda-red block mb-[8px]"> KEPALA SMAN 2 MEDAN </p>
-
-                    <div class="pt-[10px]">
-                        <a href="{{ url('/profil/kepala-sekolah') }}" class="inline-block bg-smanda-green text-white py-[11px] px-[26px] rounded-[8px] font-semibold text-[0.9rem] transition-all duration-300 hover:bg-smanda-green-dark">
-                            Baca Sambutan Lengkap &rarr;
+                    <div>
+                        <a href="{{ route('profil.kepala-sekolah') }}" class="inline-block bg-smanda-green text-white py-[11px] px-[26px] rounded-[8px] font-semibold text-[0.9rem] transition-all duration-300 hover:bg-smanda-green-dark">
+                            Profil & Sambutan Lengkap &rarr;
                         </a>
                     </div>
                 </div>
@@ -426,169 +418,6 @@
         </div>
     </section>
 
-    <!-- SECTION GALERI FOTO -->
-    <section class="max-w-[1280px] mx-auto px-[24px] py-[80px] border-t border-gray-200/60 dark:border-gray-800 relative overflow-hidden">
-    
-        <!-- Watermark Background -->
-        <span class="absolute top-[-5px] left-[20px] text-[6rem] md:text-[9rem] font-extrabold text-gray-200/40 dark:text-gray-800/40 select-none pointer-events-none z-0">
-            Galeri
-        </span>
-
-        <!-- Konten Utama -->
-        <div class="relative z-10 pt-[40px]">
-            
-            <!-- Judul Section -->
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-[36px]">
-                <div>
-                    <span class="text-xs font-bold tracking-[2px] text-smanda-green uppercase block mb-[6px]">Dokumentasi Kegiatan</span>
-                    <h2 class="text-[2.2rem] font-extrabold text-[#4a5568] dark:text-gray-100">Galeri Foto</h2>
-                </div>
-                <a href="{{ url('/profil/galeri-foto') }}" class="text-xs font-bold uppercase tracking-wider text-smanda-green hover:underline mt-[10px] sm:mt-0">
-                    Lihat Semua Foto &rarr;
-                </a>
-            </div>
-
-            <!-- Grid Foto -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-[24px]">
-                    
-                <!-- Foto 1 -->
-                <div class="group flex flex-col bg-white dark:bg-gray-800 rounded-[16px] overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700">
-                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100 dark:bg-gray-900">
-                        <img src="https://asset-2.tstatic.net/medan/foto/bank/images/Peringatan-Hari-Pendidikan-Nasional-di-SMA-Negeri-2-Medan.jpg" alt="Foto Kegiatan 1" class="w-full h-full object-cover transition-transform duration-500 md:group-hover:scale-110">
-                        <!-- Overlay Khusus Desktop -->
-                        <div class="hidden md:flex absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 items-end p-4">
-                            <span class="text-white text-sm font-semibold">Upacara Hardiknas SMAN 2 Medan</span>
-                        </div>
-                    </div>
-                    <!-- Caption Khusus HP -->
-                    <div class="p-4 md:hidden">
-                        <span class="text-gray-800 dark:text-gray-200 text-sm font-semibold block">Upacara Hardiknas SMAN 2 Medan</span>
-                    </div>
-                </div>
-
-                <!-- Foto 2 -->
-                <div class="group flex flex-col bg-white dark:bg-gray-800 rounded-[16px] overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700">
-                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100 dark:bg-gray-900">
-                        <img src="https://tse2.mm.bing.net/th/id/OIP.qZAOvySOO5XS7LYVS_uj-wHaDt?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Foto Kegiatan 2" class="w-full h-full object-cover transition-transform duration-500 md:group-hover:scale-110">
-                        <div class="hidden md:flex absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 items-end p-4">
-                            <span class="text-white text-sm font-semibold">Kegiatan Ekstrakurikuler Siswa</span>
-                        </div>
-                    </div>
-                    <div class="p-4 md:hidden">
-                        <span class="text-gray-800 dark:text-gray-200 text-sm font-semibold block">Kegiatan Ekstrakurikuler Siswa</span>
-                    </div>
-                </div>
-
-                <!-- Foto 3 -->
-                <div class="group flex flex-col bg-white dark:bg-gray-800 rounded-[16px] overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 sm:col-span-2 md:col-span-1">
-                    <div class="relative overflow-hidden aspect-[4/3] bg-gray-100 dark:bg-gray-900">
-                        <img src="{{ asset('images/slide1.jpeg') }}" alt="Foto Kegiatan 3" class="w-full h-full object-cover transition-transform duration-500 md:group-hover:scale-110">
-                        <div class="hidden md:flex absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 items-end p-4">
-                            <span class="text-white text-sm font-semibold">Lingkungan Sekolah Asri</span>
-                        </div>
-                    </div>
-                    <div class="p-4 md:hidden">
-                        <span class="text-gray-800 dark:text-gray-200 text-sm font-semibold block">Lingkungan Sekolah Asri</span>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- SECTION GALERI VIDEO -->
-    <section class="max-w-[1280px] mx-auto px-[24px] py-[80px] border-t border-gray-200/60 dark:border-gray-800 relative overflow-hidden">
-        <span class="absolute top-[-15px] left-[20px] text-[6rem] md:text-[9rem] font-extrabold text-gray-200/50 dark:text-gray-800/60 select-none pointer-events-none z-0">
-            Video
-        </span>
-
-        <div class="relative z-10 pt-[20px]">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-[36px]">
-                <div>
-                    <span class="text-xs font-bold tracking-[2px] text-smanda-green uppercase block mb-[6px]">Kanal Multimedia</span>
-                    <h2 class="text-[2.2rem] font-extrabold text-[#4a5568] dark:text-gray-100">Galeri Video</h2>
-                </div>
-                <a href="{{ url('/profil/galeri-video') }}" class="text-xs font-bold uppercase tracking-wider text-smanda-green hover:underline mt-[10px] sm:mt-0">
-                    Lihat Semua Video &rarr;
-                </a>
-            </div>
-
-            <!-- Grid Video -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-[32px]">
-                
-                <!-- Video Card 1 -->
-                <div class="bg-white dark:bg-gray-800 p-4 rounded-[16px] border border-gray-100 dark:border-gray-700 shadow-sm transition-colors duration-300">
-                    <div class="relative w-full rounded-[12px] overflow-hidden bg-black aspect-video mb-[16px] z-10">
-                        <video controls controlsList="nodownload" preload="metadata" poster="https://asset-2.tstatic.net/medan/foto/bank/images/Peringatan-Hari-Pendidikan-Nasional-di-SMA-Negeri-2-Medan.jpg" class="w-full h-full object-cover">
-                            <source src="{{ asset('videos/contoh_video.mp4') }}" type="video/mp4">
-                            Browsermu tidak mendukung pemutaran video.
-                        </video>
-                    </div>
-                    <h3 class="text-[1.15rem] font-bold text-[#4a5568] dark:text-gray-100 mb-[6px]">Profil Resmi SMAN 2 Medan</h3>
-                    <p class="text-[0.9rem] text-[#718096] dark:text-gray-400 font-light">Kenali lebih dekat fasilitas, lingkungan, dan program unggulan yang ada di SMAN 2 Medan.</p>
-                </div>
-
-                <!-- Video Card 2 -->
-                <div class="bg-white dark:bg-gray-800 p-4 rounded-[16px] border border-gray-100 dark:border-gray-700 shadow-sm transition-colors duration-300">
-                    <div class="relative w-full rounded-[12px] overflow-hidden bg-black aspect-video mb-[16px] z-10">
-                        <video controls controlsList="nodownload" preload="metadata" poster="https://tse2.mm.bing.net/th/id/OIP.qZAOvySOO5XS7LYVS_uj-wHaDt?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" class="w-full h-full object-cover">
-                            <source src="{{ asset('videos/contoh_video.mp4') }}" type="video/mp4">
-                            Browsermu tidak mendukung pemutaran video.
-                        </video>
-                    </div>
-                    <h3 class="text-[1.15rem] font-bold text-[#4a5568] dark:text-gray-100 mb-[6px]">Pentas Seni & Kreasi Siswa SMANDA</h3>
-                    <p class="text-[0.9rem] text-[#718096] dark:text-gray-400 font-light">Dokumentasi kemeriahan pentas seni tahunan yang menampilkan bakat luar biasa siswa-siswi.</p>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
 </div>
 
 @endsection
-
-@push('scripts')
-<script>
-    let currentSlideIndex = 0;
-    const slides = document.querySelectorAll('.slide');
-    const dots = document.querySelectorAll('.dot');
-
-    function showSlide(index) {
-        if (index >= slides.length) currentSlideIndex = 0;
-        if (index < 0) currentSlideIndex = slides.length - 1;
-
-        slides.forEach(slide => {
-            slide.classList.remove('active', 'opacity-100');
-            slide.classList.add('opacity-0');
-        });
-        dots.forEach(dot => {
-            dot.classList.remove('active', 'bg-smanda-yellow', 'w-[28px]', 'rounded-[12px]');
-            dot.classList.add('bg-white/40', 'w-[8px]', 'rounded-full');
-        });
-
-        if(slides[currentSlideIndex]) {
-            slides[currentSlideIndex].classList.remove('opacity-0');
-            slides[currentSlideIndex].classList.add('active', 'opacity-100');
-        }
-        if(dots[currentSlideIndex]) {
-            dots[currentSlideIndex].classList.remove('bg-white/40', 'w-[8px]', 'rounded-full');
-            dots[currentSlideIndex].classList.add('active', 'bg-smanda-yellow', 'w-[28px]', 'rounded-[12px]');
-        }
-    }
-
-    function moveSlide(step) {
-        currentSlideIndex += step;
-        showSlide(currentSlideIndex);
-    }
-
-    function currentSlide(index) {
-        currentSlideIndex = index;
-        showSlide(currentSlideIndex);
-    }
-
-    setInterval(() => {
-        moveSlide(1);
-    }, 6000);
-</script>
-@endpush

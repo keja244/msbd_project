@@ -2,28 +2,77 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
 class ArtikelController extends Controller
 {
-    // GET /akademik/artikel
     public function index()
     {
-        // TODO database: ambil artikel terbaru dulu, mis. Artikel::latest('tanggal')->get()->toArray()
-        // Field: slug, judul, kategori, penulis, tanggal (YYYY-MM-DD), gambar (path untuk asset()), ringkasan, isi
         $artikels = [];
+
+        if (Schema::hasTable('artikel')) {
+            $artikels = DB::table('artikel')
+                ->where('status', 'Published')
+                ->whereNull('deleted_at')
+                ->orderByDesc('created_at')
+                ->get()
+                ->map(fn ($a) => [
+                    'judul' => $a->judul,
+                    'slug' => $a->slug,
+                    'kategori' => $a->kategori,
+                    'penulis' => $a->penulis ?? 'Tim Redaksi',
+                    'ringkasan' => $a->ringkasan ?? '',
+                    'konten' => $a->konten,
+                    'gambar' => $a->gambar_utama ?? 'images/slide1.jpeg',
+                    'tanggal' => $a->created_at,
+                ])
+                ->all();
+        }
 
         return view('informasi.artikel', compact('artikels'));
     }
 
-    // GET /akademik/artikel/{slug}
     public function show(string $slug)
     {
-        // TODO database: $artikel = Artikel::where('slug', $slug)->firstOrFail()->toArray();
-        $artikel = null;
-        abort_if($artikel === null, 404);
+        $row = Schema::hasTable('artikel')
+            ? DB::table('artikel')
+                ->where('slug', $slug)
+                ->where('status', 'Published')
+                ->whereNull('deleted_at')
+                ->first()
+            : null;
 
-        // TODO database: artikel terkait (kategori sama, selain artikel ini), maksimal 3
-        $terkait = [];
+        abort_if($row === null, 404);
 
-        return view('akademik.artikel-detail', compact('artikel', 'terkait'));
+        $artikel = [
+            'judul' => $row->judul,
+            'slug' => $row->slug,
+            'kategori' => $row->kategori,
+            'penulis' => $row->penulis ?? 'Tim Redaksi',
+            'ringkasan' => $row->ringkasan ?? '',
+            'konten' => $row->konten,
+            'gambar' => $row->gambar_utama ?? 'images/slide1.jpeg',
+            'tanggal' => $row->created_at,
+        ];
+
+        $terkait = DB::table('artikel')
+            ->where('status', 'Published')
+            ->where('kategori', $row->kategori)
+            ->where('artikel_id', '!=', $row->artikel_id)
+            ->whereNull('deleted_at')
+            ->orderByDesc('created_at')
+            ->take(3)
+            ->get()
+            ->map(fn ($a) => [
+                'judul' => $a->judul,
+                'slug' => $a->slug,
+                'kategori' => $a->kategori,
+                'gambar' => $a->gambar_utama ?? 'images/slide1.jpeg',
+                'tanggal' => $a->created_at,
+            ])
+            ->all();
+
+        return view('informasi.artikel-detail', compact('artikel', 'terkait'));
     }
 }
