@@ -98,7 +98,10 @@ class PertanyaanTargetManagementTest extends TestCase
                 $this->payloadPertanyaan([1, 3, 5])
             );
 
-        $response->assertRedirect(route('survei.dashboard.pertanyaan.index'));
+        $response->assertRedirect(route('survei.dashboard.pertanyaan.index', [
+            'survei_id' => 1,
+            'aspek_id' => 1,
+        ]));
         $pertanyaanId = (int) DB::table('pertanyaan')->value('pertanyaan_id');
 
         $this->assertSame(
@@ -126,7 +129,10 @@ class PertanyaanTargetManagementTest extends TestCase
                 $this->payloadPertanyaan([4, 5])
             );
 
-        $response->assertRedirect(route('survei.dashboard.pertanyaan.index'));
+        $response->assertRedirect(route('survei.dashboard.pertanyaan.index', [
+            'survei_id' => 1,
+            'aspek_id' => 1,
+        ]));
         $this->assertSame(
             [4, 5],
             DB::table('pertanyaan_target_responden')

@@ -12,21 +12,36 @@ use Tests\TestCase;
 
 class SurveiReportPreviewTest extends TestCase
 {
+    private string $tempSqlitePath = '';
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        $sqlite = config('database.connections.sqlite');
+        $this->tempSqlitePath = sys_get_temp_dir()
+            .DIRECTORY_SEPARATOR
+            .'survei_report_preview_'.uniqid('', true).'.sqlite';
+        touch($this->tempSqlitePath);
+
+        $sqliteMemory = config('database.connections.sqlite');
+        $sqliteFile = array_merge($sqliteMemory, [
+            'database' => $this->tempSqlitePath,
+        ]);
+
         config([
             'database.default' => 'sqlite',
-            'database.connections.mysql_auth' => $sqlite,
-            'database.connections.mysql_sarpras' => $sqlite,
+            'database.connections.sqlite' => $sqliteFile,
+            'database.connections.mysql_auth' => $sqliteMemory,
+            'database.connections.mysql_super_admin' => $sqliteFile,
+            'database.connections.mysql_humas' => $sqliteFile,
+            'database.connections.mysql_kepsek' => $sqliteFile,
+            'database.connections.mysql_sarpras' => $sqliteFile,
             'cache.default' => 'database',
             'cache.stores.database.connection' => 'mysql_auth',
             'cache.stores.database.table' => 'cache',
         ]);
 
-        foreach (['sqlite', 'mysql_auth', 'mysql_sarpras'] as $connection) {
+        foreach (['sqlite', 'mysql_auth', 'mysql_super_admin', 'mysql_humas', 'mysql_kepsek', 'mysql_sarpras'] as $connection) {
             DB::purge($connection);
         }
 
@@ -34,8 +49,19 @@ class SurveiReportPreviewTest extends TestCase
         $this->siapkanDataAutentikasi();
         $this->siapkanSkemaLaporan('sqlite');
         $this->siapkanDataLaporan('sqlite');
-        $this->siapkanSkemaLaporan('mysql_sarpras');
-        $this->siapkanDataLaporan('mysql_sarpras');
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (['sqlite', 'mysql_super_admin', 'mysql_humas', 'mysql_kepsek', 'mysql_sarpras'] as $connection) {
+            DB::purge($connection);
+        }
+
+        if ($this->tempSqlitePath !== '' && is_file($this->tempSqlitePath)) {
+            @unlink($this->tempSqlitePath);
+        }
+
+        parent::tearDown();
     }
 
     public function test_filter_preview_dapat_diakses_pengelola_dan_role_lain_ditolak(): void

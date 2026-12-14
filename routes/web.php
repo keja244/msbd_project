@@ -138,8 +138,11 @@ Route::prefix('survei')->name('survei.')->group(function () {
     Route::post('/tamu', [AuthController::class, 'tamu'])->name('tamu.proses');
     Route::post('/keluar', [AuthController::class, 'logout'])->name('keluar');
 
-    // Halaman responden
-    Route::middleware(SurveiRole::class.':siswa,guru,tendik,tamu')->group(function () {
+    // Halaman responden (SurveiRole dulu di mysql_auth, lalu RoleDatabaseConnection)
+    Route::middleware([
+        SurveiRole::class.':siswa,guru,tendik,tamu',
+        RoleDatabaseConnection::class,
+    ])->group(function () {
         Route::get('/isi/review', [IsiController::class, 'review'])->name('isi.review');
         Route::post('/isi/draft', [IsiController::class, 'simpanDraft'])->name('isi.draft');
         Route::get('/isi', [IsiController::class, 'index'])->name('isi');
@@ -184,21 +187,30 @@ Route::prefix('survei')->name('survei.')->group(function () {
         });
 
         // Analisis seluruh sekolah: Super Admin, Kepsek, Humas
-        Route::middleware(SurveiRole::class.':admin,kepsek,humas')->group(function () {
+        Route::middleware([
+            SurveiRole::class.':admin,kepsek,humas',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
             Route::get('/hasil/perbandingan', [HasilController::class, 'perbandingan'])->name('hasil.perbandingan');
             Route::get('/hasil/kategori', [HasilController::class, 'kategori'])->name('hasil.kategori');
             Route::get('/hasil/ranking', [HasilController::class, 'ranking'])->name('hasil.ranking');
         });
 
         // Partisipasi
-        Route::middleware(SurveiRole::class.':admin,kepsek,humas')->group(function () {
+        Route::middleware([
+            SurveiRole::class.':admin,kepsek,humas',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
             Route::get('/partisipasi', [PartisipasiController::class, 'index'])->name('partisipasi');
         });
 
         // Periode dan target partisipasi: Super Admin dan Humas.
         // Mengaktifkan periode (status Aktif) tetap khusus Super Admin —
         // divalidasi di PeriodeController, bukan hanya di sini.
-        Route::middleware(SurveiRole::class.':admin,humas')->group(function () {
+        Route::middleware([
+            SurveiRole::class.':admin,humas',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
             Route::resource('periode', PeriodeController::class)->except(['show']);
 
             // Target partisipasi per kelompok responden
@@ -207,7 +219,10 @@ Route::prefix('survei')->name('survei.')->group(function () {
         });
 
         // Aspek dan manajemen akun: khusus Super Admin
-        Route::middleware(SurveiRole::class.':admin')->group(function () {
+        Route::middleware([
+            SurveiRole::class.':admin',
+            RoleDatabaseConnection::class,
+        ])->group(function () {
             Route::resource('aspek', AspekController::class)->except(['show']);
             Route::resource('akun', AkunController::class)->except(['show']);
         });

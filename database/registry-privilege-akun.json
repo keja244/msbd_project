@@ -1686,5 +1686,483 @@
                 }
             }
         }
+    },
+    "pra_target_responden": {
+        "dicatat_pada": "2026-12-11T22:54:59+07:00",
+        "tabel": [
+            "target_responden",
+            "pertanyaan_target_responden"
+        ],
+        "akun": {
+            "u_humas@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "berita": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "berita_foto": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "guru_tendik": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "jawaban": [],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "partisipasi": [],
+                    "pertanyaan": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "survei": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "target_partisipasi": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "v_analisis_target_partisipasi_survei": [
+                        "Select"
+                    ],
+                    "v_ikm_both_per_kategori": [
+                        "Select"
+                    ],
+                    "v_ranking_aspek_ikm": [
+                        "Select"
+                    ],
+                    "v_rekap_ikm_both": [
+                        "Select"
+                    ],
+                    "v_rekap_predikat_mutu_survei": [
+                        "Select"
+                    ],
+                    "v_rekap_rata_rata_ikm_per_aspek": [
+                        "Select"
+                    ],
+                    "v_ringkasan_progres_survei": [
+                        "Select"
+                    ],
+                    "v_statistik_partisipasi_responden": [
+                        "Select"
+                    ]
+                }
+            },
+            "u_siswa@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "berita": [
+                        "Select"
+                    ],
+                    "berita_foto": [
+                        "Select"
+                    ],
+                    "ekskul_aktivitas": [
+                        "Select"
+                    ],
+                    "ekskul_galeri": [
+                        "Select"
+                    ],
+                    "ekskul_master": [
+                        "Select"
+                    ],
+                    "jawaban": [
+                        "Insert"
+                    ],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "partisipasi": [
+                        "Insert"
+                    ],
+                    "pertanyaan": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select"
+                    ],
+                    "prestasi": [
+                        "Select"
+                    ],
+                    "siswa": [],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_publik": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ]
+                }
+            },
+            "u_guru_tendik@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "berita": [
+                        "Select"
+                    ],
+                    "berita_foto": [
+                        "Select"
+                    ],
+                    "ekskul_aktivitas": [
+                        "Select"
+                    ],
+                    "ekskul_galeri": [
+                        "Select"
+                    ],
+                    "ekskul_master": [
+                        "Select"
+                    ],
+                    "guru_tendik": [],
+                    "jawaban": [
+                        "Insert"
+                    ],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "partisipasi": [
+                        "Insert"
+                    ],
+                    "pertanyaan": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select"
+                    ],
+                    "prestasi": [
+                        "Select"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_publik": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ]
+                }
+            },
+            "u_masyarakat@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select"
+                    ],
+                    "berita": [
+                        "Select"
+                    ],
+                    "berita_foto": [
+                        "Select"
+                    ],
+                    "ekskul_aktivitas": [
+                        "Select"
+                    ],
+                    "ekskul_galeri": [
+                        "Select"
+                    ],
+                    "ekskul_master": [
+                        "Select"
+                    ],
+                    "jawaban": [
+                        "Insert"
+                    ],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "partisipasi": [
+                        "Insert"
+                    ],
+                    "pertanyaan": [
+                        "Select"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select"
+                    ],
+                    "prestasi": [
+                        "Select"
+                    ],
+                    "survei": [
+                        "Select"
+                    ],
+                    "v_hasil_survei_publik": [
+                        "Select"
+                    ],
+                    "v_inventaris_sarpras_aktif": [
+                        "Select"
+                    ]
+                }
+            }
+        }
+    },
+    "target_responden": {
+        "status": "dijalankan",
+        "delta_ditambahkan": [
+            {
+                "tabel": "target_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "target_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_siswa@localhost"
+            },
+            {
+                "tabel": "target_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_guru_tendik@localhost"
+            },
+            {
+                "tabel": "target_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_masyarakat@localhost"
+            },
+            {
+                "tabel": "pertanyaan_target_responden",
+                "priv": [
+                    "Select",
+                    "Insert",
+                    "Delete"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "pertanyaan_target_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_siswa@localhost"
+            },
+            {
+                "tabel": "pertanyaan_target_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_guru_tendik@localhost"
+            },
+            {
+                "tabel": "pertanyaan_target_responden",
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_masyarakat@localhost"
+            }
+        ],
+        "dijalankan_pada": "2026-12-11T22:54:59+07:00"
+    },
+    "pra_humas_6b": {
+        "dicatat_pada": "2026-12-12T00:43:36+07:00",
+        "akun": {
+            "u_humas@localhost": {
+                "tabel_priv": {
+                    "aspek": [
+                        "Select"
+                    ],
+                    "aspek_kategori": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "berita": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "berita_foto": [
+                        "Select",
+                        "Insert",
+                        "Update",
+                        "Delete"
+                    ],
+                    "guru_tendik": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "jawaban": [],
+                    "kategori_responden": [
+                        "Select"
+                    ],
+                    "partisipasi": [],
+                    "pertanyaan": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "pertanyaan_opsi": [
+                        "Select"
+                    ],
+                    "pertanyaan_target_responden": [
+                        "Select",
+                        "Insert",
+                        "Delete"
+                    ],
+                    "role_aspek": [
+                        "Select"
+                    ],
+                    "roles": [
+                        "Select"
+                    ],
+                    "survei": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "target_partisipasi": [
+                        "Select",
+                        "Insert",
+                        "Update"
+                    ],
+                    "target_responden": [
+                        "Select"
+                    ],
+                    "v_analisis_target_partisipasi_survei": [
+                        "Select"
+                    ],
+                    "v_ikm_both_per_kategori": [
+                        "Select"
+                    ],
+                    "v_ranking_aspek_ikm": [
+                        "Select"
+                    ],
+                    "v_rekap_ikm_both": [
+                        "Select"
+                    ],
+                    "v_rekap_predikat_mutu_survei": [
+                        "Select"
+                    ],
+                    "v_rekap_rata_rata_ikm_per_aspek": [
+                        "Select"
+                    ],
+                    "v_ringkasan_progres_survei": [
+                        "Select"
+                    ],
+                    "v_statistik_partisipasi_responden": [
+                        "Select"
+                    ]
+                },
+                "kolom_priv": {
+                    "jawaban": {
+                        "jawaban_id": [
+                            "Select"
+                        ],
+                        "partisipasi_id": [
+                            "Select"
+                        ],
+                        "pertanyaan_id": [
+                            "Select"
+                        ],
+                        "skor": [
+                            "Select"
+                        ],
+                        "survei_id": [
+                            "Select"
+                        ]
+                    },
+                    "partisipasi": {
+                        "jenis_responden_eksternal": [
+                            "Select"
+                        ],
+                        "kategori_id": [
+                            "Select"
+                        ],
+                        "partisipasi_id": [
+                            "Select"
+                        ],
+                        "survei_id": [
+                            "Select"
+                        ],
+                        "tanggal_isi": [
+                            "Select"
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "humas_6b": {
+        "status": "dijalankan",
+        "delta_ditambahkan": [
+            {
+                "tabel": "pertanyaan_opsi",
+                "kolom": null,
+                "priv": [
+                    "Insert",
+                    "Update",
+                    "Delete"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "aspek_kategori",
+                "kolom": null,
+                "priv": [
+                    "Delete"
+                ],
+                "akun": "u_humas@localhost"
+            },
+            {
+                "tabel": "jawaban",
+                "kolom": [
+                    "opsi_id"
+                ],
+                "priv": [
+                    "Select"
+                ],
+                "akun": "u_humas@localhost"
+            }
+        ],
+        "dijalankan_pada": "2026-12-12T00:43:36+07:00"
     }
 }

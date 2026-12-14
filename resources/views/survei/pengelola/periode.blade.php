@@ -327,12 +327,13 @@
                                 {{ $item->nama_aspek }}
                             </label>
 
-                            <div class="mt-3 ml-7 space-y-2.5">
+                            <div class="mt-3 ml-7 space-y-2.5" data-aspek-kategori="{{ $item->aspek_id }}">
                                 <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         name="semua_kategori[{{ $item->aspek_id }}]"
                                         value="1"
+                                        data-semua-kategori="{{ $item->aspek_id }}"
                                         @checked(
                                             in_array($item->aspek_id, $pilihanSemua) ||
                                             isset($pilihanSemua[$item->aspek_id])
@@ -343,21 +344,22 @@
                                 </label>
 
                                 <div class="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                                    Atau pilih kategori tertentu:
+                                    Atau pilih satu kategori tertentu:
                                 </div>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     @foreach($kategori as $k)
                                         <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
                                             <input
-                                                type="checkbox"
+                                                type="radio"
                                                 name="kategori_ids[{{ $item->aspek_id }}][]"
                                                 value="{{ $k->kategori_id }}"
+                                                data-kategori-tertentu="{{ $item->aspek_id }}"
                                                 @checked(in_array(
                                                     $k->kategori_id,
-                                                    $pilihanKategori[$item->aspek_id] ?? []
+                                                    (array) ($pilihanKategori[$item->aspek_id] ?? [])
                                                 ))
-                                                class="rounded border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green"
+                                                class="border-gray-300 dark:border-gray-600 text-smanda-green-dark focus:ring-smanda-green"
                                             >
                                             {{ $k->nama }}
                                         </label>
@@ -387,6 +389,35 @@
             </div>
         </form>
     </div>
+
+    <script>
+        (function () {
+            document.querySelectorAll('[data-semua-kategori]').forEach(function (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    if (!checkbox.checked) {
+                        return;
+                    }
+                    var aspekId = checkbox.getAttribute('data-semua-kategori');
+                    document.querySelectorAll('[data-kategori-tertentu="' + aspekId + '"]').forEach(function (radio) {
+                        radio.checked = false;
+                    });
+                });
+            });
+
+            document.querySelectorAll('[data-kategori-tertentu]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    if (!radio.checked) {
+                        return;
+                    }
+                    var aspekId = radio.getAttribute('data-kategori-tertentu');
+                    var semua = document.querySelector('[data-semua-kategori="' + aspekId + '"]');
+                    if (semua) {
+                        semua.checked = false;
+                    }
+                });
+            });
+        })();
+    </script>
 
 @endif
 
