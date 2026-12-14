@@ -13,7 +13,7 @@ return new class extends Migration
 
         $database = DB::getDatabaseName();
 
-        DB::statement("GRANT SELECT (deleted_at) ON `{$database}`.`siswa` TO 'u_siswa'@'localhost'");
+        DB::statement("GRANT SELECT (deleted_at, status) ON `{$database}`.`siswa` TO 'u_siswa'@'localhost'");
         DB::statement("GRANT SELECT (deleted_at) ON `{$database}`.`guru_tendik` TO 'u_guru_tendik'@'localhost'");
         DB::statement('FLUSH PRIVILEGES');
     }
@@ -26,7 +26,7 @@ return new class extends Migration
 
         $database = DB::getDatabaseName();
 
-        DB::statement("REVOKE SELECT (deleted_at) ON `{$database}`.`siswa` FROM 'u_siswa'@'localhost'");
+        DB::statement("REVOKE SELECT (deleted_at, status) ON `{$database}`.`siswa` FROM 'u_siswa'@'localhost'");
         DB::statement("REVOKE SELECT (deleted_at) ON `{$database}`.`guru_tendik` FROM 'u_guru_tendik'@'localhost'");
         DB::statement('FLUSH PRIVILEGES');
     }
