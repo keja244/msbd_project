@@ -45,7 +45,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::prefix('profil')->group(function () {
     Route::get('/tentang', function () {
-        return view('profil-sekolah.tentang');
+        $ringkasanPrestasi = PrestasiStatistik::ringkasan();
+
+        return view('profil-sekolah.tentang', compact('ringkasanPrestasi'));
     })->name('profil.tentang');
 
     Route::get('/kepala-sekolah', [KepalaSekolahController::class, 'index'])
@@ -112,7 +114,22 @@ Route::prefix('akademik')->group(function () {
     })->name('kalender');
 
     Route::get('/kalender-tahunan', function () {
-        return view('akademik.kalender-tahunan');
+        $events = Schema::hasTable('kalender_kegiatan')
+            ? DB::table('kalender_kegiatan')
+                ->whereNull('deleted_at')
+                ->orderBy('tanggal_mulai')
+                ->get()
+                ->map(fn ($e) => [
+                    'judul' => $e->judul,
+                    'tanggal_mulai' => $e->tanggal_mulai,
+                    'tanggal_selesai' => $e->tanggal_selesai,
+                    'kategori' => $e->kategori,
+                    'deskripsi' => $e->deskripsi,
+                ])
+                ->all()
+            : [];
+
+        return view('akademik.kalender-tahunan', compact('events'));
     })->name('kalender.tahunan');
 
     Route::get('/prestasi', [PrestasiController::class, 'index'])->name('akademik.prestasi');
@@ -127,7 +144,12 @@ Route::prefix('akademik')->group(function () {
 Route::prefix('direktori')->group(function () {
     Route::get('/siswa', function () {
         $siswaList = Schema::hasTable('siswa')
-            ? DB::table('siswa')->whereNull('deleted_at')->orderBy('kelas')->orderBy('nama_lengkap')->get()
+            ? DB::table('siswa')
+                ->whereNull('deleted_at')
+                ->where('status', 'Aktif')
+                ->orderBy('kelas')
+                ->orderBy('nama_lengkap')
+                ->get(['siswa_id', 'nis', 'nama_lengkap', 'kelas'])
             : collect();
 
         return view('direktori.siswa', compact('siswaList'));
@@ -140,8 +162,22 @@ Route::prefix('direktori')->group(function () {
                     Schema::hasColumn('guru_tendik', 'status'),
                     fn ($q) => $q->where('status', 'Aktif')
                 )
-                ->orderBy('nama_lengkap')
                 ->get()
+                ->sortBy(function ($g) {
+                    $jab = strtolower(trim((string) ($g->jabatan ?? '')));
+                    $rank = match (true) {
+                        str_contains($jab, 'kepala sekolah') => 1,
+                        str_contains($jab, 'wakil') || str_contains($jab, 'wakasek') => 2,
+                        str_contains($jab, 'humas') || str_contains($jab, 'kurikulum') || str_contains($jab, 'kesiswaan') || str_contains($jab, 'sarpras') || str_contains($jab, 'koordinator') => 3,
+                        str_contains($jab, 'guru') => 4,
+                        default => 5,
+                    };
+                    $mapel = strtolower(trim((string) ($g->bidang_studi ?? '')));
+                    $nama = strtolower(trim((string) ($g->nama_lengkap ?? '')));
+
+                    return sprintf('%02d|%s|%s', $rank, $mapel !== '' ? $mapel : 'zzz', $nama);
+                })
+                ->values()
             : collect();
 
         return view('direktori.guru', compact('guruList'));
@@ -206,7 +242,36 @@ Route::get('/kelulusan', function () {
 // --- KONTAK ---
 Route::get('/kontak', function () {
     return view('kontak');
-});
+})->name('kontak');
+
+Route::post('/kontak', function (\Illuminate\Http\Request $request) {
+    $data = $request->validate([
+        'nama' => ['required', 'string', 'max:100'],
+        'kontak' => ['required', 'string', 'max:100'],
+        'topik' => ['required', 'in:alumni,umum,ppdb'],
+        'angkatan' => ['nullable', 'string', 'max:20'],
+        'pesan' => ['required', 'string', 'max:2000'],
+    ]);
+
+    try {
+        if (Schema::hasTable('log_aktivitas')) {
+            DB::table('log_aktivitas')->insert([
+                'user_id' => null,
+                'aksi' => 'KONTAK ['.$data['topik'].']: '.$data['nama'].' ('.$data['kontak'].')',
+                'tabel_terkait' => 'kontak_publik',
+                'record_id' => 0,
+                'ip_address' => $request->ip() ?? '127.0.0.1',
+                'created_at' => now(),
+            ]);
+        }
+    } catch (\Throwable) {
+        // Tetap lanjutkan respons sukses bila log tidak tersedia
+    }
+
+    return redirect()
+        ->route('kontak', ['topik' => $data['topik']])
+        ->with('success', 'Terima kasih, permohonan Anda telah dicatat. Tim Tata Usaha/Kesiswaan akan menindaklanjuti melalui kontak yang Anda cantumkan.');
+})->name('kontak.kirim');
 
 // --- LOGIN KHUSUS PENGELOLA (DARI FOOTER) ---
 Route::prefix('pengelola')->name('pengelola.')->group(function () {
@@ -236,6 +301,7 @@ Route::prefix('survei')->name('survei.')->group(function () {
         RoleDatabaseConnection::class,
     ])->group(function () {
         Route::get('/isi/review', [IsiController::class, 'review'])->name('isi.review');
+        Route::post('/isi/autosave', [IsiController::class, 'autoSave'])->name('isi.autosave');
         Route::post('/isi/draft', [IsiController::class, 'simpanDraft'])->name('isi.draft');
         Route::get('/isi', [IsiController::class, 'index'])->name('isi');
         Route::post('/isi', [IsiController::class, 'store'])->name('isi.simpan');
@@ -316,6 +382,7 @@ Route::prefix('survei')->name('survei.')->group(function () {
             RoleDatabaseConnection::class,
         ])->group(function () {
             Route::resource('aspek', AspekController::class)->except(['show']);
+            Route::post('akun/massal', [AkunController::class, 'buatAkunMassal'])->name('akun.massal');
             Route::resource('akun', AkunController::class)->except(['show']);
         });
 
@@ -382,6 +449,7 @@ Route::prefix('survei')->name('survei.')->group(function () {
             // Kelompok 2: Kesiswaan, Super Admin & Humas
             Route::middleware(SurveiRole::class.':kesiswaan,admin,humas')->group(function () {
                 Route::resource('prestasi', PrestasiKontenController::class)->except(['show']);
+                Route::post('siswa/mutasi-alumni', [SiswaKontenController::class, 'mutasiAlumniMassal'])->name('siswa.mutasi-alumni');
                 Route::resource('siswa', SiswaKontenController::class)->except(['show']);
                 Route::resource('alumni', AlumniKontenController::class)->except(['show']);
             });

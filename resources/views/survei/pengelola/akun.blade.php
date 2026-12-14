@@ -26,10 +26,30 @@
             </p>
         </div>
 
-        <a href="{{ route('survei.dashboard.akun.create') }}"
-            class="px-4 py-2.5 rounded-lg bg-smanda-green-dark hover:bg-smanda-green text-white text-sm font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green">
-            + Tambah Akun
-        </a>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <form method="POST" action="{{ route('survei.dashboard.akun.massal') }}" class="inline" onsubmit="return confirm('Buat akun massal untuk seluruh siswa aktif yang belum punya akun?')">
+                @csrf
+                <input type="hidden" name="target" value="siswa">
+                <button type="submit"
+                    class="px-3.5 py-2.5 rounded-lg border border-smanda-green-dark text-smanda-green-dark dark:text-smanda-green dark:border-smanda-green hover:bg-smanda-green-light dark:hover:bg-gray-700 text-xs font-bold transition-colors">
+                    + Akun Massal Siswa
+                </button>
+            </form>
+
+            <form method="POST" action="{{ route('survei.dashboard.akun.massal') }}" class="inline" onsubmit="return confirm('Buat akun massal untuk seluruh guru & tendik yang belum punya akun?')">
+                @csrf
+                <input type="hidden" name="target" value="guru_tendik">
+                <button type="submit"
+                    class="px-3.5 py-2.5 rounded-lg border border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400 hover:bg-blue-50 dark:hover:bg-gray-700 text-xs font-bold transition-colors">
+                    + Akun Massal Guru/Tendik
+                </button>
+            </form>
+
+            <a href="{{ route('survei.dashboard.akun.create') }}"
+                class="px-4 py-2.5 rounded-lg bg-smanda-green-dark hover:bg-smanda-green text-white text-sm font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green">
+                + Tambah Akun
+            </a>
+        </div>
     </div>
 
     <div class="p-6">

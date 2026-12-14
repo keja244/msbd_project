@@ -107,4 +107,65 @@ class PrestasiStatistik
             ->orderByDesc('tahun')
             ->get();
     }
+
+    /**
+     * Memanggil Stored Procedure `sp_rekap_statistik_prestasi` untuk rekap
+     * berparameter tahun (dengan fallback aman untuk SQLite/uji).
+     */
+    public static function rekapTahun(?int $tahun = null): object
+    {
+        $default = (object) [
+            'total_prestasi' => 0,
+            'total_internasional' => 0,
+            'total_nasional' => 0,
+            'total_provinsi' => 0,
+            'total_kabupaten' => 0,
+            'total_poin' => 0,
+        ];
+
+        if (! Schema::hasTable('prestasi')) {
+            return $default;
+        }
+
+        if (DB::getDriverName() === 'mysql') {
+            try {
+                $rows = DB::select('CALL sp_rekap_statistik_prestasi(?)', [$tahun]);
+                if (! empty($rows[0])) {
+                    $r = $rows[0];
+
+                    return (object) [
+                        'total_prestasi' => (int) ($r->total_prestasi ?? 0),
+                        'total_internasional' => (int) ($r->total_internasional ?? 0),
+                        'total_nasional' => (int) ($r->total_nasional ?? 0),
+                        'total_provinsi' => (int) ($r->total_provinsi ?? 0),
+                        'total_kabupaten' => (int) ($r->total_kabupaten ?? 0),
+                        'total_poin' => (int) ($r->total_poin ?? 0),
+                    ];
+                }
+            } catch (\Throwable) {
+                // Fallback ke query builder
+            }
+        }
+
+        $q = DB::table('prestasi')->whereNull('deleted_at');
+        if ($tahun !== null) {
+            $q->where('tahun', $tahun);
+        }
+        $rows = $q->get();
+
+        return (object) [
+            'total_prestasi' => $rows->count(),
+            'total_internasional' => $rows->where('tingkat', 'Internasional')->count(),
+            'total_nasional' => $rows->where('tingkat', 'Nasional')->count(),
+            'total_provinsi' => $rows->where('tingkat', 'Provinsi')->count(),
+            'total_kabupaten' => $rows->where('tingkat', 'Kabupaten')->count(),
+            'total_poin' => $rows->sum(fn ($r) => match ($r->tingkat) {
+                'Internasional' => 100,
+                'Nasional' => 75,
+                'Provinsi' => 50,
+                'Kabupaten' => 25,
+                default => 0,
+            }),
+        ];
+    }
 }

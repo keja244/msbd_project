@@ -34,21 +34,23 @@ class SiswaSeeder extends Seeder
         ];
 
         foreach ($siswa as [$id, $userId, $nisn, $nis, $nama, $kelas, $jk, $tahunMasuk, $status]) {
-            DB::table('siswa')->insert([
-                'siswa_id' => $id,
-                'user_id' => $userId,
-                'nisn' => $nisn,
-                'nama_lengkap' => $nama,
-                'kelas' => $kelas,
-                'jenis_kelamin' => $jk,
-                'tahun_masuk' => $tahunMasuk,
-                'status' => $status,
-                'created_at' => '2026-11-21 01:10:00',
-                'updated_at' => '2026-11-21 01:10:00',
-                'deleted_at' => null,
-                'nis' => $nis,
-                'angkatan' => $tahunMasuk,
-            ]);
+            DB::table('siswa')->updateOrInsert(
+                ['siswa_id' => $id],
+                [
+                    'user_id' => $userId,
+                    'nisn' => $nisn,
+                    'nama_lengkap' => $nama,
+                    'kelas' => $kelas,
+                    'jenis_kelamin' => $jk,
+                    'tahun_masuk' => $tahunMasuk,
+                    'status' => $status,
+                    'created_at' => '2026-11-21 01:10:00',
+                    'updated_at' => '2026-11-21 01:10:00',
+                    'deleted_at' => null,
+                    'nis' => $nis,
+                    'angkatan' => $tahunMasuk,
+                ]
+            );
         }
     }
 }

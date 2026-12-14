@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
 use App\Support\DataSurvei;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -26,13 +28,17 @@ class IsiController extends Controller
 
     public function index(Request $request)
     {
-        if ($request->session()->get('survei.responden.selesai')) {
-            return redirect()->route('survei.selesai');
+        if ($resp = $this->tolakSiswaAlumni($request)) {
+            return $resp;
         }
 
         $survei = DataSurvei::surveiAktif();
         if (! $survei) {
             return $this->redirectTanpaSurveiAktif();
+        }
+
+        if ($this->sudahMengisiSurvei($request, (int) $survei->survei_id)) {
+            return redirect()->route('survei.selesai');
         }
 
         $kategori = $this->kategori($request);
@@ -83,13 +89,13 @@ class IsiController extends Controller
 
     public function review(Request $request)
     {
-        if ($request->session()->get('survei.responden.selesai')) {
-            return redirect()->route('survei.selesai');
-        }
-
         $survei = DataSurvei::surveiAktif();
         if (! $survei) {
             return $this->redirectTanpaSurveiAktif();
+        }
+
+        if ($this->sudahMengisiSurvei($request, (int) $survei->survei_id)) {
+            return redirect()->route('survei.selesai');
         }
 
         $kategori = $this->kategori($request);
@@ -126,12 +132,13 @@ class IsiController extends Controller
 
     public function simpanDraft(Request $request)
     {
-        if ($request->session()->get('survei.responden.selesai')) {
-            return redirect()->route('survei.selesai');
+        $surveiAktif = DataSurvei::surveiAktif();
+        if (! $surveiAktif) {
+            return $this->redirectTanpaSurveiAktif();
         }
 
-        if (! DataSurvei::surveiAktif()) {
-            return $this->redirectTanpaSurveiAktif();
+        if ($this->sudahMengisiSurvei($request, (int) $surveiAktif->survei_id)) {
+            return redirect()->route('survei.selesai');
         }
 
         $navigasi = $request->validate([
@@ -178,21 +185,80 @@ class IsiController extends Controller
             $daftarSemuaPertanyaan
         );
         $draf = $this->gabungkanDraf($draf, $dataJawaban);
-        $request->session()->put(self::KUNCI_DRAF, $draf);
+        $this->simpanDrafKeSesiDanDb($request, (int) $survei->survei_id, $draf);
 
         return $navigasi['bagian_tujuan'] === 'review'
             ? redirect()->route('survei.isi.review')
             : redirect()->route('survei.isi', ['bagian' => $navigasi['bagian_tujuan']]);
     }
 
-    public function store(Request $request)
+    /**
+     * Auto-save draf jawaban via AJAX (ala Google Form).
+     */
+    public function autoSave(Request $request): JsonResponse
     {
-        if ($request->session()->get('survei.responden.selesai')) {
-            return redirect()->route('survei.selesai');
+        $surveiAktif = DataSurvei::surveiAktif();
+        if (! $surveiAktif || $this->sudahMengisiSurvei($request, (int) $surveiAktif->survei_id)) {
+            return response()->json(['saved' => false], 409);
         }
 
-        if (! DataSurvei::surveiAktif()) {
+        $navigasi = $request->validate([
+            'survei_id' => ['required', 'integer'],
+            'bagian' => ['required', Rule::in(array_keys(self::BAGIAN_SURVEI))],
+        ]);
+
+        $survei = $this->surveiAktifDenganId((int) $navigasi['survei_id']);
+        if (! $survei) {
+            return response()->json(['saved' => false], 404);
+        }
+
+        $kategori = $this->kategori($request);
+        $targetRespondenKode = $this->targetRespondenKode($request);
+        if (! $targetRespondenKode) {
+            return response()->json(['saved' => false], 403);
+        }
+
+        $dataPertanyaan = DataSurvei::pertanyaan(
+            (string) $kategori,
+            $survei->survei_id,
+            $targetRespondenKode
+        );
+        $bagian = $this->bentukBagian($dataPertanyaan);
+        $daftarSemuaPertanyaan = $this->daftarPertanyaan($bagian);
+        $daftarPertanyaanBagian = collect($bagian[$navigasi['bagian']]['pertanyaan']);
+
+        $this->tolakIdPertanyaanDiLuarDaftar($request, $daftarPertanyaanBagian);
+        $dataJawaban = Validator::make(
+            $request->all(),
+            $this->aturanJawaban($daftarPertanyaanBagian, $survei, false)
+        )->validate();
+
+        $draf = $this->rapikanDraf(
+            $this->drafUntukSurvei($request, (int) $survei->survei_id),
+            $daftarSemuaPertanyaan
+        );
+        $draf = $this->gabungkanDraf($draf, $dataJawaban);
+        $this->simpanDrafKeSesiDanDb($request, (int) $survei->survei_id, $draf);
+
+        return response()->json([
+            'saved' => true,
+            'updated_at' => now()->format('H:i'),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        if ($resp = $this->tolakSiswaAlumni($request)) {
+            return $resp;
+        }
+
+        $surveiAktif = DataSurvei::surveiAktif();
+        if (! $surveiAktif) {
             return $this->redirectTanpaSurveiAktif();
+        }
+
+        if ($this->sudahMengisiSurvei($request, (int) $surveiAktif->survei_id)) {
+            return redirect()->route('survei.selesai');
         }
 
         $kategori = $this->kategori($request);
@@ -407,14 +473,105 @@ class IsiController extends Controller
         });
 
         $request->session()->forget(self::KUNCI_DRAF);
-        $request->session()->put('survei.responden.selesai', true);
+        $this->hapusDrafDb($request, (int) $survei->survei_id);
+        $selesaiIds = array_values(array_unique(array_merge(
+            array_map('intval', (array) $request->session()->get('survei.responden.selesai_survei_ids', [])),
+            [(int) $survei->survei_id]
+        )));
+        $request->session()->put('survei.responden.selesai_survei_ids', $selesaiIds);
 
         return redirect()->route('survei.selesai');
+    }
+
+    /**
+     * Cek apakah responden sudah tercatat mengisi survei tertentu (berdasarkan
+     * session per-survei_id maupun tabel `partisipasi` di database).
+     */
+    private function sudahMengisiSurvei(Request $request, int $surveiId): bool
+    {
+        $selesaiIds = array_map(
+            'intval',
+            (array) $request->session()->get('survei.responden.selesai_survei_ids', [])
+        );
+
+        if (in_array($surveiId, $selesaiIds, true)) {
+            return true;
+        }
+
+        $kategoriId = $this->kategoriId($this->kategori($request));
+        if (! $kategoriId) {
+            return false;
+        }
+
+        if ($kategoriId === 3) {
+            $kontak = preg_replace('/\D+/', '', (string) $request->session()->get('survei.kontak', ''));
+            if (! $kontak) {
+                return false;
+            }
+            $identitasHash = hash('sha256', $surveiId.'|'.$kontak);
+
+            return DB::table('partisipasi')
+                ->where('survei_id', $surveiId)
+                ->where('identitas_hash', $identitasHash)
+                ->exists();
+        }
+
+        $userId = $request->session()->get('survei.user_id');
+        if (! is_numeric($userId)) {
+            return false;
+        }
+
+        if ($kategoriId === 1) {
+            $siswaId = DB::table('siswa')
+                ->where('user_id', (int) $userId)
+                ->whereNull('deleted_at')
+                ->value('siswa_id');
+
+            return $siswaId
+                ? DB::table('partisipasi')->where('survei_id', $surveiId)->where('siswa_id', $siswaId)->exists()
+                : false;
+        }
+
+        $tendikId = DB::table('guru_tendik')
+            ->where('user_id', (int) $userId)
+            ->whereNull('deleted_at')
+            ->value('tendik_id');
+
+        return $tendikId
+            ? DB::table('partisipasi')->where('survei_id', $surveiId)->where('guru_tendik_id', $tendikId)->exists()
+            : false;
     }
 
     public function selesai()
     {
         return view('survei.responden.selesai');
+    }
+
+    private function tolakSiswaAlumni(Request $request)
+    {
+        if ($request->session()->get('survei.role') !== 'siswa') {
+            return null;
+        }
+
+        $userId = $request->session()->get('survei.user_id');
+        if (! is_numeric($userId)) {
+            return null;
+        }
+
+        $status = DB::table('siswa')
+            ->where('user_id', (int) $userId)
+            ->whereNull('deleted_at')
+            ->value('status');
+
+        if ($status === 'Alumni') {
+            \App\Http\Middleware\SurveiRole::bersihkanSession($request);
+
+            return redirect()
+                ->route('survei.welcome')
+                ->withErrors(['survei' => 'Anda sudah bukan siswa, silahkan masuk lewat tamu']);
+        }
+
+        return null;
     }
 
     private function redirectTanpaSurveiAktif()
@@ -474,6 +631,13 @@ class IsiController extends Controller
         $draf = $request->session()->get(self::KUNCI_DRAF);
 
         if (! is_array($draf) || (int) ($draf['survei_id'] ?? 0) !== $surveiId) {
+            $drafDb = $this->muatDrafDariDb($request, $surveiId);
+            if ($drafDb !== null) {
+                $request->session()->put(self::KUNCI_DRAF, $drafDb);
+
+                return $drafDb;
+            }
+
             return $this->drafKosong($surveiId);
         }
 
@@ -487,6 +651,90 @@ class IsiController extends Controller
         $draf['isian'] = $draf['isian'] ?? '';
 
         return $draf;
+    }
+
+    private function identitasKunciDraf(Request $request, int $surveiId): ?string
+    {
+        $role = $request->session()->get('survei.role');
+        if ($role === 'tamu') {
+            $kontak = preg_replace('/\D+/', '', (string) $request->session()->get('survei.kontak', ''));
+
+            return $kontak !== '' ? 'tamu:'.hash('sha256', $surveiId.'|'.$kontak) : null;
+        }
+
+        $userId = $request->session()->get('survei.user_id');
+
+        return is_numeric($userId) ? $role.':'.(int) $userId : null;
+    }
+
+    private function muatDrafDariDb(Request $request, int $surveiId): ?array
+    {
+        $kunci = $this->identitasKunciDraf($request, $surveiId);
+        if (! $kunci || ! Schema::hasTable('survei_draf')) {
+            return null;
+        }
+
+        try {
+            $row = DB::table('survei_draf')
+                ->where('survei_id', $surveiId)
+                ->where('identitas_kunci', $kunci)
+                ->first(['payload']);
+
+            if (! $row || ! $row->payload) {
+                return null;
+            }
+
+            $decoded = json_decode($row->payload, true);
+            if (! is_array($decoded)) {
+                return null;
+            }
+
+            return array_merge($this->drafKosong($surveiId), $decoded, ['survei_id' => $surveiId]);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private function simpanDrafKeSesiDanDb(Request $request, int $surveiId, array $draf): void
+    {
+        $request->session()->put(self::KUNCI_DRAF, $draf);
+
+        $kunci = $this->identitasKunciDraf($request, $surveiId);
+        if (! $kunci || ! Schema::hasTable('survei_draf')) {
+            return;
+        }
+
+        try {
+            DB::table('survei_draf')->updateOrInsert(
+                [
+                    'survei_id' => $surveiId,
+                    'identitas_kunci' => $kunci,
+                ],
+                [
+                    'payload' => json_encode($draf),
+                    'updated_at' => now(),
+                ]
+            );
+        } catch (\Throwable) {
+            // Sesi tetap tersimpan bila tabel/koneksi draf tidak tersedia
+        }
+    }
+
+    private function hapusDrafDb(Request $request, int $surveiId): void
+    {
+        $kunci = $this->identitasKunciDraf($request, $surveiId);
+        if (! $kunci || ! Schema::hasTable('survei_draf')) {
+            return;
+        }
+
+        try {
+            DB::table('survei_draf')
+                ->where('survei_id', $surveiId)
+                ->where('identitas_kunci', $kunci)
+                ->delete();
+        } catch (\Throwable) {
+            // Abaikan bila gagal
+        }
     }
 
     private function rapikanDraf(array $draf, Collection $daftarPertanyaan): array

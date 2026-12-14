@@ -1,5 +1,3 @@
-<a href="{{ route('profil.kepala-sekolah') }}">Kepala Sekolah</a>
-
 @extends('layouts.app') {{-- Sesuaikan dengan nama file layout utama kamu --}}
 
 @section('content')

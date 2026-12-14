@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\SurveiRole;
 use App\Support\DataSurvei;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -46,6 +47,30 @@ class AuthController extends Controller
                 ->withErrors([
                     'username' => 'Role akun belum memiliki akses ke sistem survei.',
                 ]);
+        }
+
+        if ($role === 'siswa') {
+            $statusSiswa = DB::connection('mysql_auth')
+                ->table('siswa')
+                ->where('user_id', (int) $user->user_id)
+                ->whereNull('deleted_at')
+                ->value('status');
+
+            if ($statusSiswa === 'Alumni') {
+                return back()
+                    ->withInput($request->only('username'))
+                    ->withErrors([
+                        'username' => 'Anda sudah bukan siswa, silahkan masuk lewat tamu',
+                    ]);
+            }
+
+            if ($statusSiswa !== null && $statusSiswa !== 'Aktif') {
+                return back()
+                    ->withInput($request->only('username'))
+                    ->withErrors([
+                        'username' => 'Status siswa tidak aktif untuk mengisi survei.',
+                    ]);
+            }
         }
 
         if ($role === 'guru_tendik') {
@@ -148,6 +173,10 @@ class AuthController extends Controller
 
     private function autentikasiSiswa(object $siswa, string $password): array
     {
+        if ($siswa->status === 'Alumni') {
+            return [null, 'Anda sudah bukan siswa, silahkan masuk lewat tamu'];
+        }
+
         if ($siswa->status !== 'Aktif') {
             return [null, 'Status siswa tidak aktif untuk mengisi survei.'];
         }
@@ -404,11 +433,16 @@ class AuthController extends Controller
             || SurveiRole::adalahRolePengelola($request->session()->get('survei.role'));
 
         SurveiRole::bersihkanSession($request);
-        $request->session()->regenerate();
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return $adalahPengelola
+        $redirect = $adalahPengelola
             ? redirect()->route('home')
             : redirect()->route('survei.welcome');
+
+        return $redirect
+            ->withCookie(Cookie::forget((string) config('session.cookie')))
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private')
+            ->header('Pragma', 'no-cache');
     }
 }

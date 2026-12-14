@@ -36,6 +36,41 @@
                     /* localStorage tidak tersedia: sidebar tetap terbuka */
                 }
             })();
+
+            // Anti-bfcache: jika browser memulihkan halaman privat dari cache saat Back/Forward,
+            // paksa validasi ulang ke server (sesi aktif tetap masuk, sesi logout langsung ditolak).
+            window.addEventListener('pageshow', function (event) {
+                var navEntries = window.performance && window.performance.getEntriesByType
+                    ? window.performance.getEntriesByType('navigation')
+                    : [];
+                var isBackForward = navEntries.length > 0 && navEntries[0].type === 'back_forward';
+                if (event.persisted || isBackForward) {
+                    window.location.reload();
+                }
+            });
+
+            // Pertahankan posisi gulir menu sidebar pengelola saat berpindah halaman
+            document.addEventListener('DOMContentLoaded', function () {
+                var svMenu = document.querySelector('#sv-sidebar .sv-menu');
+                if (!svMenu) return;
+
+                try {
+                    var savedScroll = sessionStorage.getItem('sv-sidebar-scroll');
+                    if (savedScroll !== null) {
+                        svMenu.scrollTop = parseInt(savedScroll, 10) || 0;
+                    }
+                    svMenu.addEventListener('scroll', function () {
+                        sessionStorage.setItem('sv-sidebar-scroll', String(svMenu.scrollTop));
+                    }, { passive: true });
+                    svMenu.querySelectorAll('a, button').forEach(function (el) {
+                        el.addEventListener('click', function () {
+                            sessionStorage.setItem('sv-sidebar-scroll', String(svMenu.scrollTop));
+                        });
+                    });
+                } catch (e) {
+                    /* sessionStorage tidak tersedia */
+                }
+            });
         </script>
 
         <!-- Fonts -->
@@ -78,6 +113,7 @@
                         'kepsek' => 'Kepala Sekolah',
                         'humas' => 'Humas',
                         'sarpras' => 'Sarpras',
+                        'kepala_ekskul' => 'Kepala Ekskul',
                         'kesiswaan' => 'Kesiswaan',
                         'kurikulum' => 'Kurikulum',
                         'guru' => 'Guru',

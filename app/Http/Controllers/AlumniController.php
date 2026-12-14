@@ -16,7 +16,7 @@ class AlumniController extends Controller
                 ->join('siswa as s', 's.siswa_id', '=', 'al.siswa_id')
                 ->whereNull('al.deleted_at')
                 ->whereNull('s.deleted_at')
-                ->select('al.tahun_lulus', 's.nama_lengkap', 's.kelas')
+                ->select('al.tahun_lulus', 's.nama_lengkap', 's.nis', 's.kelas')
                 ->orderByDesc('al.tahun_lulus')
                 ->orderBy('s.nama_lengkap')
                 ->get();
@@ -25,16 +25,10 @@ class AlumniController extends Controller
                 $tahun = (int) ($row->tahun_lulus ?? date('Y'));
                 $perTahun[$tahun][] = [
                     'nama' => (string) $row->nama_lengkap,
+                    'nis' => (string) ($row->nis ?? '-'),
                     'tahun' => $tahun,
                     'kelas' => (string) ($row->kelas ?: '-'),
                 ];
-            }
-        }
-
-        if ($perTahun === []) {
-            $sekarang = (int) date('Y');
-            foreach ([$sekarang, $sekarang - 1, $sekarang - 2] as $th) {
-                $perTahun[$th] = [];
             }
         }
 

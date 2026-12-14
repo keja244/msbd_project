@@ -9,10 +9,23 @@ use Illuminate\Support\Facades\DB;
 class SurveiRole
 {
     /**
-     * Pemetaan tunggal nama_role (DB) -> role session modul survei.
-     * Dipakai AuthController saat login dan SurveiRole saat revalidasi.
-     * Role Ekstrakurikuler (website sekolah) sengaja TIDAK dipetakan:
-     * tidak memiliki akses ke modul survei.
+     * Daftar role pengelola sekolah & modul survei.
+     *
+     * @var array<int, string>
+     */
+    public const ROLE_PENGELOLA = [
+        'admin',
+        'kepsek',
+        'humas',
+        'sarpras',
+        'kepala_ekskul',
+        'kurikulum',
+        'kesiswaan',
+    ];
+
+    /**
+     * Pemetaan tunggal nama_role (DB) -> role session.
+     * Dipakai AuthController, PengelolaAuthController, dan SurveiRole saat revalidasi.
      */
     public static function roleDariNamaRole(?string $namaRole): ?string
     {
@@ -23,10 +36,50 @@ class SurveiRole
             'Sarpras' => 'sarpras',
             'Kesiswaan' => 'kesiswaan',
             'Kurikulum' => 'kurikulum',
+            'Ekstrakurikuler', 'Kepala Ekskul' => 'kepala_ekskul',
             'Siswa' => 'siswa',
             'Guru dan Tendik' => 'guru_tendik',
             default => null,
         };
+    }
+
+    public static function adalahRolePengelola(?string $role): bool
+    {
+        return $role !== null && in_array($role, self::ROLE_PENGELOLA, true);
+    }
+
+    public static function sesiPengelolaKedaluwarsa(Request $request): bool
+    {
+        $authAt = $request->session()->get('survei.auth_at');
+        $lastActivity = $request->session()->get('survei.last_activity');
+
+        if (! is_numeric($authAt) || ! is_numeric($lastActivity)) {
+            return true;
+        }
+
+        $now = now()->timestamp;
+        $idleTimeout = max(60, (int) config('session.lifetime', 120) * 60);
+        $maxLifetime = max($idleTimeout, 8 * 3600);
+
+        return ($now - (int) $lastActivity) > $idleTimeout
+            || ($now - (int) $authAt) > $maxLifetime;
+    }
+
+    public static function perbaruiAktivitasSesi(Request $request): void
+    {
+        $request->session()->put('survei.last_activity', now()->timestamp);
+    }
+
+    public static function bersihkanSession(Request $request): void
+    {
+        $keys = array_filter(
+            array_keys($request->session()->all()),
+            fn (string $key): bool => str_starts_with($key, 'survei.')
+        );
+
+        if ($keys !== []) {
+            $request->session()->forget($keys);
+        }
     }
 
     public function handle(Request $request, Closure $next, string ...$roles)
@@ -37,17 +90,36 @@ class SurveiRole
             return redirect()->route('survei.welcome');
         }
 
-        // Role tamu (responden eksternal tanpa akun) tidak punya record users.
-        if ($role !== 'tamu' && ! $this->roleSessionValid($request, $role)) {
-            $this->lupakanSession($request);
+        $dariPortalPengelola = $request->session()->get('survei.portal') === 'pengelola';
+
+        // Validasi timeout sesi jika timestamp autentikasi tercatat di session
+        if (
+            $role !== 'tamu'
+            && $request->session()->hasAny(['survei.auth_at', 'survei.last_activity'])
+            && self::sesiPengelolaKedaluwarsa($request)
+        ) {
+            self::bersihkanSession($request);
 
             return redirect()
-                ->route('survei.welcome')
+                ->route($dariPortalPengelola ? 'pengelola.login' : 'survei.welcome')
+                ->withErrors(['survei' => 'Sesi Anda telah berakhir karena tidak ada aktivitas. Silakan masuk kembali.']);
+        }
+
+        // Role tamu (responden eksternal tanpa akun) tidak punya record users.
+        if ($role !== 'tamu' && ! $this->roleSessionValid($request, $role)) {
+            self::bersihkanSession($request);
+
+            return redirect()
+                ->route($dariPortalPengelola ? 'pengelola.login' : 'survei.welcome')
                 ->withErrors(['survei' => 'Sesi tidak valid atau akun tidak lagi aktif. Silakan masuk kembali.']);
         }
 
         if (! in_array($role, $roles, true)) {
             abort(403, 'Role Anda tidak punya akses ke halaman ini.');
+        }
+
+        if ($role !== 'tamu' && $request->session()->has('survei.last_activity')) {
+            self::perbaruiAktivitasSesi($request);
         }
 
         return $next($request);
@@ -106,20 +178,5 @@ class SurveiRole
         }
 
         return trim((string) $guruTendik->bidang_studi) === '' ? 'tendik' : 'guru';
-    }
-
-    private function lupakanSession(Request $request): void
-    {
-        $request->session()->forget([
-            'survei.user_id',
-            'survei.username',
-            'survei.nama',
-            'survei.kontak',
-            'survei.role',
-            'survei.kategori',
-            'survei.jenis_responden_eksternal',
-            'survei.responden.selesai',
-            'survei.jawaban',
-        ]);
     }
 }

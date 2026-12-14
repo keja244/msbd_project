@@ -141,5 +141,16 @@ class PengelolaDanKontenRbacTest extends TestCase
         $this->assertSame(1, $terisi->total_provinsi);
         $this->assertSame(1, $terisi->total_prestasi_ekskul);
         $this->assertSame(1, $terisi->total_prestasi_akademik);
+
+        $rekap2026 = PrestasiStatistik::rekapTahun(2026);
+        $this->assertSame(2, $rekap2026->total_prestasi);
+        $this->assertSame(125, $rekap2026->total_poin);
+    }
+
+    public function test_route_buat_akun_massal_hanya_untuk_superadmin(): void
+    {
+        $route = Route::getRoutes()->getByName('survei.dashboard.akun.massal');
+        $this->assertNotNull($route);
+        $this->assertContains(SurveiRole::class.':admin', $route->gatherMiddleware());
     }
 }

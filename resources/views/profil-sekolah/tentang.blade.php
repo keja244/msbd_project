@@ -131,7 +131,7 @@
                     <div class="w-[50px] h-[50px] mb-[16px] flex items-center justify-center">
                         <img src="{{ asset('images/medals.png') }}" alt="Ikon Piala Internasional" class="w-full h-full object-contain">
                     </div>
-                    <span class="text-[2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-tight mb-[4px]">X</span>
+                    <span class="text-[2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-tight mb-[4px]">{{ $ringkasanPrestasi->total_internasional ?? 0 }}</span>
                     <span class="text-[1rem] font-semibold text-smanda-yellow uppercase tracking-wide">Internasional</span>
                 </div>
 
@@ -139,7 +139,7 @@
                     <div class="w-[50px] h-[50px] mb-[16px] flex items-center justify-center">
                         <img src="{{ asset('images/medals.png') }}" alt="Ikon Piala Nasional" class="w-full h-full object-contain">
                     </div>
-                    <span class="text-[2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-tight mb-[4px]">X</span>
+                    <span class="text-[2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-tight mb-[4px]">{{ $ringkasanPrestasi->total_nasional ?? 0 }}</span>
                     <span class="text-[1rem] font-semibold text-smanda-blue uppercase tracking-wide">Nasional</span>
                 </div>
 
@@ -147,7 +147,7 @@
                     <div class="w-[50px] h-[50px] mb-[16px] flex items-center justify-center">
                         <img src="{{ asset('images/medals.png') }}" alt="Ikon Piala Regional" class="w-full h-full object-contain">
                     </div>
-                    <span class="text-[2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-tight mb-[4px]">X</span>
+                    <span class="text-[2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-tight mb-[4px]">{{ ($ringkasanPrestasi->total_provinsi ?? 0) + ($ringkasanPrestasi->total_kabupaten ?? 0) }}</span>
                     <span class="text-[1rem] font-semibold text-smanda-red uppercase tracking-wide">Regional</span>
                 </div>
 

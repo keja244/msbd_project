@@ -5,9 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Middleware\SurveiRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\View\View;
 
 class PengelolaAuthController extends Controller
 {
@@ -26,7 +27,7 @@ class PengelolaAuthController extends Controller
         'kesiswaan',
     ];
 
-    public function showLoginForm(Request $request): View|RedirectResponse
+    public function showLoginForm(Request $request): Response|RedirectResponse
     {
         $role = $request->session()->get('survei.role');
 
@@ -39,7 +40,11 @@ class PengelolaAuthController extends Controller
             return $this->redirectBerdasarkanRole($role);
         }
 
-        return view('auth.pengelola-login');
+        return response()
+            ->view('auth.pengelola-login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
     }
 
     public function login(Request $request): RedirectResponse
@@ -137,7 +142,12 @@ class PengelolaAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Anda telah keluar dari sesi pengelola.');
+        return redirect()
+            ->route('home')
+            ->with('success', 'Anda telah keluar dari sesi pengelola.')
+            ->withCookie(Cookie::forget((string) config('session.cookie')))
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private')
+            ->header('Pragma', 'no-cache');
     }
 
     private function redirectBerdasarkanRole(string $role): RedirectResponse

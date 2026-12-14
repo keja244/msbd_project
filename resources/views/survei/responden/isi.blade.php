@@ -234,18 +234,52 @@
                 var badge = document.getElementById('sv-draft-status');
                 var badgeText = document.getElementById('sv-draft-status-text');
 
-                function tandaiBelumDisimpan() {
-                    if (adaPerubahanBelumDisimpan) return;
-                    adaPerubahanBelumDisimpan = true;
+                var timerSimpan = null;
 
+                function setStatus(tipe, teks) {
                     if (badge) {
-                        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300';
+                        badge.className = tipe === 'ok'
+                            ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-bold bg-emerald-50 dark:bg-emerald-900/30 text-smanda-green-dark dark:text-smanda-green'
+                            : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300';
                         var dot = badge.querySelector('span');
-                        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-300';
+                        if (dot) {
+                            dot.className = tipe === 'ok'
+                                ? 'w-1.5 h-1.5 rounded-full bg-smanda-green-dark dark:bg-smanda-green'
+                                : 'w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-300';
+                        }
                     }
                     if (badgeText) {
-                        badgeText.textContent = 'Perubahan belum disimpan ke draft';
+                        badgeText.textContent = teks;
                     }
+                }
+
+                function kirimAutosave() {
+                    var body = new FormData(form);
+                    body.delete('bagian_tujuan');
+
+                    fetch('{{ route('survei.isi.autosave') }}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                            'Accept': 'application/json'
+                        },
+                        body: body
+                    })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (data) {
+                        if (data && data.saved) {
+                            adaPerubahanBelumDisimpan = false;
+                            setStatus('ok', 'Tersimpan otomatis pukul ' + data.updated_at);
+                        }
+                    })
+                    .catch(function () { /* jaringan terputus: biarkan status belum tersimpan */ });
+                }
+
+                function tandaiBelumDisimpan() {
+                    adaPerubahanBelumDisimpan = true;
+                    setStatus('warn', 'Menyimpan otomatis...');
+                    clearTimeout(timerSimpan);
+                    timerSimpan = setTimeout(kirimAutosave, 600);
                 }
 
                 form.addEventListener('change', tandaiBelumDisimpan);

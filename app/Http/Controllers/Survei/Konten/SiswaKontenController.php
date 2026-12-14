@@ -120,4 +120,66 @@ class SiswaKontenController extends Controller
         return redirect()->route('survei.dashboard.konten.siswa.index')
             ->with('success', 'Data siswa berhasil dihapus.');
     }
+
+    /**
+     * Mutasi massal siswa aktif 1 angkatan menjadi alumni dalam satu transaksi DB.
+     */
+    public function mutasiAlumniMassal(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'angkatan' => ['required', 'integer', 'min:1990', 'max:2100'],
+            'tahun_lulus' => ['nullable', 'integer', 'min:1990', 'max:2100'],
+        ]);
+
+        $angkatan = (int) $data['angkatan'];
+        $tahunLulus = (int) ($data['tahun_lulus'] ?? date('Y'));
+        $terproses = 0;
+
+        DB::transaction(function () use ($angkatan, $tahunLulus, &$terproses): void {
+            $now = now();
+
+            $siswaList = DB::table('siswa')
+                ->whereNull('deleted_at')
+                ->where('status', 'Aktif')
+                ->where(function ($q) use ($angkatan): void {
+                    $q->where('angkatan', $angkatan)
+                        ->orWhere('tahun_masuk', $angkatan);
+                })
+                ->get(['siswa_id']);
+
+            if ($siswaList->isEmpty()) {
+                return;
+            }
+
+            $ids = $siswaList->pluck('siswa_id')->all();
+
+            DB::table('siswa')
+                ->whereIn('siswa_id', $ids)
+                ->update([
+                    'status' => 'Alumni',
+                    'updated_at' => $now,
+                ]);
+
+            foreach ($ids as $siswaId) {
+                DB::table('alumni')->updateOrInsert(
+                    ['siswa_id' => $siswaId],
+                    [
+                        'tahun_lulus' => $tahunLulus,
+                        'updated_at' => $now,
+                        'deleted_at' => null,
+                    ]
+                );
+            }
+
+            $terproses = count($ids);
+        });
+
+        if ($terproses === 0) {
+            return redirect()->route('survei.dashboard.konten.siswa.index')
+                ->with('error', "Tidak ditemukan siswa berstatus Aktif pada angkatan {$angkatan}.");
+        }
+
+        return redirect()->route('survei.dashboard.konten.siswa.index')
+            ->with('success', "Berhasil memutasi {$terproses} siswa aktif angkatan {$angkatan} menjadi Alumni (lulus {$tahunLulus}).");
+    }
 }

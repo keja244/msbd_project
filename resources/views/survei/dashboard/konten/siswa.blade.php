@@ -16,11 +16,38 @@
     <div class="mb-5 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 text-emerald-700 dark:text-emerald-300 text-sm">{{ session('success') }}</div>
 @endif
 
+@if (session('error'))
+    <div class="mb-5 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 text-red-700 dark:text-red-300 text-sm">{{ session('error') }}</div>
+@endif
+
+<!-- Form Mutasi Massal 1 Angkatan ke Alumni -->
+<div class="mb-5 bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-4 sm:p-5 shadow-sm">
+    <form method="POST" action="{{ route('survei.dashboard.konten.siswa.mutasi-alumni') }}"
+          onsubmit="return confirm('Ubah seluruh siswa Aktif pada angkatan ini menjadi Alumni?')"
+          class="flex flex-col sm:flex-row sm:items-end gap-3">
+        @csrf
+        <div class="flex-1">
+            <label for="angkatan" class="block text-xs font-bold uppercase text-gray-500 mb-1">Mutasi 1 Angkatan ke Alumni (Tahun Masuk / Angkatan) *</label>
+            <input id="angkatan" type="number" name="angkatan" required min="1990" max="2100" placeholder="Contoh: 2023"
+                   class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2">
+        </div>
+        <div class="w-full sm:w-44">
+            <label for="tahun_lulus" class="block text-xs font-bold uppercase text-gray-500 mb-1">Tahun Lulus</label>
+            <input id="tahun_lulus" type="number" name="tahun_lulus" min="1990" max="2100" value="{{ date('Y') }}"
+                   class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2">
+        </div>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm whitespace-nowrap">
+            Mutasi Angkatan ke Alumni
+        </button>
+    </form>
+</div>
+
 <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
             <thead class="bg-gray-50 dark:bg-gray-900/50 text-xs uppercase text-gray-500">
                 <tr>
+                    <th class="px-5 py-3">NIS</th>
                     <th class="px-5 py-3">NISN</th>
                     <th class="px-5 py-3">Nama Lengkap</th>
                     <th class="px-5 py-3">Kelas</th>
@@ -31,6 +58,7 @@
             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                 @forelse($items as $row)
                 <tr>
+                    <td class="px-5 py-3.5 tabular-nums text-gray-600 dark:text-gray-300">{{ $row->nis ?? '-' }}</td>
                     <td class="px-5 py-3.5 tabular-nums text-gray-600 dark:text-gray-300">{{ $row->nisn }}</td>
                     <td class="px-5 py-3.5 font-semibold text-gray-900 dark:text-white">{{ $row->nama_lengkap }}</td>
                     <td class="px-5 py-3.5">{{ $row->kelas }}</td>
@@ -44,7 +72,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="5" class="px-5 py-8 text-center text-gray-400">Belum ada data siswa.</td></tr>
+                <tr><td colspan="6" class="px-5 py-8 text-center text-gray-400">Belum ada data siswa.</td></tr>
                 @endforelse
             </tbody>
         </table>
