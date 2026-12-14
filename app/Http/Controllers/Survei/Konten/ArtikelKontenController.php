@@ -52,7 +52,7 @@ class ArtikelKontenController extends Controller
             'penulis' => $data['penulis'] ?: session('survei.nama'),
             'ringkasan' => $data['ringkasan'] ?? null,
             'konten' => $data['konten'],
-            'gambar_utama' => $data['gambar_utama'] ?: 'images/slide1.jpeg',
+            'gambar_utama' => ! empty($data['gambar_utama']) ? $data['gambar_utama'] : 'images/slide1.jpeg',
             'status' => $data['status'],
             'created_at' => now(),
             'updated_at' => now(),
@@ -105,7 +105,7 @@ class ArtikelKontenController extends Controller
                 'penulis' => $data['penulis'] ?: session('survei.nama'),
                 'ringkasan' => $data['ringkasan'] ?? null,
                 'konten' => $data['konten'],
-                'gambar_utama' => $data['gambar_utama'] ?: $item->gambar_utama,
+                'gambar_utama' => ! empty($data['gambar_utama']) ? $data['gambar_utama'] : 'images/slide1.jpeg',
                 'status' => $data['status'],
                 'updated_at' => now(),
             ]);
