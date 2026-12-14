@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Survei\Konten;
 
 use App\Http\Controllers\Controller;
 use App\Support\PrestasiStatistik;
+use App\Support\UploadGambar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class PrestasiKontenController extends Controller
@@ -55,9 +57,11 @@ class PrestasiKontenController extends Controller
             'ekskul_id' => ['nullable', 'integer', 'exists:ekskul_master,ekskul_master_id'],
             'nama_kegiatan' => ['nullable', 'string', 'max:150'],
             'keterangan' => ['nullable', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto_url' => ['nullable', 'string', 'max:255'],
         ]);
 
-        DB::table('prestasi')->insert([
+        $payload = [
             'nama_kejuaraan' => $data['nama_kejuaraan'],
             'tingkat' => $data['tingkat'],
             'juara' => $data['juara'],
@@ -68,7 +72,13 @@ class PrestasiKontenController extends Controller
             'keterangan' => $data['keterangan'] ?? null,
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ];
+
+        if (Schema::hasColumn('prestasi', 'foto')) {
+            $payload['foto'] = UploadGambar::simpan($request, 'prestasi', 'foto', 'foto_url', null);
+        }
+
+        DB::table('prestasi')->insert($payload);
 
         return redirect()->route('survei.dashboard.konten.prestasi.index')
             ->with('success', 'Data prestasi berhasil ditambahkan.');
@@ -112,21 +122,29 @@ class PrestasiKontenController extends Controller
             'ekskul_id' => ['nullable', 'integer', 'exists:ekskul_master,ekskul_master_id'],
             'nama_kegiatan' => ['nullable', 'string', 'max:150'],
             'keterangan' => ['nullable', 'string'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto_url' => ['nullable', 'string', 'max:255'],
         ]);
+
+        $payload = [
+            'nama_kejuaraan' => $data['nama_kejuaraan'],
+            'tingkat' => $data['tingkat'],
+            'juara' => $data['juara'],
+            'tahun' => $data['tahun'],
+            'penyelenggara' => $data['penyelenggara'] ?? null,
+            'ekskul_id' => $data['ekskul_id'] ?? null,
+            'nama_kegiatan' => $data['nama_kegiatan'] ?? null,
+            'keterangan' => $data['keterangan'] ?? null,
+            'updated_at' => now(),
+        ];
+
+        if (Schema::hasColumn('prestasi', 'foto')) {
+            $payload['foto'] = UploadGambar::simpan($request, 'prestasi', 'foto', 'foto_url', $item->foto ?? null);
+        }
 
         DB::table('prestasi')
             ->where('prestasi_id', $id)
-            ->update([
-                'nama_kejuaraan' => $data['nama_kejuaraan'],
-                'tingkat' => $data['tingkat'],
-                'juara' => $data['juara'],
-                'tahun' => $data['tahun'],
-                'penyelenggara' => $data['penyelenggara'] ?? null,
-                'ekskul_id' => $data['ekskul_id'] ?? null,
-                'nama_kegiatan' => $data['nama_kegiatan'] ?? null,
-                'keterangan' => $data['keterangan'] ?? null,
-                'updated_at' => now(),
-            ]);
+            ->update($payload);
 
         return redirect()->route('survei.dashboard.konten.prestasi.index')
             ->with('success', 'Data prestasi berhasil diperbarui.');

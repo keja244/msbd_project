@@ -11,17 +11,44 @@ use Illuminate\View\View;
 
 class SiswaKontenController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $cari = trim((string) $request->query('q', ''));
+        $angkatan = $request->query('angkatan');
+        $status = (string) $request->query('status', '');
+
+        $angkatanList = DB::table('siswa')
+            ->whereNull('deleted_at')
+            ->whereNotNull('angkatan')
+            ->distinct()
+            ->orderByDesc('angkatan')
+            ->pluck('angkatan');
+
         $items = DB::table('siswa')
             ->whereNull('deleted_at')
+            ->when(is_numeric($angkatan), fn ($q) => $q->where('angkatan', (int) $angkatan))
+            ->when(in_array($status, ['Aktif', 'Lulus', 'Pindah', 'Keluar', 'Alumni'], true), fn ($q) => $q->where('status', $status))
+            ->when($cari !== '', function ($q) use ($cari): void {
+                $like = '%'.addcslashes($cari, '%_\\').'%';
+                $q->where(function ($sub) use ($like): void {
+                    $sub->where('nama_lengkap', 'like', $like)
+                        ->orWhere('nis', 'like', $like)
+                        ->orWhere('nisn', 'like', $like)
+                        ->orWhere('kelas', 'like', $like);
+                });
+            })
             ->orderBy('kelas')
             ->orderBy('nama_lengkap')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         return view('survei.dashboard.konten.siswa', [
             'mode' => 'index',
             'items' => $items,
+            'angkatanList' => $angkatanList,
+            'cari' => $cari,
+            'angkatan' => $angkatan,
+            'statusFilter' => $status,
         ]);
     }
 
@@ -141,10 +168,7 @@ class SiswaKontenController extends Controller
             $siswaList = DB::table('siswa')
                 ->whereNull('deleted_at')
                 ->where('status', 'Aktif')
-                ->where(function ($q) use ($angkatan): void {
-                    $q->where('angkatan', $angkatan)
-                        ->orWhere('tahun_masuk', $angkatan);
-                })
+                ->where('angkatan', $angkatan)
                 ->get(['siswa_id']);
 
             if ($siswaList->isEmpty()) {

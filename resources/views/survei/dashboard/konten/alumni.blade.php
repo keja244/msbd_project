@@ -16,6 +16,21 @@
     <div class="mb-5 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 text-emerald-700 dark:text-emerald-300 text-sm">{{ session('success') }}</div>
 @endif
 
+<form method="GET" action="{{ route('survei.dashboard.konten.alumni.index') }}" class="mb-4 flex flex-col sm:flex-row sm:items-center gap-2.5">
+    <input type="search" name="q" value="{{ $cari ?? '' }}" placeholder="Cari nama, NIS/NISN, PTN, atau pekerjaan..."
+           class="w-full sm:w-80 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2">
+    <select name="tahun_lulus" class="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3 py-2">
+        <option value="">Semua Tahun Lulus</option>
+        @foreach(($tahunList ?? collect()) as $th)
+            <option value="{{ $th }}" @selected((string) ($tahunLulus ?? '') === (string) $th)>Lulus {{ $th }}</option>
+        @endforeach
+    </select>
+    <button type="submit" class="px-4 py-2 rounded-lg bg-smanda-green-dark hover:bg-smanda-green text-white text-xs font-bold uppercase tracking-wider">Cari</button>
+    @if(($cari ?? '') !== '' || ($tahunLulus ?? '') !== '')
+        <a href="{{ route('survei.dashboard.konten.alumni.index') }}" class="text-xs font-bold text-gray-500 hover:underline px-2">Reset</a>
+    @endif
+</form>
+
 <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">

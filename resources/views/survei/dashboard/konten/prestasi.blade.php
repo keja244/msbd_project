@@ -12,12 +12,8 @@
     <a href="{{ route('survei.dashboard.konten.prestasi.create') }}" class="px-4 py-2.5 rounded-lg bg-smanda-green-dark hover:bg-smanda-green text-white text-sm font-bold shadow-sm">+ Tambah Prestasi</a>
 </section>
 
-<!-- Ringkasan Statistik Otomatis dari Database View -->
-<div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
-    <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-bold uppercase text-gray-400">Total Prestasi</div>
-        <div class="text-2xl font-extrabold text-gray-900 dark:text-white mt-1">{{ $ringkasan->total_prestasi }}</div>
-    </div>
+<!-- Ringkasan Statistik Otomatis 3 Bagian Utama -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
     <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-4 shadow-sm">
         <div class="text-[11px] font-bold uppercase text-gray-400">Internasional</div>
         <div class="text-2xl font-extrabold text-amber-600 mt-1">{{ $ringkasan->total_internasional }}</div>
@@ -27,12 +23,8 @@
         <div class="text-2xl font-extrabold text-smanda-green-dark dark:text-smanda-green mt-1">{{ $ringkasan->total_nasional }}</div>
     </div>
     <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-bold uppercase text-gray-400">Provinsi</div>
-        <div class="text-2xl font-extrabold text-blue-600 mt-1">{{ $ringkasan->total_provinsi }}</div>
-    </div>
-    <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-bold uppercase text-gray-400">Kabupaten/Kota</div>
-        <div class="text-2xl font-extrabold text-gray-700 dark:text-gray-200 mt-1">{{ $ringkasan->total_kabupaten }}</div>
+        <div class="text-[11px] font-bold uppercase text-gray-400">Regional (Provinsi &amp; Kabupaten)</div>
+        <div class="text-2xl font-extrabold text-blue-600 mt-1">{{ ($ringkasan->total_provinsi ?? 0) + ($ringkasan->total_kabupaten ?? 0) }}</div>
     </div>
 </div>
 

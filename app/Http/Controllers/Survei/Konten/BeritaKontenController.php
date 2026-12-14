@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Survei\Konten;
 
 use App\Http\Controllers\Controller;
+use App\Support\UploadGambar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -48,7 +48,7 @@ class BeritaKontenController extends Controller
             'gambar_url' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $gambarPath = $this->simpanGambar($request, $data['gambar_url'] ?? null);
+        $gambarPath = UploadGambar::simpan($request, 'berita', 'gambar', 'gambar_url', null);
 
         DB::table('berita')->insert([
             'user_id' => session('survei.user_id'),
@@ -100,7 +100,7 @@ class BeritaKontenController extends Controller
             'gambar_url' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $gambarPath = $this->simpanGambar($request, $data['gambar_url'] ?? $item->gambar_utama);
+        $gambarPath = UploadGambar::simpan($request, 'berita', 'gambar', 'gambar_url', $item->gambar_utama);
 
         DB::table('berita')
             ->where('berita_id', $id)
@@ -126,24 +126,6 @@ class BeritaKontenController extends Controller
 
         return redirect()->route('survei.dashboard.konten.berita.index')
             ->with('success', 'Berita berhasil dihapus.');
-    }
-
-    private function simpanGambar(Request $request, ?string $fallback): ?string
-    {
-        if (! $request->hasFile('gambar')) {
-            return $fallback ?: null;
-        }
-
-        $dir = public_path('uploads/berita');
-        if (! File::exists($dir)) {
-            File::makeDirectory($dir, 0755, true);
-        }
-
-        $file = $request->file('gambar');
-        $nama = time().'_'.preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-        $file->move($dir, $nama);
-
-        return 'uploads/berita/'.$nama;
     }
 
     private function uniqueSlug(string $judul, ?int $ignoreId = null): string

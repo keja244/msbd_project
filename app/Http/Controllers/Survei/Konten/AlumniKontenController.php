@@ -11,19 +11,44 @@ use Illuminate\View\View;
 
 class AlumniKontenController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $cari = trim((string) $request->query('q', ''));
+        $tahunLulus = $request->query('tahun_lulus');
+
+        $tahunList = DB::table('alumni')
+            ->whereNull('deleted_at')
+            ->whereNotNull('tahun_lulus')
+            ->distinct()
+            ->orderByDesc('tahun_lulus')
+            ->pluck('tahun_lulus');
+
         $items = DB::table('alumni as al')
             ->join('siswa as s', 's.siswa_id', '=', 'al.siswa_id')
             ->whereNull('al.deleted_at')
-            ->select('al.*', 's.nama_lengkap', 's.nisn')
+            ->when(is_numeric($tahunLulus), fn ($q) => $q->where('al.tahun_lulus', (int) $tahunLulus))
+            ->when($cari !== '', function ($q) use ($cari): void {
+                $like = '%'.addcslashes($cari, '%_\\').'%';
+                $q->where(function ($sub) use ($like): void {
+                    $sub->where('s.nama_lengkap', 'like', $like)
+                        ->orWhere('s.nisn', 'like', $like)
+                        ->orWhere('s.nis', 'like', $like)
+                        ->orWhere('al.perguruan_tinggi', 'like', $like)
+                        ->orWhere('al.pekerjaan_saat_ini', 'like', $like);
+                });
+            })
+            ->select('al.*', 's.nama_lengkap', 's.nisn', 's.nis')
             ->orderByDesc('al.tahun_lulus')
             ->orderBy('s.nama_lengkap')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         return view('survei.dashboard.konten.alumni', [
             'mode' => 'index',
             'items' => $items,
+            'tahunList' => $tahunList,
+            'cari' => $cari,
+            'tahunLulus' => $tahunLulus,
         ]);
     }
 

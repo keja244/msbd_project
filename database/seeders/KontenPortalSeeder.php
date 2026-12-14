@@ -134,9 +134,12 @@ class KontenPortalSeeder extends Seeder
                 [
                     'kunci' => 'pengumuman_siswa',
                     'judul' => 'Pengumuman Siswa & Kelulusan',
-                    'subjudul' => 'Informasi resmi kelulusan peserta didik dan pengumuman akademik',
-                    'isi' => '<p>Pengumuman kelulusan dan informasi akademik siswa kelas XII dapat diakses melalui portal resmi sekolah sesuai jadwal penetapan rapat dewan guru.</p>',
-                    'metadata' => json_encode(['tahun_lulus' => '2026']),
+                    'subjudul' => 'Informasi resmi kelulusan peserta didik dan pengumuman penerimaan',
+                    'isi' => '<p>Selamat kepada peserta didik dan calon peserta didik yang dinyatakan lulus seleksi SMA Negeri 2 Medan Tahun Ajaran 2026/2027. Silakan lakukan daftar ulang sesuai jadwal yang ditetapkan panitia SPMB.</p>',
+                    'metadata' => json_encode([
+                        'tahun_lulus' => '2026',
+                        'waktu_pengumuman' => '2026-06-25 15:00:00',
+                    ]),
                 ],
                 [
                     'kunci' => 'rencana_pembelajaran',
@@ -203,6 +206,111 @@ class KontenPortalSeeder extends Seeder
             foreach ($kegiatan as $item) {
                 DB::table('kalender_kegiatan')->updateOrInsert(
                     ['kegiatan_id' => $item['kegiatan_id']],
+                    array_merge($item, [
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                        'deleted_at' => null,
+                    ])
+                );
+            }
+        }
+
+        if (Schema::hasTable('kalender_akademik')) {
+            $kalender = [
+                [
+                    'kalender_id' => 1,
+                    'user_id' => 5,
+                    'judul' => 'Awal Tahun Ajaran & MPLS Siswa Baru',
+                    'tanggal_mulai' => '2026-07-13',
+                    'tanggal_selesai' => '2026-07-17',
+                    'kategori' => 'akademik',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Masa Pengenalan Lingkungan Sekolah bagi peserta didik baru kelas X.',
+                ],
+                [
+                    'kalender_id' => 2,
+                    'user_id' => 5,
+                    'judul' => 'Asesmen Sumatif Akhir Semester Ganjil',
+                    'tanggal_mulai' => '2026-12-01',
+                    'tanggal_selesai' => '2026-12-12',
+                    'kategori' => 'ujian',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Pelaksanaan asesmen sumatif akhir semester ganjil.',
+                ],
+                [
+                    'kalender_id' => 3,
+                    'user_id' => 5,
+                    'judul' => 'Libur Semester Ganjil',
+                    'tanggal_mulai' => '2026-12-21',
+                    'tanggal_selesai' => '2027-01-02',
+                    'kategori' => 'libur',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Libur akhir semester ganjil Tahun Ajaran 2026/2027.',
+                ],
+                [
+                    'kalender_id' => 4,
+                    'user_id' => 5,
+                    'judul' => 'Pentas Seni & Gelar Karya P5',
+                    'tanggal_mulai' => '2026-12-16',
+                    'tanggal_selesai' => '2026-12-17',
+                    'kategori' => 'kegiatan',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Pameran proyek penguatan profil pelajar dan pentas seni siswa.',
+                ],
+            ];
+
+            foreach ($kalender as $item) {
+                DB::table('kalender_akademik')->updateOrInsert(
+                    ['kalender_id' => $item['kalender_id']],
+                    array_merge($item, [
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                        'deleted_at' => null,
+                    ])
+                );
+            }
+        }
+
+        if (Schema::hasTable('rencana_pembelajaran')) {
+            $rpmList = [
+                [
+                    'rpm_id' => 1,
+                    'user_id' => 5,
+                    'mata_pelajaran' => 'Matematika',
+                    'tingkat' => 'X',
+                    'judul' => 'Eksponen, Logaritma, dan Fungsi Kuadrat',
+                    'semester' => 'Ganjil',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Perangkat ajar pembelajaran mendalam Matematika Fase E mencakup tujuan pembelajaran, alur aktivitas, dan asesmen formatif.',
+                    'status' => 'Published',
+                ],
+                [
+                    'rpm_id' => 2,
+                    'user_id' => 5,
+                    'mata_pelajaran' => 'Bahasa Indonesia',
+                    'tingkat' => 'XI',
+                    'judul' => 'Teks Argumentasi & Karya Ilmiah Remaja',
+                    'semester' => 'Ganjil',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Silabus dan RPM Bahasa Indonesia Fase F untuk penguatan literasi kritis dan penulisan ilmiah.',
+                    'status' => 'Published',
+                ],
+                [
+                    'rpm_id' => 3,
+                    'user_id' => 5,
+                    'mata_pelajaran' => 'Fisika',
+                    'tingkat' => 'XII',
+                    'judul' => 'Listrik Dinamis, Medan Magnet, & Induksi Elektromagnetik',
+                    'semester' => 'Ganjil',
+                    'tahun_ajaran' => '2026/2027',
+                    'deskripsi' => 'Silabus dan rencana pembelajaran mendalam Fisika kelas XII berbasis eksperimen laboratorium.',
+                    'status' => 'Published',
+                ],
+            ];
+
+            foreach ($rpmList as $item) {
+                DB::table('rencana_pembelajaran')->updateOrInsert(
+                    ['rpm_id' => $item['rpm_id']],
                     array_merge($item, [
                         'created_at' => $now,
                         'updated_at' => $now,

@@ -14,7 +14,15 @@
 
     <div class="max-w-[1280px] mx-auto px-[16px] sm:px-[24px] space-y-[40px]">
         @php
-            $kelompokJabatan = ($guruList ?? collect())->groupBy('jabatan');
+            $kelompokJabatan = ($guruList ?? collect())->groupBy(function ($g) {
+                $jab = trim((string) ($g->jabatan ?? ''));
+                $low = strtolower($jab);
+                if (str_contains($low, 'wakil') || str_contains($low, 'wakasek')) {
+                    return 'Wakil Kepala Sekolah';
+                }
+
+                return $jab !== '' ? $jab : 'Tenaga Pendidik';
+            });
         @endphp
 
         @forelse($kelompokJabatan as $jabatan => $anggota)

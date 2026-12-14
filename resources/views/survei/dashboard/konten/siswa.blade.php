@@ -42,6 +42,28 @@
     </form>
 </div>
 
+<!-- Filter & Pencarian Pengelola Siswa -->
+<form method="GET" action="{{ route('survei.dashboard.konten.siswa.index') }}" class="mb-4 flex flex-col sm:flex-row sm:items-center gap-2.5">
+    <input type="search" name="q" value="{{ $cari ?? '' }}" placeholder="Cari nama, NIS, NISN, atau kelas..."
+           class="w-full sm:w-72 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2">
+    <select name="angkatan" class="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3 py-2">
+        <option value="">Semua Angkatan</option>
+        @foreach(($angkatanList ?? collect()) as $angk)
+            <option value="{{ $angk }}" @selected((string) ($angkatan ?? '') === (string) $angk)>Angkatan {{ $angk }}</option>
+        @endforeach
+    </select>
+    <select name="status" class="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3 py-2">
+        <option value="">Semua Status</option>
+        @foreach(['Aktif', 'Lulus', 'Pindah', 'Keluar', 'Alumni'] as $st)
+            <option value="{{ $st }}" @selected(($statusFilter ?? '') === $st)>{{ $st }}</option>
+        @endforeach
+    </select>
+    <button type="submit" class="px-4 py-2 rounded-lg bg-smanda-green-dark hover:bg-smanda-green text-white text-xs font-bold uppercase tracking-wider">Cari</button>
+    @if(($cari ?? '') !== '' || ($angkatan ?? '') !== '' || ($statusFilter ?? '') !== '')
+        <a href="{{ route('survei.dashboard.konten.siswa.index') }}" class="text-xs font-bold text-gray-500 hover:underline px-2">Reset</a>
+    @endif
+</form>
+
 <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">

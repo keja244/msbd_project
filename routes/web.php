@@ -35,6 +35,7 @@ use App\Http\Controllers\Survei\TargetController;
 use App\Http\Controllers\Survei\WelcomeController;
 use App\Http\Middleware\RoleDatabaseConnection;
 use App\Http\Middleware\SurveiRole;
+use App\Models\RencanaPembelajaran;
 use App\Support\PrestasiStatistik;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -85,52 +86,74 @@ Route::redirect('/akademik/berita', '/berita');
 
 // --- AKADEMIK & INFORMASI ---
 Route::prefix('akademik')->group(function () {
-    Route::get('/silabus', function () {
+    Route::get('/silabus', function (\Illuminate\Http\Request $request) {
         $konten = Schema::hasTable('halaman_konten')
             ? DB::table('halaman_konten')->where('kunci', 'rencana_pembelajaran')->first()
             : null;
 
-        return view('akademik.rpm', compact('konten'));
+        $tingkat = (string) $request->query('tingkat', '');
+        $mapel = (string) $request->query('mapel', '');
+        $rpmList = collect();
+        $mapelList = collect();
+
+        if (Schema::hasTable('rencana_pembelajaran')) {
+            $mapelList = RencanaPembelajaran::query()
+                ->where('status', 'Published')
+                ->distinct()
+                ->orderBy('mata_pelajaran')
+                ->pluck('mata_pelajaran');
+
+            $rpmList = RencanaPembelajaran::query()
+                ->where('status', 'Published')
+                ->when(in_array($tingkat, ['X', 'XI', 'XII'], true), fn ($q) => $q->where('tingkat', $tingkat))
+                ->when($mapel !== '', fn ($q) => $q->where('mata_pelajaran', $mapel))
+                ->orderBy('tingkat')
+                ->orderBy('mata_pelajaran')
+                ->get();
+        }
+
+        return view('akademik.rpm', compact('konten', 'rpmList', 'mapelList', 'tingkat', 'mapel'));
     });
 
+    Route::get('/silabus/{id}/unduh/{jenis}', function (int $id, string $jenis) {
+        abort_unless(in_array($jenis, ['silabus', 'rpm'], true), 404);
+        abort_unless(Schema::hasTable('rencana_pembelajaran'), 404);
+
+        $rpm = RencanaPembelajaran::query()
+            ->where('status', 'Published')
+            ->findOrFail($id);
+
+        $filePath = $jenis === 'silabus' ? $rpm->file_silabus : $rpm->file_rpm;
+        if ($filePath && file_exists(public_path($filePath))) {
+            return response()->download(public_path($filePath));
+        }
+
+        $judulJenis = $jenis === 'silabus' ? 'SILABUS' : 'RENCANA PEMBELAJARAN MENDALAM (RPM)';
+        $slugNama = \Illuminate\Support\Str::slug($jenis.'-kelas-'.$rpm->tingkat.'-'.$rpm->mata_pelajaran).'.txt';
+        $isiTeks = implode(PHP_EOL, [
+            'SMA NEGERI 2 MEDAN',
+            $judulJenis,
+            str_repeat('=', 60),
+            'Judul           : '.$rpm->judul,
+            'Mata Pelajaran  : '.$rpm->mata_pelajaran,
+            'Tingkat / Kelas : '.$rpm->tingkat,
+            'Semester        : '.$rpm->semester,
+            'Tahun Ajaran    : '.$rpm->tahun_ajaran,
+            str_repeat('-', 60),
+            'Deskripsi / Ringkasan Materi:',
+            (string) ($rpm->deskripsi ?? 'Perangkat ajar resmi SMA Negeri 2 Medan.'),
+            '',
+        ]);
+
+        return response($isiTeks, 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$slugNama.'"',
+        ]);
+    })->whereNumber('id')->name('akademik.silabus.unduh');
+
     // Kalender
-    Route::get('/kalender', function () {
-        $events = Schema::hasTable('kalender_kegiatan')
-            ? DB::table('kalender_kegiatan')
-                ->whereNull('deleted_at')
-                ->orderBy('tanggal_mulai')
-                ->get()
-                ->map(fn ($e) => [
-                    'judul' => $e->judul,
-                    'tanggal_mulai' => $e->tanggal_mulai,
-                    'tanggal_selesai' => $e->tanggal_selesai,
-                    'kategori' => $e->kategori,
-                    'deskripsi' => $e->deskripsi,
-                ])
-                ->all()
-            : [];
-
-        return view('akademik.kalender', compact('events'));
-    })->name('kalender');
-
-    Route::get('/kalender-tahunan', function () {
-        $events = Schema::hasTable('kalender_kegiatan')
-            ? DB::table('kalender_kegiatan')
-                ->whereNull('deleted_at')
-                ->orderBy('tanggal_mulai')
-                ->get()
-                ->map(fn ($e) => [
-                    'judul' => $e->judul,
-                    'tanggal_mulai' => $e->tanggal_mulai,
-                    'tanggal_selesai' => $e->tanggal_selesai,
-                    'kategori' => $e->kategori,
-                    'deskripsi' => $e->deskripsi,
-                ])
-                ->all()
-            : [];
-
-        return view('akademik.kalender-tahunan', compact('events'));
-    })->name('kalender.tahunan');
+    Route::get('/kalender', [KalenderController::class, 'bulanan'])->name('kalender');
+    Route::get('/kalender-tahunan', [KalenderController::class, 'tahunan'])->name('kalender.tahunan');
 
     Route::get('/prestasi', [PrestasiController::class, 'index'])->name('akademik.prestasi');
 
@@ -142,18 +165,47 @@ Route::prefix('akademik')->group(function () {
 
 // --- DIREKTORI GURU & STAFF ---
 Route::prefix('direktori')->group(function () {
-    Route::get('/siswa', function () {
-        $siswaList = Schema::hasTable('siswa')
-            ? DB::table('siswa')
+    Route::get('/siswa', function (\Illuminate\Http\Request $request) {
+        $angkatan = $request->query('angkatan');
+        $cari = trim((string) $request->query('q', ''));
+        $angkatanList = collect();
+        $siswaList = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 15);
+
+        if (Schema::hasTable('siswa')) {
+            $angkatanList = DB::table('siswa')
                 ->whereNull('deleted_at')
                 ->where('status', 'Aktif')
+                ->selectRaw('COALESCE(angkatan, tahun_masuk) as angkatan_val')
+                ->distinct()
+                ->orderByDesc('angkatan_val')
+                ->pluck('angkatan_val')
+                ->filter();
+
+            $siswaList = DB::table('siswa')
+                ->whereNull('deleted_at')
+                ->where('status', 'Aktif')
+                ->when(is_numeric($angkatan), function ($q) use ($angkatan): void {
+                    $q->where(function ($sub) use ($angkatan): void {
+                        $sub->where('angkatan', (int) $angkatan)
+                            ->orWhere('tahun_masuk', (int) $angkatan);
+                    });
+                })
+                ->when($cari !== '', function ($q) use ($cari): void {
+                    $like = '%'.addcslashes($cari, '%_\\').'%';
+                    $q->where(function ($sub) use ($like): void {
+                        $sub->where('nama_lengkap', 'like', $like)
+                            ->orWhere('nis', 'like', $like)
+                            ->orWhere('kelas', 'like', $like);
+                    });
+                })
                 ->orderBy('kelas')
                 ->orderBy('nama_lengkap')
-                ->get(['siswa_id', 'nis', 'nama_lengkap', 'kelas'])
-            : collect();
+                ->paginate(15, ['siswa_id', 'nis', 'nama_lengkap', 'kelas', 'angkatan', 'tahun_masuk'])
+                ->withQueryString();
+        }
 
-        return view('direktori.siswa', compact('siswaList'));
-    });
+        return view('direktori.siswa', compact('siswaList', 'angkatanList', 'angkatan', 'cari'));
+    })->name('direktori.siswa');
     Route::get('/guru', function () {
         $guruList = Schema::hasTable('guru_tendik')
             ? DB::table('guru_tendik')
@@ -188,6 +240,10 @@ Route::prefix('direktori')->group(function () {
 
 // --- EKSTRAKURIKULER & OSIS ---
 Route::get('/ekstrakurikuler', function () {
+    $osisKonten = Schema::hasTable('halaman_konten')
+        ? DB::table('halaman_konten')->where('kunci', 'osis')->first()
+        : null;
+
     $ekskulList = Schema::hasTable('ekskul_master')
         ? DB::table('ekskul_master as em')
             ->leftJoin('guru_tendik as gt', 'gt.tendik_id', '=', 'em.pembina_id')
@@ -198,7 +254,7 @@ Route::get('/ekstrakurikuler', function () {
             ->get()
         : collect();
 
-    return view('osis-ekskul.index', compact('ekskulList'));
+    return view('osis-ekskul.index', compact('osisKonten', 'ekskulList'));
 });
 
 Route::get('/ekskul/{nama}', function ($nama) {
@@ -231,12 +287,79 @@ Route::get('/spmb', function () {
 
     return view('spmb.penerimaan', compact('konten', 'penerimaan'));
 });
+
+Route::get('/ppdb/{jalur}', function (string $jalur) {
+    $semuaJalur = [
+        'domisili' => [
+            'judul' => 'Domisili',
+            'ringkasan' => 'Jalur penerimaan peserta didik baru berdasarkan jarak domisili tempat tinggal calon siswa dengan SMA Negeri 2 Medan.',
+            'jadwal' => '1 - 10 Juni 2026',
+            'kuota' => 'Minimal 50% dari daya tampung sekolah',
+            'syarat' => [
+                'Kartu Keluarga (KK) yang diterbitkan minimal 1 tahun sebelum tanggal pendaftaran.',
+                'Surat Keterangan Lulus (SKL) atau Ijazah SMP/MTs sederajat.',
+                'Titik koordinat alamat tempat tinggal terverifikasi pada sistem SPMB.',
+            ],
+            'ketentuan' => 'Seleksi memprioritaskan jarak terdekat dari alamat pada Kartu Keluarga ke sekolah, dan apabila jarak sama maka diprioritaskan usia yang lebih tua.',
+        ],
+        'prestasi' => [
+            'judul' => 'Prestasi',
+            'ringkasan' => 'Jalur seleksi bagi calon peserta didik yang memiliki capaian nilai rapor unggul atau prestasi kejuaraan akademik maupun non-akademik.',
+            'jadwal' => '12 - 18 Juni 2026',
+            'kuota' => 'Maksimal 30% dari daya tampung sekolah',
+            'syarat' => [
+                'Nilai rapor SMP/MTs semester 1 sampai semester 5 yang dilegalisasi.',
+                'Sertifikat/piagam kejuaraan tingkat Kabupaten/Kota, Provinsi, Nasional, atau Internasional (maksimal 3 tahun terakhir).',
+                'Surat Keterangan Lulus (SKL) atau Ijazah SMP/MTs sederajat.',
+            ],
+            'ketentuan' => 'Penilaian dilakukan dengan pembobotan akumulasi nilai rapor dan skor sertifikat prestasi tertinggi yang diakui panitia.',
+        ],
+        'afirmasi' => [
+            'judul' => 'Afirmasi',
+            'ringkasan' => 'Jalur khusus bagi calon peserta didik dari keluarga ekonomi tidak mampu dan penyandang disabilitas.',
+            'jadwal' => '20 - 25 Juni 2026',
+            'kuota' => 'Minimal 15% dari daya tampung sekolah',
+            'syarat' => [
+                'Kartu Indonesia Pintar (KIP), Program Keluarga Harapan (PKH), atau terdaftar pada DTKS Dinas Sosial.',
+                'Surat keterangan dokter/psikolog bagi calon peserta didik penyandang disabilitas.',
+                'Kartu Keluarga dan Surat Keterangan Lulus (SKL) SMP/MTs sederajat.',
+            ],
+            'ketentuan' => 'Calon peserta didik jalur afirmasi tidak dibatasi oleh jarak domisili terdekat selama memenuhi bukti keikutsertaan program bantuan resmi pemerintah.',
+        ],
+        'mutasi' => [
+            'judul' => 'Mutasi',
+            'ringkasan' => 'Jalur pendaftaran bagi calon peserta didik yang mengikuti perpindahan tugas orang tua/wali atau anak guru/tenaga kependidikan.',
+            'jadwal' => '26 - 30 Juni 2026',
+            'kuota' => 'Maksimal 5% dari daya tampung sekolah',
+            'syarat' => [
+                'Surat penugasan/SK pindah tugas orang tua/wali dari instansi, lembaga, atau perusahaan resmi.',
+                'Surat keterangan domisili dari lurah/kepala desa setempat.',
+                'Kartu Keluarga dan Surat Keterangan Lulus (SKL) SMP/MTs sederajat.',
+            ],
+            'ketentuan' => 'Kuota jalur mutasi yang tidak terpenuhi dapat dialihkan sesuai ketentuan petunjuk teknis SPMB Dinas Pendidikan Provinsi.',
+        ],
+    ];
+
+    abort_unless(isset($semuaJalur[$jalur]), 404);
+
+    return view('spmb.jalur', [
+        'jalur' => $jalur,
+        'info' => $semuaJalur[$jalur],
+        'semuaJalur' => $semuaJalur,
+    ]);
+})->name('ppdb.jalur');
+
 Route::get('/kelulusan', function () {
     $konten = Schema::hasTable('halaman_konten')
         ? DB::table('halaman_konten')->where('kunci', 'pengumuman_siswa')->first()
         : null;
 
-    return view('spmb.kelulusan', compact('konten'));
+    $meta = ($konten && $konten->metadata) ? json_decode($konten->metadata, true) : [];
+    $waktuStr = $meta['waktu_pengumuman'] ?? '2026-06-25 15:00:00';
+    $waktuBuka = \Carbon\Carbon::parse($waktuStr, 'Asia/Jakarta');
+    $sudahDibuka = now('Asia/Jakarta')->greaterThanOrEqualTo($waktuBuka);
+
+    return view('spmb.kelulusan', compact('konten', 'waktuBuka', 'sudahDibuka'));
 });
 
 // --- KONTAK ---
@@ -454,13 +577,27 @@ Route::prefix('survei')->name('survei.')->group(function () {
                 Route::resource('alumni', AlumniKontenController::class)->except(['show']);
             });
 
-            // Kelompok 3: Kurikulum, Super Admin & Humas
-            Route::middleware(SurveiRole::class.':kurikulum,admin,humas')->prefix('akademik')->name('akademik.')->group(function () {
-                Route::get('/', [AkademikKontenController::class, 'index'])->name('index');
-                Route::put('/halaman/{kunci}', [AkademikKontenController::class, 'updateHalaman'])->name('halaman.update');
-                Route::post('/kalender', [AkademikKontenController::class, 'storeKalender'])->name('kalender.store');
-                Route::put('/kalender/{id}', [AkademikKontenController::class, 'updateKalender'])->name('kalender.update');
-                Route::delete('/kalender/{id}', [AkademikKontenController::class, 'destroyKalender'])->name('kalender.destroy');
+            // Kelompok 3: Kurikulum, Super Admin & Humas (Dipisah: SNPMB, RPM, & Kalender Akademik)
+            Route::middleware(SurveiRole::class.':kurikulum,admin,humas')->group(function () {
+                Route::get('/akademik', [AkademikKontenController::class, 'index'])->name('akademik.index');
+
+                Route::prefix('snpmb')->name('snpmb.')->group(function () {
+                    Route::get('/', [AkademikKontenController::class, 'snpmb'])->name('index');
+                    Route::put('/{kunci}', [AkademikKontenController::class, 'updateSnpmb'])->name('update');
+                });
+
+                Route::prefix('rpm')->name('rpm.')->group(function () {
+                    Route::get('/', [AkademikKontenController::class, 'rpm'])->name('index');
+                    Route::put('/halaman', [AkademikKontenController::class, 'updateHalamanRpm'])->name('halaman.update');
+                    Route::post('/', [AkademikKontenController::class, 'storeRpm'])->name('store');
+                    Route::delete('/{id}', [AkademikKontenController::class, 'destroyRpm'])->name('destroy');
+                });
+
+                Route::prefix('kalender')->name('kalender.')->group(function () {
+                    Route::get('/', [AkademikKontenController::class, 'kalender'])->name('index');
+                    Route::post('/', [AkademikKontenController::class, 'storeKalender'])->name('store');
+                    Route::delete('/{id}', [AkademikKontenController::class, 'destroyKalender'])->name('destroy');
+                });
             });
         });
 

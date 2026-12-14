@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Survei\Konten;
 
 use App\Http\Controllers\Controller;
+use App\Support\UploadGambar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,17 +40,20 @@ class GaleriKontenController extends Controller
             'kategori' => ['required', 'string', 'max:60'],
             'path_file' => ['nullable', 'string', 'max:255'],
             'media_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm', 'max:20480'],
+            'poster_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'poster' => ['nullable', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
             'status' => ['required', 'in:Draft,Published'],
         ]);
 
-        $path = $this->simpanMedia($request, $data['path_file'] ?? '');
+        $path = $this->simpanMedia($request, UploadGambar::sanitizePathOrUrl($data['path_file'] ?? '') ?? '');
         if ($path === '') {
             return back()->withInput()->withErrors([
                 'path_file' => 'Harap unggah file atau isi URL/path media.',
             ]);
         }
+
+        $posterPath = UploadGambar::simpan($request, 'galeri/poster', 'poster_file', 'poster', null);
 
         DB::table('galeri_media')->insert([
             'user_id' => session('survei.user_id'),
@@ -57,7 +61,7 @@ class GaleriKontenController extends Controller
             'tipe' => $data['tipe'],
             'kategori' => $data['kategori'],
             'path_file' => $path,
-            'poster' => $data['poster'] ?? null,
+            'poster' => $posterPath,
             'deskripsi' => $data['deskripsi'] ?? null,
             'status' => $data['status'],
             'created_at' => now(),
@@ -98,12 +102,15 @@ class GaleriKontenController extends Controller
             'kategori' => ['required', 'string', 'max:60'],
             'path_file' => ['nullable', 'string', 'max:255'],
             'media_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm', 'max:20480'],
+            'poster_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'poster' => ['nullable', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
             'status' => ['required', 'in:Draft,Published'],
         ]);
 
-        $path = $this->simpanMedia($request, $data['path_file'] ?: $item->path_file);
+        $safeFallbackPath = UploadGambar::sanitizePathOrUrl($data['path_file'] ?? null) ?? $item->path_file;
+        $path = $this->simpanMedia($request, $safeFallbackPath);
+        $posterPath = UploadGambar::simpan($request, 'galeri/poster', 'poster_file', 'poster', $item->poster);
 
         DB::table('galeri_media')
             ->where('galeri_media_id', $id)
@@ -112,7 +119,7 @@ class GaleriKontenController extends Controller
                 'tipe' => $data['tipe'],
                 'kategori' => $data['kategori'],
                 'path_file' => $path,
-                'poster' => $data['poster'] ?? $item->poster,
+                'poster' => $posterPath,
                 'deskripsi' => $data['deskripsi'] ?? null,
                 'status' => $data['status'],
                 'updated_at' => now(),

@@ -3,45 +3,86 @@
 namespace App\Http\Controllers\Survei\Konten;
 
 use App\Http\Controllers\Controller;
+use App\Models\KalenderAkademik;
+use App\Models\RencanaPembelajaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AkademikKontenController extends Controller
 {
-    public const HALAMAN_KUNCI = [
-        'spmb' => 'SPMB',
+    public const HALAMAN_SNPMB = [
+        'spmb' => 'SPMB / PPDB',
         'penerimaan_siswa_baru' => 'Penerimaan Siswa Baru',
         'pengumuman_siswa' => 'Pengumuman Siswa & Kelulusan',
-        'rencana_pembelajaran' => 'Rencana Pembelajaran',
-        'kalender_akademik' => 'Kalender Akademik',
     ];
 
-    public function index(): View
+    public function index(): RedirectResponse
+    {
+        return redirect()->route('survei.dashboard.konten.snpmb.index');
+    }
+
+    public function snpmb(): View
     {
         $halamanMap = DB::table('halaman_konten')
-            ->whereIn('kunci', array_keys(self::HALAMAN_KUNCI))
+            ->whereIn('kunci', array_keys(self::HALAMAN_SNPMB))
             ->get()
             ->keyBy('kunci');
 
-        $kegiatanList = DB::table('kalender_kegiatan')
-            ->whereNull('deleted_at')
-            ->orderBy('tanggal_mulai')
-            ->get();
-
-        return view('survei.dashboard.konten.akademik', [
-            'halamanKunci' => self::HALAMAN_KUNCI,
+        return view('survei.dashboard.konten.snpmb', [
+            'halamanKunci' => self::HALAMAN_SNPMB,
             'halamanMap' => $halamanMap,
-            'kegiatanList' => $kegiatanList,
         ]);
     }
 
-    public function updateHalaman(Request $request, string $kunci): RedirectResponse
+    public function updateSnpmb(Request $request, string $kunci): RedirectResponse
     {
-        abort_unless(array_key_exists($kunci, self::HALAMAN_KUNCI), 404);
+        abort_unless(array_key_exists($kunci, self::HALAMAN_SNPMB), 404);
 
+        $data = $request->validate([
+            'judul' => ['required', 'string', 'max:180'],
+            'subjudul' => ['nullable', 'string', 'max:255'],
+            'isi' => ['required', 'string'],
+            'waktu_pengumuman' => ['nullable', 'date'],
+        ]);
+
+        $payload = [
+            'judul' => $data['judul'],
+            'subjudul' => $data['subjudul'] ?? null,
+            'isi' => $data['isi'],
+            'updated_by' => session('survei.user_id'),
+            'updated_at' => now(),
+        ];
+
+        if ($kunci === 'pengumuman_siswa' && ! empty($data['waktu_pengumuman'])) {
+            $existing = DB::table('halaman_konten')->where('kunci', $kunci)->first();
+            $meta = ($existing && $existing->metadata) ? json_decode($existing->metadata, true) : [];
+            $meta['waktu_pengumuman'] = str_replace('T', ' ', $data['waktu_pengumuman']);
+            $payload['metadata'] = json_encode($meta);
+        }
+
+        DB::table('halaman_konten')->updateOrInsert(['kunci' => $kunci], $payload);
+
+        return redirect()->route('survei.dashboard.konten.snpmb.index')
+            ->with('success', 'Konten '.self::HALAMAN_SNPMB[$kunci].' berhasil diperbarui.');
+    }
+
+    public function rpm(): View
+    {
+        $halamanRpm = DB::table('halaman_konten')->where('kunci', 'rencana_pembelajaran')->first();
+        $rpmList = RencanaPembelajaran::query()
+            ->orderBy('tingkat')
+            ->orderBy('mata_pelajaran')
+            ->get();
+
+        return view('survei.dashboard.konten.rpm', compact('halamanRpm', 'rpmList'));
+    }
+
+    public function updateHalamanRpm(Request $request): RedirectResponse
+    {
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:180'],
             'subjudul' => ['nullable', 'string', 'max:255'],
@@ -49,7 +90,7 @@ class AkademikKontenController extends Controller
         ]);
 
         DB::table('halaman_konten')->updateOrInsert(
-            ['kunci' => $kunci],
+            ['kunci' => 'rencana_pembelajaran'],
             [
                 'judul' => $data['judul'],
                 'subjudul' => $data['subjudul'] ?? null,
@@ -59,8 +100,56 @@ class AkademikKontenController extends Controller
             ]
         );
 
-        return redirect()->route('survei.dashboard.konten.akademik.index')
-            ->with('success', 'Konten '.self::HALAMAN_KUNCI[$kunci].' berhasil diperbarui.');
+        return redirect()->route('survei.dashboard.konten.rpm.index')
+            ->with('success', 'Informasi halaman RPM berhasil diperbarui.');
+    }
+
+    public function storeRpm(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'mata_pelajaran' => ['required', 'string', 'max:100'],
+            'tingkat' => ['required', Rule::in(['X', 'XI', 'XII'])],
+            'judul' => ['required', 'string', 'max:180'],
+            'semester' => ['required', Rule::in(['Ganjil', 'Genap'])],
+            'tahun_ajaran' => ['required', 'string', 'max:20'],
+            'deskripsi' => ['nullable', 'string'],
+            'file_silabus' => ['nullable', 'file', 'mimes:pdf,doc,docx,txt', 'max:5120'],
+            'file_rpm' => ['nullable', 'file', 'mimes:pdf,doc,docx,txt', 'max:5120'],
+            'status' => ['required', Rule::in(['Draft', 'Published'])],
+        ]);
+
+        RencanaPembelajaran::create([
+            'user_id' => session('survei.user_id'),
+            'mata_pelajaran' => $data['mata_pelajaran'],
+            'tingkat' => $data['tingkat'],
+            'judul' => $data['judul'],
+            'semester' => $data['semester'],
+            'tahun_ajaran' => $data['tahun_ajaran'],
+            'deskripsi' => $data['deskripsi'] ?? null,
+            'file_silabus' => $this->simpanDokumen($request, 'file_silabus'),
+            'file_rpm' => $this->simpanDokumen($request, 'file_rpm'),
+            'status' => $data['status'],
+        ]);
+
+        return redirect()->route('survei.dashboard.konten.rpm.index')
+            ->with('success', 'Perangkat RPM / Silabus berhasil ditambahkan.');
+    }
+
+    public function destroyRpm(int $id): RedirectResponse
+    {
+        RencanaPembelajaran::query()->findOrFail($id)->delete();
+
+        return redirect()->route('survei.dashboard.konten.rpm.index')
+            ->with('success', 'Data RPM / Silabus berhasil dihapus.');
+    }
+
+    public function kalender(): View
+    {
+        $kegiatanList = KalenderAkademik::query()
+            ->orderBy('tanggal_mulai')
+            ->get();
+
+        return view('survei.dashboard.konten.kalender', compact('kegiatanList'));
     }
 
     public function storeKalender(Request $request): RedirectResponse
@@ -69,12 +158,12 @@ class AkademikKontenController extends Controller
             'judul' => ['required', 'string', 'max:180'],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'kategori' => ['required', Rule::in(['Akademik', 'Ujian', 'Libur', 'Kesiswaan'])],
+            'kategori' => ['required', Rule::in(['akademik', 'ujian', 'libur', 'kegiatan'])],
             'tahun_ajaran' => ['required', 'string', 'max:20'],
             'deskripsi' => ['nullable', 'string'],
         ]);
 
-        DB::table('kalender_kegiatan')->insert([
+        KalenderAkademik::create([
             'user_id' => session('survei.user_id'),
             'judul' => $data['judul'],
             'tanggal_mulai' => $data['tanggal_mulai'],
@@ -82,55 +171,35 @@ class AkademikKontenController extends Controller
             'kategori' => $data['kategori'],
             'tahun_ajaran' => $data['tahun_ajaran'],
             'deskripsi' => $data['deskripsi'] ?? null,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
-        return redirect()->route('survei.dashboard.konten.akademik.index')
-            ->with('success', 'Agenda kalender berhasil ditambahkan.');
-    }
-
-    public function updateKalender(Request $request, int $id): RedirectResponse
-    {
-        $item = DB::table('kalender_kegiatan')
-            ->where('kegiatan_id', $id)
-            ->whereNull('deleted_at')
-            ->first();
-
-        abort_if(! $item, 404);
-
-        $data = $request->validate([
-            'judul' => ['required', 'string', 'max:180'],
-            'tanggal_mulai' => ['required', 'date'],
-            'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'kategori' => ['required', Rule::in(['Akademik', 'Ujian', 'Libur', 'Kesiswaan'])],
-            'tahun_ajaran' => ['required', 'string', 'max:20'],
-            'deskripsi' => ['nullable', 'string'],
-        ]);
-
-        DB::table('kalender_kegiatan')
-            ->where('kegiatan_id', $id)
-            ->update([
-                'judul' => $data['judul'],
-                'tanggal_mulai' => $data['tanggal_mulai'],
-                'tanggal_selesai' => $data['tanggal_selesai'] ?? $data['tanggal_mulai'],
-                'kategori' => $data['kategori'],
-                'tahun_ajaran' => $data['tahun_ajaran'],
-                'deskripsi' => $data['deskripsi'] ?? null,
-                'updated_at' => now(),
-            ]);
-
-        return redirect()->route('survei.dashboard.konten.akademik.index')
-            ->with('success', 'Agenda kalender berhasil diperbarui.');
+        return redirect()->route('survei.dashboard.konten.kalender.index')
+            ->with('success', 'Agenda kalender akademik berhasil ditambahkan.');
     }
 
     public function destroyKalender(int $id): RedirectResponse
     {
-        DB::table('kalender_kegiatan')
-            ->where('kegiatan_id', $id)
-            ->update(['deleted_at' => now(), 'updated_at' => now()]);
+        KalenderAkademik::query()->findOrFail($id)->delete();
 
-        return redirect()->route('survei.dashboard.konten.akademik.index')
-            ->with('success', 'Agenda kalender berhasil dihapus.');
+        return redirect()->route('survei.dashboard.konten.kalender.index')
+            ->with('success', 'Agenda kalender akademik berhasil dihapus.');
+    }
+
+    private function simpanDokumen(Request $request, string $field): ?string
+    {
+        if (! $request->hasFile($field)) {
+            return null;
+        }
+
+        $dir = public_path('uploads/rpm');
+        if (! File::exists($dir)) {
+            File::makeDirectory($dir, 0755, true);
+        }
+
+        $file = $request->file($field);
+        $nama = time().'_'.$field.'_'.preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+        $file->move($dir, $nama);
+
+        return 'uploads/rpm/'.$nama;
     }
 }

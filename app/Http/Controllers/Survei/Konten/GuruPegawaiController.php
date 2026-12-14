@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Survei\Konten;
 
 use App\Http\Controllers\Controller;
+use App\Support\UploadGambar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -43,6 +43,7 @@ class GuruPegawaiController extends Controller
             'bidang_studi' => ['nullable', 'string', 'max:50'],
             'no_telepon' => ['nullable', 'string', 'max:20'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto_url' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:Aktif,Nonaktif'],
         ]);
 
@@ -58,7 +59,7 @@ class GuruPegawaiController extends Controller
         ];
 
         if (Schema::hasColumn('guru_tendik', 'foto')) {
-            $payload['foto'] = $this->simpanFoto($request, null);
+            $payload['foto'] = UploadGambar::simpan($request, 'guru', 'foto', 'foto_url', null);
         }
         if (Schema::hasColumn('guru_tendik', 'status')) {
             $payload['status'] = $data['status'];
@@ -102,6 +103,7 @@ class GuruPegawaiController extends Controller
             'bidang_studi' => ['nullable', 'string', 'max:50'],
             'no_telepon' => ['nullable', 'string', 'max:20'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto_url' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:Aktif,Nonaktif'],
         ]);
 
@@ -116,7 +118,7 @@ class GuruPegawaiController extends Controller
         ];
 
         if (Schema::hasColumn('guru_tendik', 'foto')) {
-            $payload['foto'] = $this->simpanFoto($request, $item->foto ?? null);
+            $payload['foto'] = UploadGambar::simpan($request, 'guru', 'foto', 'foto_url', $item->foto ?? null);
         }
         if (Schema::hasColumn('guru_tendik', 'status')) {
             $payload['status'] = $data['status'];
@@ -140,21 +142,4 @@ class GuruPegawaiController extends Controller
             ->with('success', 'Data guru/pegawai berhasil dihapus.');
     }
 
-    private function simpanFoto(Request $request, ?string $fallback): ?string
-    {
-        if (! $request->hasFile('foto')) {
-            return $fallback;
-        }
-
-        $dir = public_path('uploads/guru');
-        if (! File::exists($dir)) {
-            File::makeDirectory($dir, 0755, true);
-        }
-
-        $file = $request->file('foto');
-        $nama = time().'_'.preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
-        $file->move($dir, $nama);
-
-        return 'uploads/guru/'.$nama;
-    }
 }
