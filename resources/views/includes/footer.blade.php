@@ -36,75 +36,113 @@
                 </div>
             </div>
 
-            <!-- KOLOM 2: TAUTAN PROFIL & AKADEMIK (2 Kolom) -->
-            <div class="lg:col-span-2">
-                <span class="text-xs font-bold tracking-[1.5px] uppercase text-[#4a5568] dark:text-gray-200 block mb-[16px]">Jelajah</span>
-                <ul class="list-none p-0 m-0 space-y-[10px] text-[0.88rem]">
-                    <li><a href="{{ url('/profil/tentang') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Profil Sekolah</a></li>
-                    <li><a href="{{ url('/profil/kepala-sekolah') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Kepala Sekolah</a></li>
-                    <li><a href="{{ url('/akademik/silabus') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Akademik</a></li>
-                    <li><a href="{{ url('/direktori/siswa') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Direktori Siswa</a></li>
-                    <li><a href="{{ url('/direktori/guru') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Guru & Pegawai</a></li>
-                    <li><a href="{{ url('/direktori/alumni') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Alumni</a></li>
-                </ul>
+            <!-- KOLOM TENGAH: JELAJAH, INFORMASI, & HUBUNGI DI BAWAHNYA (4 Kolom) -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="grid grid-cols-2 gap-[24px]">
+                    <div>
+                        <span class="text-xs font-bold tracking-[1.5px] uppercase text-[#4a5568] dark:text-gray-200 block mb-[16px]">Jelajah</span>
+                        <ul class="list-none p-0 m-0 space-y-[10px] text-[0.88rem]">
+                            <li><a href="{{ url('/profil/tentang') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Profil Sekolah</a></li>
+                            <li><a href="{{ url('/profil/kepala-sekolah') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Kepala Sekolah</a></li>
+                            <li><a href="{{ url('/akademik/silabus') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Akademik</a></li>
+                            <li><a href="{{ url('/direktori/siswa') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Direktori Siswa</a></li>
+                            <li><a href="{{ url('/direktori/guru') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Guru &amp; Pegawai</a></li>
+                            <li><a href="{{ url('/direktori/alumni') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Alumni</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <span class="text-xs font-bold tracking-[1.5px] uppercase text-[#4a5568] dark:text-gray-200 block mb-[16px]">Informasi</span>
+                        <ul class="list-none p-0 m-0 space-y-[10px] text-[0.88rem]">
+                            <li><a href="{{ url('/akademik/berita') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Berita Terkini</a></li>
+                            <li><a href="{{ url('/akademik/artikel') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Artikel Edukasi</a></li>
+                            <li><a href="{{ url('/akademik/prestasi') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Prestasi Siswa</a></li>
+                            <li><a href="{{ url('/ekstrakurikuler') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Ekstrakurikuler</a></li>
+                            <li><a href="{{ url('/spmb') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">PPDB / SPMB</a></li>
+                            <li><a href="{{ url('/kelulusan') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Info Kelulusan</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- BAGIAN HUBUNGI DI BAWAH JELAJAH & INFORMASI -->
+                <div class="pt-5 border-t border-gray-100 dark:border-gray-700">
+                    <span class="text-xs font-bold tracking-[1.5px] uppercase text-[#4a5568] dark:text-gray-200 block mb-[12px]">Hubungi</span>
+                    <ul class="list-none p-0 m-0 space-y-[10px] text-[0.85rem]">
+                        <li class="flex items-start gap-[10px]">
+                            <svg class="w-[17px] h-[17px] text-smanda-green shrink-0 mt-[2px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span>Jl. Karang Sari No. 435 Medan Polonia, Sumatera Utara</span>
+                        </li>
+                        <li class="flex items-center gap-[10px]">
+                            <svg class="w-[17px] h-[17px] text-smanda-green shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                            <span>+62 851-9461-3640</span>
+                        </li>
+                        <li class="flex items-center gap-[10px]">
+                            <svg class="w-[17px] h-[17px] text-smanda-green shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            <a href="mailto:info@sman2medan.sch.id" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">info@sman2medan.sch.id</a>
+                        </li>
+                    </ul>
+                </div>
             </div>
 
-            <!-- KOLOM 3: INFORMASI & EKSKUL (2 Kolom) -->
-            <div class="lg:col-span-2">
-                <span class="text-xs font-bold tracking-[1.5px] uppercase text-[#4a5568] dark:text-gray-200 block mb-[16px]">Informasi</span>
-                <ul class="list-none p-0 m-0 space-y-[10px] text-[0.88rem]">
-                    <li><a href="{{ url('/akademik/berita') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Berita Terkini</a></li>
-                    <li><a href="{{ url('/akademik/artikel') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Artikel Edukasi</a></li>
-                    <li><a href="{{ url('/akademik/prestasi') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Prestasi Siswa</a></li>
-                    <li><a href="{{ url('/ekstrakurikuler') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">ekstrakurikuler</a></li>
-                    <li><a href="{{ url('/spmb') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">PPDB / SPMB</a></li>
-                    <li><a href="{{ url('/kelulusan') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Info Kelulusan</a></li>
-                </ul>
-            </div>
-
-            <!-- KOLOM 4: KONTAK & AKSES LOGIN (4 Kolom) -->
-            <div class="lg:col-span-4">
-                <span class="text-xs font-bold tracking-[1.5px] uppercase text-[#4a5568] dark:text-gray-200 block mb-[16px]">Hubungi & Akses</span>
-                <ul class="list-none p-0 m-0 space-y-[12px] text-[0.88rem] mb-[20px]">
-                    <li class="flex items-start gap-[10px]">
-                        <svg class="w-[18px] h-[18px] text-smanda-green shrink-0 mt-[2px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span>Jl. Karang Sari No. 435 Medan Polonia, Sumatera Utara</span>
-                    </li>
-                    <li class="flex items-center gap-[10px]">
-                        <svg class="w-[18px] h-[18px] text-smanda-green shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                        <span>+62 851-9461-3640</span>
-                    </li>
-                    <li class="flex items-center gap-[10px]">
-                        <svg class="w-[18px] h-[18px] text-smanda-green shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                        <a href="mailto:info@sman2medan.sch.id" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">info@sman2medan.sch.id</a>
-                    </li>
-                </ul>
-
-                <!-- TOMBOL LOGIN PENGELOLA DI FOOTER -->
+            <!-- KOLOM KANAN: GRAFIK TREN PENGUNJUNG & AKSES LOGIN PENGELOLA (4 Kolom) -->
+            <div class="lg:col-span-4 flex flex-col justify-between gap-5">
                 @php
                     $roleFooter = session('survei.role');
-                    $pengelolaRolesFooter = ['admin', 'kepsek', 'humas', 'sarpras', 'kepala_ekskul', 'kurikulum', 'kesiswaan'];
+                    $pengelolaRolesFooter = ['admin', 'kepsek', 'humas', 'sarpras', 'kepala_ekskul', 'kurikulum', 'kesiswaan', 'tata_usaha'];
                     $sedangLoginPengelola = in_array($roleFooter, $pengelolaRolesFooter, true);
-                    $tujuanDashboardFooter = $roleFooter === 'kepala_ekskul'
-                        ? route('survei.dashboard.ekskul.index')
-                        : route('survei.dashboard.index');
+                    $tujuanDashboardFooter = match ($roleFooter) {
+                        'kepala_ekskul' => route('survei.dashboard.ekskul.index'),
+                        'tata_usaha' => route('survei.dashboard.konten.guru.index'),
+                        default => route('survei.dashboard.index'),
+                    };
+                    $trenTraffic = \App\Services\TrafficService::tren7Hari();
                 @endphp
-                <div>
+
+                <!-- GRAFIK TREN TRAFFIC PENGUNJUNG HARIAN (DI ATAS TOMBOL LOGIN PENGELOLA) -->
+                <div class="rounded-2xl border border-gray-200/80 dark:border-gray-700 bg-gray-50/90 dark:bg-gray-900/60 p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-3">
+                        <span>Tren Pengunjung (7 Hari)</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-smanda-green tabular-nums">Hari ini: {{ $trenTraffic['hariIni'] }}</span>
+                    </div>
+                    <div class="flex items-end gap-2 h-24 pt-3" role="img" aria-label="Grafik tren pengunjung 7 hari terakhir">
+                        @foreach($trenTraffic['days'] as $day)
+                            @php
+                                $pct = $day->jumlah > 0 ? max(16, (int) round(($day->jumlah / $trenTraffic['maxVal']) * 100)) : 8;
+                            @endphp
+                            <div class="flex-1 h-full flex flex-col justify-end items-center gap-1.5 group" title="{{ $day->tanggal }}: {{ $day->jumlah }} kunjungan">
+                                <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400 tabular-nums leading-none">{{ $day->jumlah }}</span>
+                                <div class="w-full rounded-t-md bg-smanda-green/80 group-hover:bg-smanda-green transition-all" style="height: {{ $pct }}%;"></div>
+                                <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400 leading-none">{{ $day->label }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-gray-200/70 dark:border-gray-700/70 flex justify-between text-xs text-gray-500 dark:text-gray-400">
+                        <span>Total 7 hari terakhir</span>
+                        <span class="font-bold text-gray-800 dark:text-gray-200 tabular-nums">{{ $trenTraffic['total7Hari'] }} kunjungan</span>
+                    </div>
+                </div>
+
+                <!-- TOMBOL LOGIN PENGELOLA & QR SURVEI -->
+                <div class="flex flex-wrap gap-2.5">
                     @if($sedangLoginPengelola)
-                        <a href="{{ $tujuanDashboardFooter }}" class="inline-flex items-center justify-center gap-[8px] bg-smanda-green hover:bg-smanda-green-dark text-white px-[20px] py-[10px] rounded-[10px] font-semibold text-[0.9rem] transition-all duration-300 shadow-sm w-full sm:w-auto">
+                        <a href="{{ $tujuanDashboardFooter }}" class="inline-flex items-center justify-center gap-[8px] bg-smanda-green hover:bg-smanda-green-dark text-white px-[18px] py-[10px] rounded-[10px] font-semibold text-[0.88rem] transition-all duration-300 shadow-sm flex-1 sm:flex-none">
                             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/>
                             </svg>
                             <span>Dashboard Pengelola</span>
                         </a>
                     @else
-                        <a href="{{ route('pengelola.login') }}" class="inline-flex items-center justify-center gap-[8px] bg-smanda-green hover:bg-smanda-green-dark text-white px-[20px] py-[10px] rounded-[10px] font-semibold text-[0.9rem] transition-all duration-300 shadow-sm w-full sm:w-auto">
+                        <a href="{{ route('pengelola.login') }}" class="inline-flex items-center justify-center gap-[8px] bg-smanda-green hover:bg-smanda-green-dark text-white px-[18px] py-[10px] rounded-[10px] font-semibold text-[0.88rem] transition-all duration-300 shadow-sm flex-1 sm:flex-none">
                             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
                             </svg>
                             <span>Login Pengelola</span>
                         </a>
                     @endif
+                    <a href="{{ route('survei.qr') }}" class="inline-flex items-center justify-center gap-[6px] border border-smanda-green text-smanda-green hover:bg-smanda-green hover:text-white px-[14px] py-[10px] rounded-[10px] font-semibold text-[0.88rem] transition-all duration-300">
+                        <svg class="w-[16px] h-[16px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 4h2m4 0h-2m-2-4v2m0 4v0"/></svg>
+                        <span>QR Survei</span>
+                    </a>
                 </div>
             </div>
 

@@ -55,10 +55,14 @@
                     <td class="px-5 py-3.5 tabular-nums text-gray-600 dark:text-gray-300">{{ $row->nip }}</td>
                     <td class="px-5 py-3.5 text-gray-600 dark:text-gray-300">{{ $row->jabatan }}</td>
                     <td class="px-5 py-3.5 text-gray-600 dark:text-gray-300">{{ $row->bidang_studi ?? '-' }}</td>
-                    <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-md text-xs font-bold {{ $statusVal === 'Aktif' ? 'bg-emerald-50 text-smanda-green-dark' : 'bg-gray-100 text-gray-600' }}">{{ $statusVal }}</span></td>
+                    <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-md text-xs font-bold {{ $statusVal === 'Aktif' ? 'bg-emerald-50 text-smanda-green-dark' : ($statusVal === 'Purnabakti' ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-600') }}">{{ $statusVal }}</span></td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                         <a href="{{ route('survei.dashboard.konten.guru.edit', $row->tendik_id) }}" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold">Edit</a>
-                        <form method="POST" action="{{ route('survei.dashboard.konten.guru.destroy', $row->tendik_id) }}" class="inline" onsubmit="return confirm('Hapus data ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.guru.destroy', $row->tendik_id) }}" class="inline"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Data Guru / Pegawai?"
+                              data-sv-confirm-message="Data &quot;{{ $row->nama_lengkap }}&quot; akan dihapus dari direktori."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>
@@ -111,23 +115,28 @@
             <input type="text" name="bidang_studi" value="{{ old('bidang_studi', $item->bidang_studi ?? '') }}" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">
         </div>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
             <label class="block text-xs font-bold uppercase text-gray-500 mb-1">No. Telepon</label>
             <input type="text" name="no_telepon" value="{{ old('no_telepon', $item->no_telepon ?? '') }}" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">
         </div>
         <div>
-            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Foto (Opsional)</label>
-            <input type="file" name="foto" accept="image/*" class="w-full text-sm">
-        </div>
-        <div>
             <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Status *</label>
             <select name="status" required class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">
                 <option value="Aktif" @selected(old('status', $item->status ?? 'Aktif') === 'Aktif')>Aktif</option>
+                <option value="Purnabakti" @selected(old('status', $item->status ?? '') === 'Purnabakti')>Purnabakti</option>
                 <option value="Nonaktif" @selected(old('status', $item->status ?? '') === 'Nonaktif')>Nonaktif</option>
             </select>
         </div>
     </div>
+    @include('survei.components.gambar-field', [
+        'id' => 'guru_foto',
+        'label' => 'Foto Guru / Pegawai (Opsional)',
+        'fileName' => 'foto',
+        'urlName' => 'foto_url',
+        'currentValue' => $item->foto ?? null,
+        'placeholder' => 'uploads/guru/foto.jpg atau https://...',
+    ])
     <div class="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
         <a href="{{ route('survei.dashboard.konten.guru.index') }}" class="px-5 py-2.5 rounded-lg border border-gray-200 text-sm font-bold">Batal</a>
         <button type="submit" class="px-5 py-2.5 rounded-lg bg-smanda-green-dark text-white text-sm font-bold hover:bg-smanda-green">Simpan</button>

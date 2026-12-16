@@ -55,7 +55,10 @@
             <a href="{{ route('survei.dashboard.kesiswaan.edit', $item->prestasi_id) }}"
                class="text-xs font-bold text-smanda-blue hover:underline mr-3">Edit</a>
             <form action="{{ route('survei.dashboard.kesiswaan.destroy', $item->prestasi_id) }}" method="POST" class="inline"
-                  onsubmit="return confirm('Hapus data prestasi ini?')">
+                  data-sv-confirm data-sv-confirm-tone="danger"
+                  data-sv-confirm-title="Hapus Data Prestasi?"
+                  data-sv-confirm-message="Prestasi &quot;{{ $item->nama_kejuaraan }}&quot; akan dihapus dari daftar."
+                  data-sv-confirm-ok="Ya, Hapus">
               @csrf
               @method('DELETE')
               <button type="submit" class="text-xs font-bold text-red-600 hover:underline">Hapus</button>

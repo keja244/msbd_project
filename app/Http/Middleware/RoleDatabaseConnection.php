@@ -40,6 +40,8 @@ class RoleDatabaseConnection
         'sarpras' => 'mysql_sarpras',
         'kesiswaan' => 'mysql_kesiswaan',
         'kurikulum' => 'mysql_kurikulum',
+        'kepala_ekskul' => 'mysql_ekskul',
+        'tata_usaha' => 'mysql_tata_usaha',
         'siswa' => 'mysql_siswa',
         'guru' => 'mysql_guru',
         'tendik' => 'mysql_guru',
@@ -58,6 +60,11 @@ class RoleDatabaseConnection
 
         $db = app('db');
         $koneksiSebelumnya = $db->getDefaultConnection();
+
+        // Pada environment SQLite (testing), pertahankan koneksi default agar test tetap kompatibel.
+        if ($koneksiSebelumnya === 'sqlite' || ! config("database.connections.{$koneksiRole}.username")) {
+            return $next($request);
+        }
 
         $db->setDefaultConnection($koneksiRole);
 

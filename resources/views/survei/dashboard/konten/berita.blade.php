@@ -35,7 +35,11 @@
                     <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-md text-xs font-bold {{ $row->status === 'Published' ? 'bg-emerald-50 text-smanda-green-dark' : 'bg-gray-100 text-gray-600' }}">{{ $row->status }}</span></td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                         <a href="{{ route('survei.dashboard.konten.berita.edit', $row->berita_id) }}" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold">Edit</a>
-                        <form method="POST" action="{{ route('survei.dashboard.konten.berita.destroy', $row->berita_id) }}" class="inline" onsubmit="return confirm('Hapus berita ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.berita.destroy', $row->berita_id) }}" class="inline"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Berita?"
+                              data-sv-confirm-message="Berita &quot;{{ $row->judul }}&quot; akan dihapus dari portal."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>
@@ -77,16 +81,14 @@
             </select>
         </div>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Upload Gambar</label>
-            <input type="file" name="gambar" accept="image/*" class="w-full text-sm">
-        </div>
-        <div>
-            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Atau URL/Path Gambar</label>
-            <input type="text" name="gambar_url" value="{{ old('gambar_url', $item->gambar_utama ?? '') }}" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">
-        </div>
-    </div>
+    @include('survei.components.gambar-field', [
+        'id' => 'berita_gambar',
+        'label' => 'Gambar Utama Berita',
+        'fileName' => 'gambar',
+        'urlName' => 'gambar_url',
+        'currentValue' => $item->gambar_utama ?? null,
+        'placeholder' => 'uploads/berita/contoh.jpg atau https://...',
+    ])
     <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Konten Berita *</label>
         <textarea name="konten" rows="6" required class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">{{ old('konten', $item->konten ?? '') }}</textarea>

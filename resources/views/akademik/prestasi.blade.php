@@ -47,6 +47,11 @@
                             @foreach($daftar as $p)
                                 <article class="bg-white dark:bg-gray-800 rounded-[16px] p-6 border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col justify-between">
                                     <div>
+                                        @if(!empty($p->foto))
+                                            <div class="mb-4 overflow-hidden rounded-xl border border-gray-100 dark:border-gray-700 aspect-[16/10] bg-gray-100 dark:bg-gray-900">
+                                                <img src="{{ \App\Support\UploadGambar::resolveUrl($p->foto) }}" alt="{{ $p->nama_kejuaraan }}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">
+                                            </div>
+                                        @endif
                                         <div class="flex items-center justify-between gap-2 mb-3">
                                             <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-900/30 text-smanda-green">{{ $p->tingkat }}</span>
                                             <span class="text-xs font-bold text-gray-400 tabular-nums">{{ $p->tahun }}</span>

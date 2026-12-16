@@ -48,7 +48,10 @@
             <a href="{{ route('survei.dashboard.kurikulum.pertanyaan.edit', $p->pertanyaan_id) }}"
                class="text-xs font-bold text-smanda-blue hover:underline mr-3">Edit</a>
             <form action="{{ route('survei.dashboard.kurikulum.pertanyaan.destroy', $p->pertanyaan_id) }}" method="POST" class="inline"
-                  onsubmit="return confirm('Hapus pertanyaan survei ini?')">
+                  data-sv-confirm data-sv-confirm-tone="danger"
+                  data-sv-confirm-title="Hapus Pertanyaan Survei?"
+                  data-sv-confirm-message="Pertanyaan ini akan dihapus dari daftar pertanyaan survei Kurikulum."
+                  data-sv-confirm-ok="Ya, Hapus">
               @csrf
               @method('DELETE')
               <button type="submit" class="text-xs font-bold text-red-600 hover:underline">Hapus</button>

@@ -14,6 +14,32 @@
     <div class="mb-5 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 text-emerald-700 dark:text-emerald-300 text-sm">{{ session('success') }}</div>
 @endif
 
+@if ($errors->any())
+    <div class="mb-5 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
+        <ul class="list-disc pl-5 space-y-1">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+    </div>
+@endif
+
+<div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-6 shadow-sm mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div>
+            <h2 class="text-base font-extrabold text-gray-900 dark:text-white">Import Massal Kalender Akademik (CSV)</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Header wajib: <code>judul,tanggal_mulai,kategori,tahun_ajaran</code> (opsional: <code>tanggal_selesai,deskripsi</code>). Format tanggal: <code>YYYY-MM-DD</code>.</p>
+        </div>
+        <a href="{{ route('survei.dashboard.konten.kalender.template') }}" class="px-3.5 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 shrink-0">
+            Unduh Template CSV
+        </a>
+    </div>
+    <form method="POST" action="{{ route('survei.dashboard.konten.kalender.import') }}" enctype="multipart/form-data" class="flex flex-col sm:flex-row sm:items-center gap-3">
+        @csrf
+        <input type="file" name="csv_file" accept=".csv,text/csv" required
+               class="flex-1 text-xs text-gray-600 dark:text-gray-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-smanda-green/15 file:text-smanda-green-dark cursor-pointer border border-gray-200 dark:border-gray-700 rounded-lg p-1.5">
+        <button type="submit" class="px-4 py-2.5 rounded-lg bg-smanda-green-dark hover:bg-smanda-green text-white text-xs font-bold uppercase tracking-wider shrink-0">
+            Import CSV
+        </button>
+    </form>
+</div>
+
 <div class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-6 shadow-sm">
     <h2 class="text-base font-extrabold text-gray-900 dark:text-white mb-4">Tambah Agenda Kalender Akademik</h2>
 
@@ -52,7 +78,11 @@
                     <td class="px-4 py-3 uppercase text-xs font-bold">{{ $keg->kategori }}</td>
                     <td class="px-4 py-3">{{ $keg->tahun_ajaran }}</td>
                     <td class="px-4 py-3 text-right">
-                        <form method="POST" action="{{ route('survei.dashboard.konten.kalender.destroy', $keg->kalender_id) }}" onsubmit="return confirm('Hapus agenda ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.kalender.destroy', $keg->kalender_id) }}"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Agenda Kalender?"
+                              data-sv-confirm-message="Agenda &quot;{{ $keg->judul }}&quot; akan dihapus dari kalender akademik."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>

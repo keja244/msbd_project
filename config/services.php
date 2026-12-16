@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'google_places' => [
+        'api_key' => env('GOOGLE_PLACES_API_KEY'),
+        'place_id' => env('GOOGLE_SMAN2_PLACE_ID'),
+    ],
+
 ];

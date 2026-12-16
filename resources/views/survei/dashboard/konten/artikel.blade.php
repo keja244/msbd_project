@@ -37,7 +37,11 @@
                     <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-md text-xs font-bold {{ $row->status === 'Published' ? 'bg-emerald-50 text-smanda-green-dark' : 'bg-gray-100 text-gray-600' }}">{{ $row->status }}</span></td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                         <a href="{{ route('survei.dashboard.konten.artikel.edit', $row->artikel_id) }}" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold">Edit</a>
-                        <form method="POST" action="{{ route('survei.dashboard.konten.artikel.destroy', $row->artikel_id) }}" class="inline" onsubmit="return confirm('Hapus artikel ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.artikel.destroy', $row->artikel_id) }}" class="inline"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Artikel?"
+                              data-sv-confirm-message="Artikel &quot;{{ $row->judul }}&quot; akan dihapus dari portal."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>
@@ -55,9 +59,14 @@
 <section class="mb-6">
     <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ $mode === 'create' ? 'Tambah' : 'Edit' }} Artikel</h1>
 </section>
-<form method="POST" action="{{ $mode === 'create' ? route('survei.dashboard.konten.artikel.store') : route('survei.dashboard.konten.artikel.update', $item->artikel_id) }}" class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-6 shadow-sm max-w-3xl space-y-4">
+<form method="POST" enctype="multipart/form-data" action="{{ $mode === 'create' ? route('survei.dashboard.konten.artikel.store') : route('survei.dashboard.konten.artikel.update', $item->artikel_id) }}" class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-6 shadow-sm max-w-3xl space-y-4">
     @csrf
     @if($mode === 'edit') @method('PUT') @endif
+    @if ($errors->any())
+        <div class="p-3 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
+            <ul class="list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+        </div>
+    @endif
     <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Judul *</label>
         <input type="text" name="judul" required value="{{ old('judul', $item->judul ?? '') }}" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">
@@ -79,6 +88,14 @@
             </select>
         </div>
     </div>
+    @include('survei.components.gambar-field', [
+        'id' => 'artikel_gambar',
+        'label' => 'Gambar Utama Artikel',
+        'fileName' => 'gambar',
+        'urlName' => 'gambar_url',
+        'currentValue' => $item->gambar_utama ?? null,
+        'placeholder' => 'uploads/artikel/contoh.jpg atau https://...',
+    ])
     <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Ringkasan</label>
         <textarea name="ringkasan" rows="2" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">{{ old('ringkasan', $item->ringkasan ?? '') }}</textarea>

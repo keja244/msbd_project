@@ -98,7 +98,11 @@
                         <td class="px-4 py-3">{{ $rpm->judul }}</td>
                         <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-smanda-green-dark">{{ $rpm->status }}</span></td>
                         <td class="px-4 py-3 text-right">
-                            <form method="POST" action="{{ route('survei.dashboard.konten.rpm.destroy', $rpm->rpm_id) }}" onsubmit="return confirm('Hapus perangkat ini?')">
+                            <form method="POST" action="{{ route('survei.dashboard.konten.rpm.destroy', $rpm->rpm_id) }}"
+                                  data-sv-confirm data-sv-confirm-tone="danger"
+                                  data-sv-confirm-title="Hapus Perangkat Pembelajaran?"
+                                  data-sv-confirm-message="Perangkat &quot;{{ $rpm->judul }}&quot; akan dihapus."
+                                  data-sv-confirm-ok="Ya, Hapus">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="px-3 py-1 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                             </form>

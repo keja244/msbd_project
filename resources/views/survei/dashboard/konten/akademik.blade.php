@@ -96,7 +96,11 @@
                     <td class="px-4 py-3">{{ $keg->kategori }}</td>
                     <td class="px-4 py-3">{{ $keg->tahun_ajaran }}</td>
                     <td class="px-4 py-3 text-right">
-                        <form method="POST" action="{{ route('survei.dashboard.konten.akademik.kalender.destroy', $keg->kegiatan_id) }}" onsubmit="return confirm('Hapus agenda ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.akademik.kalender.destroy', $keg->kegiatan_id) }}"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Agenda?"
+                              data-sv-confirm-message="Agenda &quot;{{ $keg->judul }}&quot; akan dihapus dari kalender."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>
