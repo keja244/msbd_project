@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Survei;
 
 use Illuminate\Support\Facades\DB;
 
-class SurveiController extends Controller
+class SurveyController extends Controller
 {
     public function welcome()
     {

@@ -20,6 +20,17 @@
     <div class="mb-5 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 text-red-700 dark:text-red-300 text-sm">{{ session('error') }}</div>
 @endif
 
+@if (session('import_warnings'))
+    <div class="mb-5 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 text-amber-800 dark:text-amber-300 text-sm">
+        <div class="font-bold mb-1">Sebagian baris dilewati saat impor:</div>
+        <ul class="list-disc pl-5 space-y-0.5 text-xs">
+            @foreach (array_slice(session('import_warnings'), 0, 10) as $warn)
+                <li>{{ $warn }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <!-- Form Mutasi Massal 1 Angkatan ke Alumni -->
 <div class="mb-5 bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-4 sm:p-5 shadow-sm">
     <form method="POST" action="{{ route('survei.dashboard.konten.siswa.mutasi-alumni') }}"
@@ -109,9 +120,45 @@
     <div class="p-4 border-t border-gray-100 dark:border-gray-700">{{ $items->links() }}</div>
 </div>
 @else
-<section class="mb-6">
-    <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ $mode === 'create' ? 'Tambah' : 'Edit' }} Data Siswa</h1>
+<section class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ $mode === 'create' ? 'Tambah' : 'Edit' }} Data Siswa</h1>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Isi formulir manual di bawah atau impor massal menggunakan file Excel (.xlsx / .csv) pada mode tambah.</p>
+    </div>
+    <a href="{{ route('survei.dashboard.konten.siswa.index') }}" class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-bold text-gray-600 dark:text-gray-300 self-start">
+        &larr; Kembali
+    </a>
 </section>
+
+@if($mode === 'create')
+<div class="mb-6 bg-white dark:bg-gray-800 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl p-5 sm:p-6 shadow-sm max-w-2xl">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+        <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-smanda-green-dark dark:text-smanda-green">Impor Massal</span>
+            <h2 class="text-base font-extrabold text-gray-900 dark:text-white">Import Data Siswa via Excel</h2>
+        </div>
+        <a href="{{ route('survei.dashboard.konten.siswa.template-excel') }}"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-smanda-green text-smanda-green-dark dark:text-smanda-green hover:bg-smanda-green hover:text-white text-xs font-bold transition-colors self-start">
+            &darr; Download Template Excel (.xlsx)
+        </a>
+    </div>
+    <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
+        Gunakan kolom terpisah: <code>nis</code>, <code>nisn</code>, <code>nama_lengkap</code>, <code>jenis_kelamin</code> (L/P), <code>kelas</code>, <code>tahun_masuk</code>, <code>angkatan</code>, dan <code>status</code>.
+    </p>
+    @error('excel_file')
+        <div class="mb-3 p-3 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 text-red-700 dark:text-red-300 text-xs">{{ $message }}</div>
+    @enderror
+    <form method="POST" enctype="multipart/form-data" action="{{ route('survei.dashboard.konten.siswa.import-excel') }}" class="flex flex-col sm:flex-row sm:items-center gap-3">
+        @csrf
+        <input type="file" name="excel_file" accept=".xlsx,.csv,.txt" required
+               class="flex-1 text-xs text-gray-600 dark:text-gray-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-smanda-green-dark hover:file:bg-emerald-100 cursor-pointer border border-gray-200 dark:border-gray-700 rounded-lg p-1.5">
+        <button type="submit" class="px-4 py-2.5 rounded-lg bg-smanda-green-dark hover:bg-smanda-green text-white text-xs font-bold whitespace-nowrap">
+            Upload &amp; Import Excel
+        </button>
+    </form>
+</div>
+@endif
+
 <form method="POST" action="{{ $mode === 'create' ? route('survei.dashboard.konten.siswa.store') : route('survei.dashboard.konten.siswa.update', $item->siswa_id) }}" class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-6 shadow-sm max-w-2xl space-y-4">
     @csrf
     @if($mode === 'edit') @method('PUT') @endif

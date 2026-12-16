@@ -22,6 +22,7 @@ class RencanaPembelajaran extends Model
         'semester',
         'tahun_ajaran',
         'deskripsi',
+        'gambar',
         'file_silabus',
         'file_rpm',
         'status',

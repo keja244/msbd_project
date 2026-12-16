@@ -60,12 +60,21 @@
             </div>
             <div>
                 <label class="block text-xs font-bold uppercase text-gray-500 mb-1">File Silabus (Opsional)</label>
-                <input type="file" name="file_silabus" class="w-full text-xs">
+                <input type="file" name="file_silabus" accept=".pdf,.doc,.docx,.txt"
+                       class="w-full text-xs text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 rounded-lg p-1.5 bg-gray-50/70 dark:bg-gray-900/40 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-smanda-green-dark hover:file:bg-emerald-100 cursor-pointer">
             </div>
             <div>
                 <label class="block text-xs font-bold uppercase text-gray-500 mb-1">File RPM (Opsional)</label>
-                <input type="file" name="file_rpm" class="w-full text-xs">
+                <input type="file" name="file_rpm" accept=".pdf,.doc,.docx,.txt"
+                       class="w-full text-xs text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 rounded-lg p-1.5 bg-gray-50/70 dark:bg-gray-900/40 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-smanda-green-dark hover:file:bg-emerald-100 cursor-pointer">
             </div>
+            @include('survei.components.rpm-dropzone', [
+                'id' => 'rpm_create_gambar',
+                'name' => 'gambar',
+                'urlName' => 'gambar_url',
+                'label' => 'Gambar / Sampul Perangkat (Opsional)',
+                'currentValue' => null,
+            ])
             <div>
                 <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Deskripsi</label>
                 <textarea name="deskripsi" rows="3" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3 py-2"></textarea>
@@ -94,11 +103,22 @@
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                     @forelse($rpmList as $rpm)
                     <tr>
-                        <td class="px-4 py-3 font-semibold">{{ $rpm->mata_pelajaran }} ({{ $rpm->tingkat }})</td>
+                        <td class="px-4 py-3 font-semibold">
+                            <div class="flex items-center gap-2.5">
+                                @if($rpm->gambar)
+                                    <img src="{{ \App\Support\UploadGambar::resolveUrl($rpm->gambar) }}" alt="{{ $rpm->judul }}" class="w-9 h-9 rounded-lg object-cover border border-gray-200 dark:border-gray-700 shrink-0">
+                                @endif
+                                <span>{{ $rpm->mata_pelajaran }} ({{ $rpm->tingkat }})</span>
+                            </div>
+                        </td>
                         <td class="px-4 py-3">{{ $rpm->judul }}</td>
                         <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-smanda-green-dark">{{ $rpm->status }}</span></td>
-                        <td class="px-4 py-3 text-right">
-                            <form method="POST" action="{{ route('survei.dashboard.konten.rpm.destroy', $rpm->rpm_id) }}"
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <a href="{{ route('survei.dashboard.konten.rpm.edit', $rpm->rpm_id) }}"
+                               class="px-3 py-1 rounded-lg border border-gray-200 dark:border-gray-600 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                                Edit
+                            </a>
+                            <form method="POST" action="{{ route('survei.dashboard.konten.rpm.destroy', $rpm->rpm_id) }}" class="inline"
                                   data-sv-confirm data-sv-confirm-tone="danger"
                                   data-sv-confirm-title="Hapus Perangkat Pembelajaran?"
                                   data-sv-confirm-message="Perangkat &quot;{{ $rpm->judul }}&quot; akan dihapus."

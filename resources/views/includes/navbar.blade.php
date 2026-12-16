@@ -152,6 +152,11 @@
                     <a href="{{ url('/survei') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Survei</a>
                 </li>
 
+                <!-- Ulasan -->
+                <li class="h-full flex items-center">
+                    <a href="{{ route('ulasan.index') }}" class="text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Ulasan</a>
+                </li>
+
                 <!-- Kontak -->
                 <li class="h-full flex items-center">
                     <a href="{{ url('/') }}#footer-kontak" class="nav-kontak-link text-gray-700 dark:text-gray-200 font-semibold text-[0.9rem] px-[12px] h-full flex items-center hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Kontak</a>
@@ -234,6 +239,8 @@
                 </li>
 
                 <li><a href="{{ url('/survei') }}" class="block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Survei</a></li>
+
+                <li><a href="{{ route('ulasan.index') }}" class="block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Ulasan</a></li>
 
                 <li><a href="{{ url('/') }}#footer-kontak" class="nav-kontak-link block py-[8px] font-semibold text-gray-700 dark:text-gray-200 hover:text-smanda-green">Kontak</a></li>
             </ul>

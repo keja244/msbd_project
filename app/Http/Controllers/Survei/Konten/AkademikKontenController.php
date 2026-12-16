@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Survei\Konten;
 use App\Http\Controllers\Controller;
 use App\Models\KalenderAkademik;
 use App\Models\RencanaPembelajaran;
+use App\Support\UploadGambar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,6 @@ class AkademikKontenController extends Controller
     public const HALAMAN_SNPMB = [
         'spmb' => 'SPMB / PPDB',
         'penerimaan_siswa_baru' => 'Penerimaan Siswa Baru',
-        'pengumuman_siswa' => 'Pengumuman Siswa & Kelulusan',
     ];
 
     public function index(): RedirectResponse
@@ -113,6 +113,8 @@ class AkademikKontenController extends Controller
             'semester' => ['required', Rule::in(['Ganjil', 'Genap'])],
             'tahun_ajaran' => ['required', 'string', 'max:20'],
             'deskripsi' => ['nullable', 'string'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar_url' => ['nullable', 'string', 'max:255'],
             'file_silabus' => ['nullable', 'file', 'mimes:pdf,doc,docx,txt', 'max:5120'],
             'file_rpm' => ['nullable', 'file', 'mimes:pdf,doc,docx,txt', 'max:5120'],
             'status' => ['required', Rule::in(['Draft', 'Published'])],
@@ -126,6 +128,7 @@ class AkademikKontenController extends Controller
             'semester' => $data['semester'],
             'tahun_ajaran' => $data['tahun_ajaran'],
             'deskripsi' => $data['deskripsi'] ?? null,
+            'gambar' => UploadGambar::simpan($request, 'rpm', 'gambar', 'gambar_url', null),
             'file_silabus' => $this->simpanDokumen($request, 'file_silabus'),
             'file_rpm' => $this->simpanDokumen($request, 'file_rpm'),
             'status' => $data['status'],
@@ -133,6 +136,73 @@ class AkademikKontenController extends Controller
 
         return redirect()->route('survei.dashboard.konten.rpm.index')
             ->with('success', 'Perangkat RPM / Silabus berhasil ditambahkan.');
+    }
+
+    public function editRpm(int $id): View
+    {
+        $rpm = RencanaPembelajaran::query()->findOrFail($id);
+
+        return view('survei.dashboard.konten.rpm-edit', compact('rpm'));
+    }
+
+    public function updateRpm(Request $request, int $id): RedirectResponse
+    {
+        $rpm = RencanaPembelajaran::query()->findOrFail($id);
+
+        $data = $request->validate([
+            'mata_pelajaran' => ['required', 'string', 'max:100'],
+            'tingkat' => ['required', Rule::in(['X', 'XI', 'XII'])],
+            'judul' => ['required', 'string', 'max:180'],
+            'semester' => ['required', Rule::in(['Ganjil', 'Genap'])],
+            'tahun_ajaran' => ['required', 'string', 'max:20'],
+            'deskripsi' => ['nullable', 'string'],
+            'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gambar_url' => ['nullable', 'string', 'max:255'],
+            'file_silabus' => ['nullable', 'file', 'mimes:pdf,doc,docx,txt', 'max:5120'],
+            'file_rpm' => ['nullable', 'file', 'mimes:pdf,doc,docx,txt', 'max:5120'],
+            'status' => ['required', Rule::in(['Draft', 'Published'])],
+        ]);
+
+        $gambarLama = $rpm->gambar;
+        $gambarBaru = UploadGambar::simpan($request, 'rpm', 'gambar', 'gambar_url', $gambarLama);
+        if ($request->hasFile('gambar') && $gambarLama && $gambarBaru !== $gambarLama && ! str_starts_with($gambarLama, 'http')) {
+            $oldImgPath = public_path($gambarLama);
+            if (File::exists($oldImgPath)) {
+                File::delete($oldImgPath);
+            }
+        }
+
+        $fileSilabus = $rpm->file_silabus;
+        if ($request->hasFile('file_silabus')) {
+            if ($fileSilabus && File::exists(public_path($fileSilabus))) {
+                File::delete(public_path($fileSilabus));
+            }
+            $fileSilabus = $this->simpanDokumen($request, 'file_silabus');
+        }
+
+        $fileRpm = $rpm->file_rpm;
+        if ($request->hasFile('file_rpm')) {
+            if ($fileRpm && File::exists(public_path($fileRpm))) {
+                File::delete(public_path($fileRpm));
+            }
+            $fileRpm = $this->simpanDokumen($request, 'file_rpm');
+        }
+
+        $rpm->update([
+            'mata_pelajaran' => $data['mata_pelajaran'],
+            'tingkat' => $data['tingkat'],
+            'judul' => $data['judul'],
+            'semester' => $data['semester'],
+            'tahun_ajaran' => $data['tahun_ajaran'],
+            'deskripsi' => $data['deskripsi'] ?? null,
+            'gambar' => $gambarBaru,
+            'file_silabus' => $fileSilabus,
+            'file_rpm' => $fileRpm,
+            'status' => $data['status'],
+        ]);
+
+        return redirect()->route('survei.dashboard.konten.rpm.index')
+            ->with('success', 'Perangkat RPM / Silabus berhasil diperbarui.');
     }
 
     public function destroyRpm(int $id): RedirectResponse

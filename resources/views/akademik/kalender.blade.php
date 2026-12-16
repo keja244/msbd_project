@@ -15,9 +15,9 @@
         <p class="text-[1.05rem] text-[#718096] dark:text-gray-400 font-light leading-[1.7] max-w-[800px]">
             Pantau jadwal kegiatan belajar, penilaian, hari libur, dan agenda penting smanda Medan sepanjang tahun ajaran.
         </p>
-        <a href="{{ url('/akademik/kalender-tahunan') }}"
+        <a href="{{ route('kalender.pdf') }}"
            class="inline-flex items-center gap-[8px] mt-[20px] px-[20px] py-[10px] rounded-full border border-smanda-green text-smanda-green hover:bg-smanda-green hover:text-white text-sm font-bold transition-colors">
-            Lihat Kalender Tahunan &rarr;
+            Download Kalender Akademik (1 Semester) &darr;
         </a>
     </section>
 

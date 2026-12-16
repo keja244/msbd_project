@@ -4,12 +4,12 @@
 
 @section('content')
 
-<div class="bg-[#f8f9fa] dark:bg-gray-900 text-[#2d3748] dark:text-gray-100 font-sans pt-[90px] sm:pt-[100px] pb-[80px] transition-colors duration-300">
+<div class="bg-[#f8f9fa] dark:bg-gray-900 text-[#2d3748] dark:text-gray-100 font-sans pt-[108px] sm:pt-[120px] lg:pt-[128px] pb-[80px] transition-colors duration-300">
 
     <!-- HERO HEADER HALAMAN -->
-    <section class="max-w-[1280px] mx-auto px-[24px] pt-[20px] pb-[30px] text-center">
+    <section class="max-w-[1280px] mx-auto px-4 sm:px-[24px] pt-[20px] pb-[30px] text-center">
         <span class="text-xs font-bold tracking-[2px] text-smanda-green uppercase block mb-[8px]">Profil Resmi</span>
-        <h1 class="text-[2.5rem] sm:text-[3.2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-[1.2]">
+        <h1 class="text-2xl sm:text-4xl lg:text-[3.2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-[1.2]">
             Semua Tentang <br>
             <span class="text-smanda-green">SMA Negeri 2 Medan</span>
         </h1>

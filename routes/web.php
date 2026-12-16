@@ -11,6 +11,7 @@ use App\Http\Controllers\KepalaSekolahController;
 use App\Http\Controllers\PengelolaAuthController;
 use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublikKelulusanController;
 use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\Survei\AkunController;
 use App\Http\Controllers\Survei\AspekController;
@@ -20,13 +21,16 @@ use App\Http\Controllers\Survei\EkskulController;
 use App\Http\Controllers\Survei\HasilController;
 use App\Http\Controllers\Survei\IsiController;
 use App\Http\Controllers\Survei\Konten\AkademikKontenController;
+use App\Http\Controllers\Survei\Konten\AlumniChangeRequestController;
 use App\Http\Controllers\Survei\Konten\AlumniKontenController;
 use App\Http\Controllers\Survei\Konten\ArtikelKontenController;
 use App\Http\Controllers\Survei\Konten\BeritaKontenController;
 use App\Http\Controllers\Survei\Konten\GaleriKontenController;
 use App\Http\Controllers\Survei\Konten\GuruPegawaiController;
+use App\Http\Controllers\Survei\Konten\KelulusanController;
 use App\Http\Controllers\Survei\Konten\PrestasiKontenController;
 use App\Http\Controllers\Survei\Konten\SiswaKontenController;
+use App\Http\Controllers\Survei\OsisController;
 use App\Http\Controllers\Survei\LaporanPreviewController;
 use App\Http\Controllers\Survei\PartisipasiController;
 use App\Http\Controllers\Survei\PeriodeController;
@@ -157,6 +161,7 @@ Route::prefix('akademik')->group(function () {
     // Kalender
     Route::get('/kalender', [KalenderController::class, 'bulanan'])->name('kalender');
     Route::get('/kalender-tahunan', [KalenderController::class, 'tahunan'])->name('kalender.tahunan');
+    Route::get('/kalender/pdf-semester', [KalenderController::class, 'downloadSemesterPdf'])->name('kalender.pdf');
 
     Route::get('/prestasi', [PrestasiController::class, 'index'])->name('akademik.prestasi');
 
@@ -197,13 +202,11 @@ Route::prefix('direktori')->group(function () {
                     $like = '%'.addcslashes($cari, '%_\\').'%';
                     $q->where(function ($sub) use ($like): void {
                         $sub->where('nama_lengkap', 'like', $like)
-                            ->orWhere('nis', 'like', $like)
-                            ->orWhere('kelas', 'like', $like);
+                            ->orWhere('nis', 'like', $like);
                     });
                 })
-                ->orderBy('kelas')
                 ->orderBy('nama_lengkap')
-                ->paginate(15, ['siswa_id', 'nis', 'nama_lengkap', 'kelas', 'angkatan', 'tahun_masuk'])
+                ->paginate(15, ['siswa_id', 'nis', 'nama_lengkap', 'angkatan', 'tahun_masuk'])
                 ->withQueryString();
         }
 
@@ -247,6 +250,9 @@ Route::prefix('direktori')->group(function () {
     });
     Route::get('/alumni', [AlumniController::class, 'index'])
         ->name('alumni');
+    Route::post('/alumni/ajukan-perubahan', [AlumniController::class, 'ajukanPerubahan'])
+        ->middleware('throttle:10,1')
+        ->name('alumni.ajukan-perubahan');
 });
 
 // --- EKSTRAKURIKULER & OSIS ---
@@ -360,18 +366,9 @@ Route::get('/ppdb/{jalur}', function (string $jalur) {
     ]);
 })->name('ppdb.jalur');
 
-Route::get('/kelulusan', function () {
-    $konten = Schema::hasTable('halaman_konten')
-        ? DB::table('halaman_konten')->where('kunci', 'pengumuman_siswa')->first()
-        : null;
-
-    $meta = ($konten && $konten->metadata) ? json_decode($konten->metadata, true) : [];
-    $waktuStr = $meta['waktu_pengumuman'] ?? '2026-06-25 15:00:00';
-    $waktuBuka = \Carbon\Carbon::parse($waktuStr, 'Asia/Jakarta');
-    $sudahDibuka = now('Asia/Jakarta')->greaterThanOrEqualTo($waktuBuka);
-
-    return view('spmb.kelulusan', compact('konten', 'waktuBuka', 'sudahDibuka'));
-});
+Route::get('/kelulusan', [PublikKelulusanController::class, 'index'])->name('kelulusan');
+Route::post('/kelulusan/cek', [PublikKelulusanController::class, 'cek'])->name('kelulusan.cek');
+Route::get('/kelulusan/pdf', [PublikKelulusanController::class, 'exportPdf'])->name('kelulusan.pdf');
 
 // --- KONTAK ---
 Route::get('/kontak', function () {
@@ -556,23 +553,35 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::delete('/pertanyaan/{id}', [SarprasController::class, 'pertanyaanDestroy'])->name('pertanyaan.destroy');
         });
 
-        // Ekstrakurikuler & OSIS: khusus Kepala Ekskul, Super Admin, Humas.
+        // Ekstrakurikuler & OSIS (Dipisah menjadi 2 modul): khusus Kepala Ekskul, Super Admin, Humas.
         Route::middleware([
             SurveiRole::class.':kepala_ekskul,admin,humas',
             RoleDatabaseConnection::class,
-        ])
-            ->prefix('ekskul')
-            ->name('ekskul.')
-            ->group(function () {
-                Route::get('/', [EkskulController::class, 'index'])->name('index');
-                Route::post('/', [EkskulController::class, 'store'])->name('store');
-                Route::get('/{id}/edit', [EkskulController::class, 'edit'])->name('edit');
-                Route::put('/{id}', [EkskulController::class, 'update'])->name('update');
-                Route::delete('/{id}', [EkskulController::class, 'destroy'])->name('destroy');
-                Route::post('/aktivitas', [EkskulController::class, 'storeAktivitas'])->name('aktivitas.store');
-                Route::delete('/aktivitas/{id}', [EkskulController::class, 'destroyAktivitas'])->name('aktivitas.destroy');
-                Route::put('/osis/konten', [EkskulController::class, 'updateOsis'])->name('osis.update');
-            });
+        ])->group(function () {
+            Route::prefix('ekskul')
+                ->name('ekskul.')
+                ->group(function () {
+                    Route::get('/', [EkskulController::class, 'index'])->name('index');
+                    Route::post('/', [EkskulController::class, 'store'])->name('store');
+                    Route::get('/{id}/edit', [EkskulController::class, 'edit'])->name('edit');
+                    Route::put('/{id}', [EkskulController::class, 'update'])->name('update');
+                    Route::delete('/{id}', [EkskulController::class, 'destroy'])->name('destroy');
+                    Route::post('/aktivitas', [EkskulController::class, 'storeAktivitas'])->name('aktivitas.store');
+                    Route::delete('/aktivitas/{id}', [EkskulController::class, 'destroyAktivitas'])->name('aktivitas.destroy');
+                    Route::put('/osis/konten', [EkskulController::class, 'updateOsis'])->name('osis.update');
+                });
+
+            Route::prefix('osis')
+                ->name('osis.')
+                ->group(function () {
+                    Route::get('/', [OsisController::class, 'index'])->name('index');
+                    Route::post('/', [OsisController::class, 'store'])->name('store');
+                    Route::get('/{id}/edit', [OsisController::class, 'edit'])->whereNumber('id')->name('edit');
+                    Route::put('/{id}', [OsisController::class, 'update'])->whereNumber('id')->name('update');
+                    Route::delete('/{id}', [OsisController::class, 'destroy'])->whereNumber('id')->name('destroy');
+                    Route::put('/profil', [OsisController::class, 'updateProfil'])->name('profil.update');
+                });
+        });
 
         // Manajemen Konten Portal Sekolah Berbasis Role (RBAC Ketat)
         Route::prefix('konten')->name('konten.')->group(function () {
@@ -592,9 +601,28 @@ Route::prefix('survei')->name('survei.')->group(function () {
             Route::middleware(SurveiRole::class.':kesiswaan,admin,humas')->group(function () {
                 Route::resource('prestasi', PrestasiKontenController::class)->except(['show']);
                 Route::post('siswa/mutasi-alumni', [SiswaKontenController::class, 'mutasiAlumniMassal'])->name('siswa.mutasi-alumni');
+                Route::get('siswa/template-excel', [SiswaKontenController::class, 'templateExcel'])->name('siswa.template-excel');
+                Route::post('siswa/import-excel', [SiswaKontenController::class, 'importExcel'])->name('siswa.import-excel');
                 Route::resource('siswa', SiswaKontenController::class)->except(['show']);
                 Route::resource('alumni', AlumniKontenController::class)->except(['show']);
+                Route::get('alumni-perubahan', [AlumniChangeRequestController::class, 'index'])->name('alumni-perubahan.index');
+                Route::post('alumni-perubahan/{id}/approve', [AlumniChangeRequestController::class, 'approve'])->whereNumber('id')->name('alumni-perubahan.approve');
+                Route::post('alumni-perubahan/{id}/reject', [AlumniChangeRequestController::class, 'reject'])->whereNumber('id')->name('alumni-perubahan.reject');
             });
+
+            // Pengumuman Kelulusan (Dipisah dari SNPMB): Kurikulum, Super Admin, Humas, & Kesiswaan
+            Route::middleware(SurveiRole::class.':kurikulum,admin,humas,kesiswaan')
+                ->prefix('kelulusan')
+                ->name('kelulusan.')
+                ->group(function () {
+                    Route::get('/', [KelulusanController::class, 'index'])->name('index');
+                    Route::put('/jadwal', [KelulusanController::class, 'updateJadwal'])->name('jadwal');
+                    Route::post('/', [KelulusanController::class, 'store'])->name('store');
+                    Route::put('/{id}', [KelulusanController::class, 'update'])->whereNumber('id')->name('update');
+                    Route::delete('/{id}', [KelulusanController::class, 'destroy'])->whereNumber('id')->name('destroy');
+                    Route::get('/template-excel', [KelulusanController::class, 'templateExcel'])->name('template-excel');
+                    Route::post('/import-excel', [KelulusanController::class, 'importExcel'])->name('import-excel');
+                });
 
             // Kelompok 3: Kurikulum, Super Admin & Humas (Dipisah: SNPMB, RPM, & Kalender Akademik)
             Route::middleware(SurveiRole::class.':kurikulum,admin,humas')->group(function () {
@@ -609,6 +637,8 @@ Route::prefix('survei')->name('survei.')->group(function () {
                     Route::get('/', [AkademikKontenController::class, 'rpm'])->name('index');
                     Route::put('/halaman', [AkademikKontenController::class, 'updateHalamanRpm'])->name('halaman.update');
                     Route::post('/', [AkademikKontenController::class, 'storeRpm'])->name('store');
+                    Route::get('/{id}/edit', [AkademikKontenController::class, 'editRpm'])->whereNumber('id')->name('edit');
+                    Route::put('/{id}', [AkademikKontenController::class, 'updateRpm'])->whereNumber('id')->name('update');
                     Route::delete('/{id}', [AkademikKontenController::class, 'destroyRpm'])->name('destroy');
                 });
 

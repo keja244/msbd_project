@@ -3,17 +3,17 @@
 @section('title', 'Login Pengelola - SMA Negeri 2 Medan')
 
 @section('content')
-<div class="bg-[#f8f9fa] dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans py-[60px] min-h-screen flex flex-col justify-center transition-colors duration-300">
-    <div class="max-w-[460px] w-full mx-auto px-[24px]">
-        <div class="text-center mb-[28px]">
-            <a href="{{ url('/') }}" class="inline-block mb-[12px]">
-                <img src="{{ asset('images/logo_smandu.png') }}" alt="Logo SMAN 2 Medan" class="w-[56px] h-[56px] object-contain mx-auto">
+<div class="bg-[#f8f9fa] dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans py-10 sm:py-14 min-h-screen flex flex-col justify-center transition-colors duration-300">
+    <div class="max-w-[460px] w-full mx-auto px-5 sm:px-6">
+        <div class="text-center mb-7">
+            <a href="{{ url('/') }}" class="flex justify-center items-center w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-4 rounded-2xl bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 p-2.5 transition-transform hover:scale-105">
+                <img src="{{ asset('images/logo_smandu.png') }}" alt="Logo SMAN 2 Medan" class="w-full h-full object-contain">
             </a>
-            <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-smanda-green-dark dark:text-smanda-green mb-2">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-smanda-green-dark dark:text-smanda-green mb-2.5">
                 Portal Pengelola Sekolah
             </span>
-            <h1 class="text-[1.6rem] font-extrabold text-[#2d3748] dark:text-white tracking-tight">Login Pengelola</h1>
-            <p class="text-[0.88rem] text-[#718096] dark:text-gray-400 mt-[4px]">
+            <h1 class="text-2xl sm:text-[1.65rem] font-extrabold text-[#2d3748] dark:text-white tracking-tight">Login Pengelola</h1>
+            <p class="text-xs sm:text-[0.88rem] text-[#718096] dark:text-gray-400 mt-1.5 leading-relaxed">
                 Khusus Kepala Sekolah, Humas, Super Admin, Sarpras, Kepala Ekskul, Kurikulum, dan Kesiswaan
             </p>
         </div>

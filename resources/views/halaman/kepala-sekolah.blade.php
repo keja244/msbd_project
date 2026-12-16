@@ -1,7 +1,7 @@
 @extends('layouts.app') {{-- Sesuaikan dengan nama file layout utama kamu --}}
 
 @section('content')
-<main class="bg-slate-50 dark:bg-gray-900 min-h-screen py-10 transition-colors duration-300">
+<main class="bg-slate-50 dark:bg-gray-900 min-h-screen pt-[108px] sm:pt-[120px] lg:pt-[128px] pb-12 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Breadcrumb & Header Title -->
@@ -13,7 +13,7 @@
                 <span class="mx-2">/</span>
                 <span class="text-smanda-green dark:text-smanda-yellow font-semibold">Kepala Sekolah</span>
             </nav>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">
                 Profil & Sambutan Kepala Sekolah
             </h1>
             <p class="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-300">

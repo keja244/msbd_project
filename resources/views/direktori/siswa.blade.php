@@ -15,7 +15,7 @@
         <!-- Pencarian & Filter Angkatan -->
         <form method="GET" action="{{ route('direktori.siswa') }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                <input type="search" name="q" value="{{ $cari ?? '' }}" placeholder="Cari nama, NIS, atau kelas..."
+                <input type="search" name="q" value="{{ $cari ?? '' }}" placeholder="Cari nama atau NIS..."
                        class="w-full sm:w-[300px] px-4 py-2.5 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-smanda-green">
 
                 <select name="angkatan" aria-label="Filter angkatan"
@@ -44,7 +44,6 @@
                             <th class="px-6 py-4">No</th>
                             <th class="px-6 py-4">NIS</th>
                             <th class="px-6 py-4">Nama Lengkap</th>
-                            <th class="px-6 py-4">Kelas</th>
                             <th class="px-6 py-4">Angkatan</th>
                         </tr>
                     </thead>
@@ -54,12 +53,11 @@
                                 <td class="px-6 py-3.5 text-gray-400 tabular-nums">{{ ($siswaList->firstItem() ?? 1) + $index }}</td>
                                 <td class="px-6 py-3.5 tabular-nums text-gray-600 dark:text-gray-300">{{ $s->nis ?? '-' }}</td>
                                 <td class="px-6 py-3.5 font-semibold text-gray-900 dark:text-white">{{ $s->nama_lengkap }}</td>
-                                <td class="px-6 py-3.5">{{ $s->kelas }}</td>
                                 <td class="px-6 py-3.5 tabular-nums text-gray-600 dark:text-gray-300">{{ $s->angkatan ?? $s->tahun_masuk ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-10 text-center text-gray-400">Tidak ada data siswa aktif yang sesuai.</td>
+                                <td colspan="4" class="px-6 py-10 text-center text-gray-400">Tidak ada data siswa aktif yang sesuai.</td>
                             </tr>
                         @endforelse
                     </tbody>

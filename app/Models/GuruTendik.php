@@ -20,6 +20,8 @@ class GuruTendik extends Model
         'jabatan',
         'bidang_studi',
         'no_telepon',
+        'foto',
+        'status',
     ];
 
     protected $casts = [

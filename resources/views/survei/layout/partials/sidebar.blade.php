@@ -53,11 +53,18 @@
                     'ikon' => 'M4 5h6v6H4V5zm10 0h6v6h-6V5zM4 15h6v6H4v-6zm10 0h6v6h-6v-6z',
                 ],
                 [
-                    'label' => 'Dashboard Ekskul & OSIS',
+                    'label' => 'Kelola Ekstrakurikuler',
                     'route' => 'survei.dashboard.ekskul.index',
                     'aktif' => ['survei.dashboard.ekskul*'],
                     'roles' => ['kepala_ekskul'],
                     'ikon' => 'M12 6l-8 4 8 4 8-4-8-4zm-8 8l8 4 8-4',
+                ],
+                [
+                    'label' => 'Kelola OSIS',
+                    'route' => 'survei.dashboard.osis.index',
+                    'aktif' => ['survei.dashboard.osis*'],
+                    'roles' => ['kepala_ekskul'],
+                    'ikon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
                 ],
             ],
             'Pertanyaan' => [
@@ -224,9 +231,16 @@
                 [
                     'label' => 'Direktori Alumni',
                     'route' => 'survei.dashboard.konten.alumni.index',
-                    'aktif' => ['survei.dashboard.konten.alumni*'],
+                    'aktif' => ['survei.dashboard.konten.alumni.*'],
                     'roles' => ['kesiswaan', 'admin', 'humas'],
                     'ikon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+                ],
+                [
+                    'label' => 'Inbox Data Alumni',
+                    'route' => 'survei.dashboard.konten.alumni-perubahan.index',
+                    'aktif' => ['survei.dashboard.konten.alumni-perubahan*'],
+                    'roles' => ['kesiswaan', 'admin', 'humas'],
+                    'ikon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
                 ],
                 [
                     'label' => 'Kelola SNPMB',
@@ -234,6 +248,13 @@
                     'aktif' => ['survei.dashboard.konten.snpmb*'],
                     'roles' => ['kurikulum', 'admin', 'humas'],
                     'ikon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+                ],
+                [
+                    'label' => 'Pengumuman Kelulusan',
+                    'route' => 'survei.dashboard.konten.kelulusan.index',
+                    'aktif' => ['survei.dashboard.konten.kelulusan*'],
+                    'roles' => ['kurikulum', 'admin', 'humas', 'kesiswaan'],
+                    'ikon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
                 ],
                 [
                     'label' => 'Rencana Pembelajaran (RPM)',
@@ -250,11 +271,18 @@
                     'ikon' => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
                 ],
                 [
-                    'label' => 'Ekskul & OSIS',
+                    'label' => 'Kelola Ekstrakurikuler',
                     'route' => 'survei.dashboard.ekskul.index',
                     'aktif' => ['survei.dashboard.ekskul*'],
                     'roles' => ['admin', 'humas'],
                     'ikon' => 'M12 6l-8 4 8 4 8-4-8-4zm-8 8l8 4 8-4',
+                ],
+                [
+                    'label' => 'Kelola OSIS',
+                    'route' => 'survei.dashboard.osis.index',
+                    'aktif' => ['survei.dashboard.osis*'],
+                    'roles' => ['admin', 'humas'],
+                    'ikon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
                 ],
             ],
         ];
