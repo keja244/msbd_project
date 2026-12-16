@@ -21,6 +21,7 @@ class RoleSeeder extends Seeder
             [7, 'Guru dan Tendik', 'Memiliki akses untuk melihat halaman website sekolah, mengisi survei, serta melihat hasil survei yang telah dipublikasikan oleh pengelola.'],
             [8, 'Siswa', 'Memiliki akses untuk melihat halaman website sekolah, mengisi survei, serta melihat hasil survei yang telah dipublikasikan oleh pengelola.'],
             [9, 'Kepala Sekolah', 'Memantau ringkasan eksekutif, hasil survei seluruh aspek, dan partisipasi sekolah.'],
+            [10, 'Tata Usaha', 'Mengelola direktori guru dan tenaga kependidikan sekolah.'],
         ];
 
         foreach ($roles as [$id, $nama, $deskripsi]) {

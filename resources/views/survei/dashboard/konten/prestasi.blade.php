@@ -56,7 +56,11 @@
                     <td class="px-5 py-3.5 tabular-nums">{{ $row->tahun }}</td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                         <a href="{{ route('survei.dashboard.konten.prestasi.edit', $row->prestasi_id) }}" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold">Edit</a>
-                        <form method="POST" action="{{ route('survei.dashboard.konten.prestasi.destroy', $row->prestasi_id) }}" class="inline" onsubmit="return confirm('Hapus prestasi ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.prestasi.destroy', $row->prestasi_id) }}" class="inline"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Data Prestasi?"
+                              data-sv-confirm-message="Prestasi &quot;{{ $row->nama_kejuaraan }}&quot; akan dihapus dari daftar."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>
@@ -74,9 +78,14 @@
 <section class="mb-6">
     <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white">{{ $mode === 'create' ? 'Tambah' : 'Edit' }} Prestasi</h1>
 </section>
-<form method="POST" action="{{ $mode === 'create' ? route('survei.dashboard.konten.prestasi.store') : route('survei.dashboard.konten.prestasi.update', $item->prestasi_id) }}" class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-6 shadow-sm max-w-2xl space-y-4">
+<form method="POST" enctype="multipart/form-data" action="{{ $mode === 'create' ? route('survei.dashboard.konten.prestasi.store') : route('survei.dashboard.konten.prestasi.update', $item->prestasi_id) }}" class="bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-6 shadow-sm max-w-2xl space-y-4">
     @csrf
     @if($mode === 'edit') @method('PUT') @endif
+    @if ($errors->any())
+        <div class="p-3 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
+            <ul class="list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+        </div>
+    @endif
     <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Nama Kejuaraan *</label>
         <input type="text" name="nama_kejuaraan" required value="{{ old('nama_kejuaraan', $item->nama_kejuaraan ?? '') }}" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">
@@ -114,6 +123,14 @@
             </select>
         </div>
     </div>
+    @include('survei.components.gambar-field', [
+        'id' => 'prestasi_foto',
+        'label' => 'Foto Dokumentasi / Sertifikat (Opsional)',
+        'fileName' => 'foto',
+        'urlName' => 'foto_url',
+        'currentValue' => $item->foto ?? null,
+        'placeholder' => 'uploads/prestasi/foto.jpg atau https://...',
+    ])
     <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Keterangan</label>
         <textarea name="keterangan" rows="3" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">{{ old('keterangan', $item->keterangan ?? '') }}</textarea>

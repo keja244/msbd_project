@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -21,6 +23,7 @@ class SurveiRole
         'kepala_ekskul',
         'kurikulum',
         'kesiswaan',
+        'tata_usaha',
     ];
 
     /**
@@ -29,16 +32,24 @@ class SurveiRole
      */
     public static function roleDariNamaRole(?string $namaRole): ?string
     {
-        return match ($namaRole) {
-            'Super Admin' => 'admin',
-            'Kepala Sekolah' => 'kepsek',
-            'Humas' => 'humas',
-            'Sarpras' => 'sarpras',
-            'Kesiswaan' => 'kesiswaan',
-            'Kurikulum' => 'kurikulum',
-            'Ekstrakurikuler', 'Kepala Ekskul' => 'kepala_ekskul',
-            'Siswa' => 'siswa',
-            'Guru dan Tendik' => 'guru_tendik',
+        if (! is_string($namaRole) || trim($namaRole) === '') {
+            return null;
+        }
+
+        $normalized = mb_strtolower(trim($namaRole));
+        $normalized = preg_replace('/[\s\-]+/u', '_', $normalized) ?? $normalized;
+
+        return match ($normalized) {
+            'super_admin', 'superadmin', 'admin', 'administrator' => 'admin',
+            'kepala_sekolah', 'kepsek' => 'kepsek',
+            'humas', 'hubungan_masyarakat' => 'humas',
+            'sarpras', 'sarana_prasarana', 'sarana_dan_prasarana' => 'sarpras',
+            'kesiswaan', 'wakasek_kesiswaan', 'waka_kesiswaan' => 'kesiswaan',
+            'kurikulum', 'wakasek_kurikulum', 'waka_kurikulum' => 'kurikulum',
+            'ekstrakurikuler', 'ekstrakulikuler', 'ekskul', 'kepala_ekskul', 'kepala_ekstrakurikuler', 'kepala_ekstrakulikuler', 'pembina_ekskul' => 'kepala_ekskul',
+            'tata_usaha', 'tatausaha', 'tu', 'staff_tu', 'staf_tu' => 'tata_usaha',
+            'siswa' => 'siswa',
+            'guru_dan_tendik', 'guru_tendik' => 'guru_tendik',
             default => null,
         };
     }
@@ -74,7 +85,7 @@ class SurveiRole
     {
         $keys = array_filter(
             array_keys($request->session()->all()),
-            fn (string $key): bool => str_starts_with($key, 'survei.')
+            static fn (string $key): bool => str_starts_with($key, 'survei.')
         );
 
         if ($keys !== []) {
@@ -92,7 +103,6 @@ class SurveiRole
 
         $dariPortalPengelola = $request->session()->get('survei.portal') === 'pengelola';
 
-        // Validasi timeout sesi jika timestamp autentikasi tercatat di session
         if (
             $role !== 'tamu'
             && $request->session()->hasAny(['survei.auth_at', 'survei.last_activity'])
@@ -105,7 +115,6 @@ class SurveiRole
                 ->withErrors(['survei' => 'Sesi Anda telah berakhir karena tidak ada aktivitas. Silakan masuk kembali.']);
         }
 
-        // Role tamu (responden eksternal tanpa akun) tidak punya record users.
         if ($role !== 'tamu' && ! $this->roleSessionValid($request, $role)) {
             self::bersihkanSession($request);
 
@@ -125,11 +134,6 @@ class SurveiRole
         return $next($request);
     }
 
-    /**
-     * Cocokkan role pada session dengan role aktual di database:
-     * akun harus ada, berstatus Aktif, tidak dihapus, dan pemetaan
-     * nama_role -> role session harus menghasilkan role yang sama.
-     */
     private function roleSessionValid(Request $request, string $role): bool
     {
         $userId = $request->session()->get('survei.user_id');
@@ -159,11 +163,6 @@ class SurveiRole
         return $expected !== null && $expected === $role;
     }
 
-    /**
-     * Pemetaan guru/tendik berdasarkan bidang studi. Dipakai bersama oleh
-     * AuthController dan middleware SurveiRole: bidang studi terisi berarti
-     * guru, sedangkan bidang studi kosong berarti tendik.
-     */
     public static function roleGuruTendik(int $userId): ?string
     {
         $guruTendik = DB::connection('mysql_auth')
@@ -179,4 +178,4 @@ class SurveiRole
 
         return trim((string) $guruTendik->bidang_studi) === '' ? 'tendik' : 'guru';
     }
-}
+}   

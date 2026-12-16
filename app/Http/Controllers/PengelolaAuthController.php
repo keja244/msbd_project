@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\SurveiRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -25,6 +26,7 @@ class PengelolaAuthController extends Controller
         'kepala_ekskul',
         'kurikulum',
         'kesiswaan',
+        'tata_usaha',
     ];
 
     public function showLoginForm(Request $request): Response|RedirectResponse
@@ -32,7 +34,8 @@ class PengelolaAuthController extends Controller
         $role = $request->session()->get('survei.role');
 
         if (
-            in_array($role, self::PENGELOLA_ROLES, true)
+            is_string($role)
+            && in_array($role, self::PENGELOLA_ROLES, true)
             && ! SurveiRole::sesiPengelolaKedaluwarsa($request)
         ) {
             SurveiRole::perbaruiAktivitasSesi($request);
@@ -57,28 +60,11 @@ class PengelolaAuthController extends Controller
         $identifier = trim($data['username']);
         $password = $data['password'];
 
-        $user = DB::connection('mysql_auth')
-            ->table('users')
-            ->join('roles', 'roles.role_id', '=', 'users.role_id')
-            ->where(function ($q) use ($identifier): void {
-                $q->where('users.username', $identifier)
-                    ->orWhere('users.email', $identifier);
-            })
-            ->whereNull('users.deleted_at')
-            ->select(
-                'users.user_id',
-                'users.username',
-                'users.email',
-                'users.password',
-                'users.status',
-                'users.nama_lengkap',
-                'roles.nama_role'
-            )
-            ->first();
+        $user = $this->cariPenggunaAktif($identifier);
 
         if (! $user || ! Hash::check($password, (string) $user->password)) {
             $this->catatPercobaanLogin(
-                $user?->user_id ? (int) $user->user_id : null,
+                isset($user?->user_id) ? (int) $user->user_id : null,
                 $identifier,
                 (string) $request->ip(),
                 false
@@ -89,15 +75,22 @@ class PengelolaAuthController extends Controller
                 ->withErrors(['username' => 'Username/email atau kata sandi tidak valid.']);
         }
 
-        if ($user->status !== 'Aktif') {
+        if ((string) $user->status !== 'Aktif') {
+            $this->catatPercobaanLogin(
+                (int) $user->user_id,
+                $identifier,
+                (string) $request->ip(),
+                false
+            );
+
             return back()
                 ->withInput($request->only('username'))
                 ->withErrors(['username' => 'Akun Anda sedang nonaktif. Hubungi administrator.']);
         }
 
-        $role = SurveiRole::roleDariNamaRole($user->nama_role);
+        $role = SurveiRole::roleDariNamaRole((string) $user->nama_role);
 
-        // Blokir ketat role responden (siswa, guru_tendik, orang_tua_masyarakat, dll.)
+        // Blokir ketat role non-pengelola agar portal khusus pengelola tetap terisolasi.
         if (! $role || ! in_array($role, self::PENGELOLA_ROLES, true)) {
             $this->catatPercobaanLogin(
                 (int) $user->user_id,
@@ -125,8 +118,8 @@ class PengelolaAuthController extends Controller
 
         $request->session()->put([
             'survei.user_id' => (int) $user->user_id,
-            'survei.username' => $user->username,
-            'survei.nama' => $user->nama_lengkap,
+            'survei.username' => (string) $user->username,
+            'survei.nama' => (string) $user->nama_lengkap,
             'survei.role' => $role,
             'survei.portal' => 'pengelola',
             'survei.auth_at' => $now,
@@ -145,15 +138,40 @@ class PengelolaAuthController extends Controller
         return redirect()
             ->route('home')
             ->with('success', 'Anda telah keluar dari sesi pengelola.')
-            ->withCookie(Cookie::forget((string) config('session.cookie')))
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private')
             ->header('Pragma', 'no-cache');
+    }
+
+    private function cariPenggunaAktif(string $identifier): ?object
+    {
+        return DB::connection('mysql_auth')
+            ->table('users')
+            ->join('roles', 'roles.role_id', '=', 'users.role_id')
+            ->where(function ($query) use ($identifier): void {
+                $query->where('users.username', $identifier)
+                    ->orWhere('users.email', $identifier);
+            })
+            ->whereNull('users.deleted_at')
+            ->select(
+                'users.user_id',
+                'users.username',
+                'users.email',
+                'users.password',
+                'users.status',
+                'users.nama_lengkap',
+                'roles.nama_role'
+            )
+            ->first();
     }
 
     private function redirectBerdasarkanRole(string $role): RedirectResponse
     {
         if ($role === 'kepala_ekskul') {
             return redirect()->route('survei.dashboard.ekskul.index');
+        }
+
+        if ($role === 'tata_usaha') {
+            return redirect()->route('survei.dashboard.konten.guru.index');
         }
 
         return redirect()->route('survei.dashboard.index');
@@ -170,7 +188,7 @@ class PengelolaAuthController extends Controller
                 'attempted_at' => now(),
             ]);
         } catch (\Throwable) {
-            // Abaikan jika tabel/koneksi log tidak tersedia pada environment uji
+            // Abaikan kegagalan pencatatan audit agar alur login tidak terganggu.
         }
     }
 }

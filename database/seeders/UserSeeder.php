@@ -26,6 +26,7 @@ class UserSeeder extends Seeder
             [7, 7, 'guru_tendik', 'guru@sekolah.sch.id', 'Guru dan Tenaga Kependidikan', '2026-11-21 00:48:14', '2026-11-21 01:01:13'],
             [8, 8, 'siswa', 'siswa@sekolah.sch.id', 'Pengguna Siswa', '2026-11-21 00:48:14', '2026-11-21 01:01:13'],
             [9, 9, 'kepsek', 'kepsek@sekolah.sch.id', 'Kepala Sekolah SMAN 2 Medan', '2026-11-21 00:48:14', '2026-11-21 01:01:13'],
+            [10, 10, 'tata_usaha', 'tata_usaha@sekolah.sch.id', 'Staff Tata Usaha', '2026-11-21 00:48:14', '2026-11-21 01:01:13'],
         ];
 
         foreach ($users as [$id, $roleId, $username, $email, $nama, $createdAt, $updatedAt]) {

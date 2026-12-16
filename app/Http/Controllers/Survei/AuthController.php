@@ -49,6 +49,15 @@ class AuthController extends Controller
                 ]);
         }
 
+        // Ekstrakurikuler & Tata Usaha adalah role pengelola: wajib masuk via jalur login pengelola.
+        if (in_array($role, ['kepala_ekskul', 'tata_usaha'], true)) {
+            return back()
+                ->withInput($request->only('username'))
+                ->withErrors([
+                    'username' => 'Akun pengelola (Ekstrakurikuler / Tata Usaha) hanya dapat masuk melalui halaman Login Pengelola.',
+                ]);
+        }
+
         if ($role === 'siswa') {
             $statusSiswa = DB::connection('mysql_auth')
                 ->table('siswa')
@@ -113,10 +122,6 @@ class AuthController extends Controller
             'survei.auth_at' => $now,
             'survei.last_activity' => $now,
         ]);
-
-        if ($role === 'kepala_ekskul') {
-            return redirect()->route('survei.dashboard.ekskul.index');
-        }
 
         return in_array($role, ['siswa', 'guru', 'tendik'], true)
             ? redirect()->route('survei.isi')

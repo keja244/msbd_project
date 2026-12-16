@@ -56,4 +56,5 @@
 
   </main>
 </div>
+@include('survei.components.confirm-modal')
 @endsection

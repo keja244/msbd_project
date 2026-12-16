@@ -37,7 +37,11 @@
                     <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-md text-xs font-bold {{ $row->status === 'Published' ? 'bg-emerald-50 text-smanda-green-dark' : 'bg-gray-100 text-gray-600' }}">{{ $row->status }}</span></td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                         <a href="{{ route('survei.dashboard.konten.galeri.edit', $row->galeri_media_id) }}" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold">Edit</a>
-                        <form method="POST" action="{{ route('survei.dashboard.konten.galeri.destroy', $row->galeri_media_id) }}" class="inline" onsubmit="return confirm('Hapus media ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.galeri.destroy', $row->galeri_media_id) }}" class="inline"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Media Galeri?"
+                              data-sv-confirm-message="Media &quot;{{ $row->judul }}&quot; akan dihapus dari galeri."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>
@@ -82,20 +86,24 @@
             </select>
         </div>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Upload File (Foto/Video)</label>
-            <input type="file" name="media_file" class="w-full text-sm">
-        </div>
-        <div>
-            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Atau URL/Path File</label>
-            <input type="text" name="path_file" value="{{ old('path_file', $item->path_file ?? '') }}" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">
-        </div>
-    </div>
-    <div>
-        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Poster Video (Opsional)</label>
-        <input type="text" name="poster" value="{{ old('poster', $item->poster ?? '') }}" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">
-    </div>
+    @include('survei.components.gambar-field', [
+        'id' => 'galeri_media',
+        'label' => 'File Media (Foto / Video)',
+        'fileName' => 'media_file',
+        'urlName' => 'path_file',
+        'currentValue' => $item->path_file ?? null,
+        'accept' => 'image/jpeg,image/png,image/jpg,image/webp,video/mp4,video/webm',
+        'hint' => 'Format: JPG, JPEG, PNG, WEBP, MP4, WEBM (Maksimal 20MB).',
+        'placeholder' => 'uploads/galeri/foto.jpg atau https://...',
+    ])
+    @include('survei.components.gambar-field', [
+        'id' => 'galeri_poster',
+        'label' => 'Poster Video (Opsional)',
+        'fileName' => 'poster_file',
+        'urlName' => 'poster',
+        'currentValue' => $item->poster ?? null,
+        'placeholder' => 'uploads/galeri/poster/cover.jpg atau https://...',
+    ])
     <div>
         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Deskripsi</label>
         <textarea name="deskripsi" rows="3" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900/60 text-sm px-3.5 py-2.5">{{ old('deskripsi', $item->deskripsi ?? '') }}</textarea>

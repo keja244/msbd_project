@@ -23,7 +23,10 @@
 <!-- Form Mutasi Massal 1 Angkatan ke Alumni -->
 <div class="mb-5 bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 rounded-xl p-4 sm:p-5 shadow-sm">
     <form method="POST" action="{{ route('survei.dashboard.konten.siswa.mutasi-alumni') }}"
-          onsubmit="return confirm('Ubah seluruh siswa Aktif pada angkatan ini menjadi Alumni?')"
+          data-sv-confirm data-sv-confirm-tone="warning"
+          data-sv-confirm-title="Mutasi Satu Angkatan ke Alumni?"
+          data-sv-confirm-message="Seluruh siswa berstatus Aktif pada angkatan yang dimasukkan akan diubah menjadi Alumni."
+          data-sv-confirm-ok="Ya, Mutasikan"
           class="flex flex-col sm:flex-row sm:items-end gap-3">
         @csrf
         <div class="flex-1">
@@ -87,7 +90,11 @@
                     <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-md text-xs font-bold {{ $row->status === 'Aktif' ? 'bg-emerald-50 text-smanda-green-dark' : 'bg-gray-100 text-gray-600' }}">{{ $row->status }}</span></td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                         <a href="{{ route('survei.dashboard.konten.siswa.edit', $row->siswa_id) }}" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold">Edit</a>
-                        <form method="POST" action="{{ route('survei.dashboard.konten.siswa.destroy', $row->siswa_id) }}" class="inline" onsubmit="return confirm('Hapus siswa ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.siswa.destroy', $row->siswa_id) }}" class="inline"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Data Siswa?"
+                              data-sv-confirm-message="Data siswa &quot;{{ $row->nama_lengkap }}&quot; akan dihapus dari direktori."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>

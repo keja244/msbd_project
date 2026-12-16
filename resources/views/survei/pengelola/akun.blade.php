@@ -27,7 +27,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <form method="POST" action="{{ route('survei.dashboard.akun.massal') }}" class="inline" onsubmit="return confirm('Buat akun massal untuk seluruh siswa aktif yang belum punya akun?')">
+            <form method="POST" action="{{ route('survei.dashboard.akun.massal') }}" class="inline"
+                  data-sv-confirm data-sv-confirm-tone="primary"
+                  data-sv-confirm-title="Buat Akun Massal Siswa?"
+                  data-sv-confirm-message="Sistem akan membuatkan akun login untuk seluruh siswa aktif yang belum memiliki akun."
+                  data-sv-confirm-ok="Ya, Buat Akun">
                 @csrf
                 <input type="hidden" name="target" value="siswa">
                 <button type="submit"
@@ -36,7 +40,11 @@
                 </button>
             </form>
 
-            <form method="POST" action="{{ route('survei.dashboard.akun.massal') }}" class="inline" onsubmit="return confirm('Buat akun massal untuk seluruh guru & tendik yang belum punya akun?')">
+            <form method="POST" action="{{ route('survei.dashboard.akun.massal') }}" class="inline"
+                  data-sv-confirm data-sv-confirm-tone="primary"
+                  data-sv-confirm-title="Buat Akun Massal Guru/Tendik?"
+                  data-sv-confirm-message="Sistem akan membuatkan akun login untuk seluruh guru & tendik yang belum memiliki akun."
+                  data-sv-confirm-ok="Ya, Buat Akun">
                 @csrf
                 <input type="hidden" name="target" value="guru_tendik">
                 <button type="submit"

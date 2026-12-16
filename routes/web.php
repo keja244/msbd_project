@@ -207,32 +207,40 @@ Route::prefix('direktori')->group(function () {
         return view('direktori.siswa', compact('siswaList', 'angkatanList', 'angkatan', 'cari'));
     })->name('direktori.siswa');
     Route::get('/guru', function () {
-        $guruList = Schema::hasTable('guru_tendik')
+        $rows = Schema::hasTable('guru_tendik')
             ? DB::table('guru_tendik')
                 ->whereNull('deleted_at')
                 ->when(
                     Schema::hasColumn('guru_tendik', 'status'),
-                    fn ($q) => $q->where('status', 'Aktif')
+                    fn ($q) => $q->whereIn('status', ['Aktif', 'Purnabakti'])
                 )
                 ->get()
-                ->sortBy(function ($g) {
-                    $jab = strtolower(trim((string) ($g->jabatan ?? '')));
-                    $rank = match (true) {
-                        str_contains($jab, 'kepala sekolah') => 1,
-                        str_contains($jab, 'wakil') || str_contains($jab, 'wakasek') => 2,
-                        str_contains($jab, 'humas') || str_contains($jab, 'kurikulum') || str_contains($jab, 'kesiswaan') || str_contains($jab, 'sarpras') || str_contains($jab, 'koordinator') => 3,
-                        str_contains($jab, 'guru') => 4,
-                        default => 5,
-                    };
-                    $mapel = strtolower(trim((string) ($g->bidang_studi ?? '')));
-                    $nama = strtolower(trim((string) ($g->nama_lengkap ?? '')));
-
-                    return sprintf('%02d|%s|%s', $rank, $mapel !== '' ? $mapel : 'zzz', $nama);
-                })
-                ->values()
             : collect();
 
-        return view('direktori.guru', compact('guruList'));
+        $guruList = $rows
+            ->filter(fn ($g) => ($g->status ?? 'Aktif') !== 'Purnabakti')
+            ->sortBy(function ($g) {
+                $jab = strtolower(trim((string) ($g->jabatan ?? '')));
+                $rank = match (true) {
+                    str_contains($jab, 'kepala sekolah') => 1,
+                    str_contains($jab, 'wakil') || str_contains($jab, 'wakasek') => 2,
+                    str_contains($jab, 'humas') || str_contains($jab, 'kurikulum') || str_contains($jab, 'kesiswaan') || str_contains($jab, 'sarpras') || str_contains($jab, 'koordinator') => 3,
+                    str_contains($jab, 'guru') => 4,
+                    default => 5,
+                };
+                $mapel = strtolower(trim((string) ($g->bidang_studi ?? '')));
+                $nama = strtolower(trim((string) ($g->nama_lengkap ?? '')));
+
+                return sprintf('%02d|%s|%s', $rank, $mapel !== '' ? $mapel : 'zzz', $nama);
+            })
+            ->values();
+
+        $guruPurnabakti = $rows
+            ->filter(fn ($g) => ($g->status ?? '') === 'Purnabakti')
+            ->sortBy(fn ($g) => strtolower(trim((string) ($g->nama_lengkap ?? ''))))
+            ->values();
+
+        return view('direktori.guru', compact('guruList', 'guruPurnabakti'));
     });
     Route::get('/alumni', [AlumniController::class, 'index'])
         ->name('alumni');
@@ -412,6 +420,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 Route::prefix('survei')->name('survei.')->group(function () {
     // Halaman publik
     Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
+    Route::view('/qr', 'survei.publik.qr')->name('qr');
 
     // Login, tamu, dan logout
     Route::post('/masuk', [AuthController::class, 'login'])->name('masuk.proses');
@@ -439,7 +448,7 @@ Route::prefix('survei')->name('survei.')->group(function () {
         // koneksi default HANYA untuk role divisi; admin/kepsek/humas lewat
         // tanpa perubahan koneksi.
         Route::middleware([
-            SurveiRole::class.':admin,kepsek,humas,kurikulum,sarpras,kesiswaan',
+            SurveiRole::class.':admin,kepsek,humas,kurikulum,sarpras,kesiswaan,tata_usaha',
             RoleDatabaseConnection::class,
         ])->group(function () {
             Route::get('/', [DashboardController::class, 'index'])->name('index');
@@ -545,7 +554,10 @@ Route::prefix('survei')->name('survei.')->group(function () {
         });
 
         // Ekstrakurikuler & OSIS: khusus Kepala Ekskul, Super Admin, Humas.
-        Route::middleware(SurveiRole::class.':kepala_ekskul,admin,humas')
+        Route::middleware([
+            SurveiRole::class.':kepala_ekskul,admin,humas',
+            RoleDatabaseConnection::class,
+        ])
             ->prefix('ekskul')
             ->name('ekskul.')
             ->group(function () {
@@ -566,6 +578,10 @@ Route::prefix('survei')->name('survei.')->group(function () {
                 Route::resource('berita', BeritaKontenController::class)->except(['show']);
                 Route::resource('artikel', ArtikelKontenController::class)->except(['show']);
                 Route::resource('galeri', GaleriKontenController::class)->except(['show']);
+            });
+
+            // Direktori Guru & Pegawai: Super Admin, Humas, & Tata Usaha
+            Route::middleware(SurveiRole::class.':admin,humas,tata_usaha')->group(function () {
                 Route::resource('guru', GuruPegawaiController::class)->except(['show']);
             });
 
@@ -596,6 +612,8 @@ Route::prefix('survei')->name('survei.')->group(function () {
                 Route::prefix('kalender')->name('kalender.')->group(function () {
                     Route::get('/', [AkademikKontenController::class, 'kalender'])->name('index');
                     Route::post('/', [AkademikKontenController::class, 'storeKalender'])->name('store');
+                    Route::post('/import-csv', [AkademikKontenController::class, 'importKalenderCsv'])->name('import');
+                    Route::get('/template-csv', [AkademikKontenController::class, 'templateKalenderCsv'])->name('template');
                     Route::delete('/{id}', [AkademikKontenController::class, 'destroyKalender'])->name('destroy');
                 });
             });

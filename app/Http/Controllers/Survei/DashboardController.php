@@ -18,6 +18,10 @@ class DashboardController extends Controller
             return redirect()->route('survei.dashboard.ekskul.index');
         }
 
+        if ($role === 'tata_usaha') {
+            return redirect()->route('survei.dashboard.konten.guru.index');
+        }
+
         $periode = DataSurvei::surveiAktif();
 
         // Dashboard khusus Sarpras (Skala 1 - 4)

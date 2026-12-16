@@ -23,7 +23,7 @@
 @endif
 
 <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl shadow-sm p-6 sm:p-7 max-w-3xl">
-  <form action="{{ route('survei.dashboard.kesiswaan.update', $item->prestasi_id) }}" method="POST" class="space-y-5">
+  <form action="{{ route('survei.dashboard.kesiswaan.update', $item->prestasi_id) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
     @csrf
     @method('PUT')
 
@@ -87,6 +87,15 @@
         </div>
       @endif
     </div>
+
+    @include('survei.components.gambar-field', [
+      'id' => 'kesiswaan_prestasi_foto',
+      'label' => 'Foto Dokumentasi / Sertifikat (Opsional)',
+      'fileName' => 'foto',
+      'urlName' => 'foto_url',
+      'currentValue' => $item->foto ?? null,
+      'placeholder' => 'uploads/prestasi/foto.jpg atau https://...',
+    ])
 
     <div>
       <label for="keterangan" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">Keterangan / Nama Siswa Peraih (Opsional)</label>

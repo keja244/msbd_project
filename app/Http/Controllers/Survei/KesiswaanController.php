@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Survei;
 
 use App\Http\Controllers\Controller;
+use App\Support\UploadGambar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -72,9 +73,11 @@ class KesiswaanController extends Controller
             'ekskul_id'      => 'nullable|integer|exists:ekskul_aktivitas,ekskul_id',
             'nama_kegiatan'  => 'nullable|string|max:150',
             'keterangan'     => 'nullable|string',
+            'foto'           => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_url'       => 'nullable|string|max:255',
         ]);
 
-        DB::table('prestasi')->insert([
+        $payload = [
             'nama_kejuaraan' => $validated['nama_kejuaraan'],
             'tingkat'        => $validated['tingkat'],
             'juara'          => $validated['juara'],
@@ -85,7 +88,13 @@ class KesiswaanController extends Controller
             'keterangan'     => $validated['keterangan'] ?? null,
             'created_at'     => now(),
             'updated_at'     => now(),
-        ]);
+        ];
+
+        if (Schema::hasColumn('prestasi', 'foto')) {
+            $payload['foto'] = UploadGambar::simpan($request, 'prestasi', 'foto', 'foto_url', null);
+        }
+
+        DB::table('prestasi')->insert($payload);
 
         return redirect()
             ->route('survei.dashboard.kesiswaan.index')
@@ -106,7 +115,7 @@ class KesiswaanController extends Controller
 
     public function update(Request $request, $id)
     {
-        DB::table('prestasi')
+        $item = DB::table('prestasi')
             ->where('prestasi_id', $id)
             ->whereNull('deleted_at')
             ->firstOrFail();
@@ -120,21 +129,29 @@ class KesiswaanController extends Controller
             'ekskul_id'      => 'nullable|integer|exists:ekskul_aktivitas,ekskul_id',
             'nama_kegiatan'  => 'nullable|string|max:150',
             'keterangan'     => 'nullable|string',
+            'foto'           => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_url'       => 'nullable|string|max:255',
         ]);
+
+        $payload = [
+            'nama_kejuaraan' => $validated['nama_kejuaraan'],
+            'tingkat'        => $validated['tingkat'],
+            'juara'          => $validated['juara'],
+            'tahun'          => $validated['tahun'],
+            'penyelenggara'  => $validated['penyelenggara'] ?? null,
+            'ekskul_id'      => $validated['ekskul_id'] ?? null,
+            'nama_kegiatan'  => $validated['nama_kegiatan'] ?? null,
+            'keterangan'     => $validated['keterangan'] ?? null,
+            'updated_at'     => now(),
+        ];
+
+        if (Schema::hasColumn('prestasi', 'foto')) {
+            $payload['foto'] = UploadGambar::simpan($request, 'prestasi', 'foto', 'foto_url', $item->foto ?? null);
+        }
 
         DB::table('prestasi')
             ->where('prestasi_id', $id)
-            ->update([
-                'nama_kejuaraan' => $validated['nama_kejuaraan'],
-                'tingkat'        => $validated['tingkat'],
-                'juara'          => $validated['juara'],
-                'tahun'          => $validated['tahun'],
-                'penyelenggara'  => $validated['penyelenggara'] ?? null,
-                'ekskul_id'      => $validated['ekskul_id'] ?? null,
-                'nama_kegiatan'  => $validated['nama_kegiatan'] ?? null,
-                'keterangan'     => $validated['keterangan'] ?? null,
-                'updated_at'     => now(),
-            ]);
+            ->update($payload);
 
         return redirect()
             ->route('survei.dashboard.kesiswaan.index')

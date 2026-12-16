@@ -58,7 +58,11 @@
                     <td class="px-5 py-3.5 text-gray-600 dark:text-gray-300">{{ $row->pekerjaan_saat_ini ?? '-' }}</td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                         <a href="{{ route('survei.dashboard.konten.alumni.edit', $row->alumni_id) }}" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold">Edit</a>
-                        <form method="POST" action="{{ route('survei.dashboard.konten.alumni.destroy', $row->alumni_id) }}" class="inline" onsubmit="return confirm('Hapus data alumni ini?')">
+                        <form method="POST" action="{{ route('survei.dashboard.konten.alumni.destroy', $row->alumni_id) }}" class="inline"
+                              data-sv-confirm data-sv-confirm-tone="danger"
+                              data-sv-confirm-title="Hapus Data Alumni?"
+                              data-sv-confirm-message="Data alumni &quot;{{ $row->nama_lengkap }}&quot; akan dihapus dari direktori."
+                              data-sv-confirm-ok="Ya, Hapus">
                             @csrf @method('DELETE')
                             <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Hapus</button>
                         </form>

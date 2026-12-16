@@ -44,7 +44,7 @@ class GuruPegawaiController extends Controller
             'no_telepon' => ['nullable', 'string', 'max:20'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'foto_url' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', 'in:Aktif,Nonaktif'],
+            'status' => ['required', 'in:Aktif,Purnabakti,Nonaktif'],
         ]);
 
         $payload = [
@@ -65,7 +65,9 @@ class GuruPegawaiController extends Controller
             $payload['status'] = $data['status'];
         }
 
-        DB::table('guru_tendik')->insert($payload);
+        DB::transaction(function () use ($payload): void {
+            DB::table('guru_tendik')->insert($payload);
+        });
 
         return redirect()->route('survei.dashboard.konten.guru.index')
             ->with('success', 'Data guru/pegawai berhasil ditambahkan.');
@@ -104,7 +106,7 @@ class GuruPegawaiController extends Controller
             'no_telepon' => ['nullable', 'string', 'max:20'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'foto_url' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', 'in:Aktif,Nonaktif'],
+            'status' => ['required', 'in:Aktif,Purnabakti,Nonaktif'],
         ]);
 
         $payload = [
@@ -124,9 +126,11 @@ class GuruPegawaiController extends Controller
             $payload['status'] = $data['status'];
         }
 
-        DB::table('guru_tendik')
-            ->where('tendik_id', $id)
-            ->update($payload);
+        DB::transaction(function () use ($id, $payload): void {
+            DB::table('guru_tendik')
+                ->where('tendik_id', $id)
+                ->update($payload);
+        });
 
         return redirect()->route('survei.dashboard.konten.guru.index')
             ->with('success', 'Data guru/pegawai berhasil diperbarui.');

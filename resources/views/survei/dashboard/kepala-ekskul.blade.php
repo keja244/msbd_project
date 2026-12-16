@@ -93,7 +93,11 @@
                                    class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-600 text-xs font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
                                     Edit
                                 </a>
-                                <form method="POST" action="{{ route('survei.dashboard.ekskul.destroy', $ek->ekskul_master_id) }}" class="inline" onsubmit="return confirm('Hapus ekstrakurikuler ini?')">
+                                <form method="POST" action="{{ route('survei.dashboard.ekskul.destroy', $ek->ekskul_master_id) }}" class="inline"
+                                      data-sv-confirm data-sv-confirm-tone="danger"
+                                      data-sv-confirm-title="Hapus Ekstrakurikuler?"
+                                      data-sv-confirm-message="Ekstrakurikuler &quot;{{ $ek->nama_ekskul }}&quot; akan dihapus dari daftar."
+                                      data-sv-confirm-ok="Ya, Hapus">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-800 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50">

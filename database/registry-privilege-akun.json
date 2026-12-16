@@ -191,7 +191,7 @@
                 "akun": "u_masyarakat@localhost"
             }
         ],
-        "dijalankan_pada": "2026-12-15T00:53:17+07:00",
+        "dijalankan_pada": "2026-12-16T11:18:18+07:00",
         "pra_grants_saat_eksekusi": {
             "u_siswa@localhost": {
                 "tabel_select": [
@@ -409,7 +409,7 @@
                 "akun": "u_humas@localhost"
             }
         ],
-        "dijalankan_pada": "2026-12-15T00:53:17+07:00",
+        "dijalankan_pada": "2026-12-16T11:18:18+07:00",
         "pra_grants_saat_eksekusi": {
             "u_humas@localhost": {
                 "tabel_priv": {
@@ -485,7 +485,7 @@
         "status": "dijalankan",
         "delta": true,
         "pra_execute": true,
-        "dieksekusi_pada": "2026-12-15T00:53:17+07:00"
+        "dieksekusi_pada": "2026-12-16T11:18:18+07:00"
     },
     "pra_m3": {
         "dicatat_pada": "2026-12-01T05:23:20+00:00",
@@ -728,7 +728,7 @@
                 "akun": "u_kurikulum@localhost"
             }
         ],
-        "dijalankan_pada": "2026-12-15T00:53:17+07:00",
+        "dijalankan_pada": "2026-12-16T11:18:18+07:00",
         "pra_grants_saat_eksekusi": {
             "u_sarpras@localhost": {
                 "tabel_priv": {
@@ -1123,7 +1123,7 @@
                 "akun": "u_kurikulum@localhost"
             }
         ],
-        "dijalankan_pada": "2026-12-15T00:53:18+07:00",
+        "dijalankan_pada": "2026-12-16T11:18:18+07:00",
         "pra_grants_saat_eksekusi": {
             "u_sarpras@localhost": {
                 "tabel_priv": {
@@ -1512,7 +1512,7 @@
                 "akun": "u_kurikulum@localhost"
             }
         ],
-        "dijalankan_pada": "2026-12-15T00:53:18+07:00",
+        "dijalankan_pada": "2026-12-16T11:18:18+07:00",
         "pra_grants_saat_eksekusi": {
             "u_sarpras@localhost": {
                 "tabel_priv": {
@@ -1998,7 +1998,7 @@
                 "akun": "u_masyarakat@localhost"
             }
         ],
-        "dijalankan_pada": "2026-12-15T00:53:18+07:00"
+        "dijalankan_pada": "2026-12-16T11:18:18+07:00"
     },
     "pra_humas_6b": {
         "dicatat_pada": "2026-12-12T00:43:36+07:00",
@@ -2163,6 +2163,6 @@
                 "akun": "u_humas@localhost"
             }
         ],
-        "dijalankan_pada": "2026-12-15T00:53:18+07:00"
+        "dijalankan_pada": "2026-12-16T11:18:18+07:00"
     }
 }

@@ -43,9 +43,14 @@
           <li class="flex items-center gap-2"><span class="text-smanda-green font-extrabold">✓</span> Cukup satu kali per semester</li>
         </ul>
 
-        <a href="{{ url('/') }}" class="text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-smanda-green-dark dark:hover:text-smanda-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green rounded transition-colors">
-          ← Kembali ke Beranda
-        </a>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="{{ url('/') }}" class="text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-smanda-green-dark dark:hover:text-smanda-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-smanda-green rounded transition-colors">
+            ← Kembali ke Beranda
+          </a>
+          <a href="{{ route('survei.qr') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-smanda-green-dark dark:text-smanda-green hover:underline">
+            QR Code Survei
+          </a>
+        </div>
       </div>
 
       <!-- KANAN: Kartu Masuk -->

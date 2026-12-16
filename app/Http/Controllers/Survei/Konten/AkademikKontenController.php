@@ -185,6 +185,152 @@ class AkademikKontenController extends Controller
             ->with('success', 'Agenda kalender akademik berhasil dihapus.');
     }
 
+    public function templateKalenderCsv()
+    {
+        // Gunakan UTF-8 BOM + sep=; agar Excel di Windows/ID langsung memisahkan tiap kolom dengan rapi.
+        $csv = "\xEF\xBB\xBF"
+            ."sep=;\r\n"
+            ."judul;tanggal_mulai;tanggal_selesai;kategori;tahun_ajaran;deskripsi\r\n"
+            ."Awal Semester Ganjil;2026-07-13;2026-07-13;akademik;2026/2027;Hari pertama masuk sekolah\r\n"
+            ."Ujian Tengah Semester Ganjil;2026-09-21;2026-09-26;ujian;2026/2027;Pelaksanaan UTS\r\n";
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="template_kalender_akademik.csv"',
+        ]);
+    }
+
+    public function importKalenderCsv(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+        ]);
+
+        $path = $request->file('csv_file')->getRealPath();
+        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if (! $lines || count($lines) < 2) {
+            return back()->withErrors(['csv_file' => 'File CSV kosong atau tidak memiliki baris data.']);
+        }
+
+        // Bersihkan UTF-8 BOM dan lewati directive Excel "sep=..." jika ada
+        $lines[0] = preg_replace('/^\xEF\xBB\xBF/', '', $lines[0]);
+        $forcedDelimiter = null;
+        if (preg_match('/^sep=(.|\\t)$/i', trim($lines[0]), $m)) {
+            $forcedDelimiter = $m[1] === '\t' ? "\t" : $m[1];
+            array_shift($lines);
+        }
+
+        if (count($lines) < 2) {
+            return back()->withErrors(['csv_file' => 'File CSV tidak memiliki baris data.']);
+        }
+
+        $firstLine = $lines[0];
+        if ($forcedDelimiter !== null) {
+            $delimiter = $forcedDelimiter;
+        } else {
+            $counts = [
+                ';' => substr_count($firstLine, ';'),
+                ',' => substr_count($firstLine, ','),
+                "\t" => substr_count($firstLine, "\t"),
+            ];
+            arsort($counts);
+            $delimiter = array_key_first($counts) ?: ',';
+        }
+
+        $headers = array_map(
+            fn ($h) => strtolower(trim((string) $h)),
+            str_getcsv($firstLine, $delimiter)
+        );
+
+        $wajib = ['judul', 'tanggal_mulai', 'kategori', 'tahun_ajaran'];
+        $hilang = array_diff($wajib, $headers);
+        if ($hilang !== []) {
+            return back()->withErrors([
+                'csv_file' => 'Header CSV wajib memuat kolom: '.implode(', ', $wajib).'. Kolom hilang: '.implode(', ', $hilang),
+            ]);
+        }
+
+        $idx = array_flip($headers);
+        $validKategori = ['akademik', 'ujian', 'libur', 'kegiatan'];
+        $rowsToInsert = [];
+        $errors = [];
+        $seen = [];
+
+        foreach (array_slice($lines, 1) as $offset => $line) {
+            $barisKe = $offset + 2;
+            $cols = str_getcsv($line, $delimiter);
+
+            $judul = trim((string) ($cols[$idx['judul']] ?? ''));
+            $tglMulai = trim((string) ($cols[$idx['tanggal_mulai']] ?? ''));
+            $tglSelesai = isset($idx['tanggal_selesai']) ? trim((string) ($cols[$idx['tanggal_selesai']] ?? '')) : '';
+            $kategori = strtolower(trim((string) ($cols[$idx['kategori']] ?? '')));
+            $tahunAjaran = trim((string) ($cols[$idx['tahun_ajaran']] ?? ''));
+            $deskripsi = isset($idx['deskripsi']) ? trim((string) ($cols[$idx['deskripsi']] ?? '')) : null;
+
+            if ($judul === '' || $tglMulai === '' || $tahunAjaran === '') {
+                $errors[] = "Baris {$barisKe}: judul, tanggal_mulai, dan tahun_ajaran wajib diisi.";
+                continue;
+            }
+            if (! in_array($kategori, $validKategori, true)) {
+                $errors[] = "Baris {$barisKe}: kategori '{$kategori}' tidak valid (harus akademik/ujian/libur/kegiatan).";
+                continue;
+            }
+
+            $mulaiObj = \DateTime::createFromFormat('Y-m-d', $tglMulai);
+            if (! $mulaiObj || $mulaiObj->format('Y-m-d') !== $tglMulai) {
+                $errors[] = "Baris {$barisKe}: format tanggal_mulai '{$tglMulai}' harus YYYY-MM-DD.";
+                continue;
+            }
+
+            if ($tglSelesai === '') {
+                $tglSelesai = $tglMulai;
+            } else {
+                $selesaiObj = \DateTime::createFromFormat('Y-m-d', $tglSelesai);
+                if (! $selesaiObj || $selesaiObj->format('Y-m-d') !== $tglSelesai || $tglSelesai < $tglMulai) {
+                    $errors[] = "Baris {$barisKe}: tanggal_selesai '{$tglSelesai}' tidak valid.";
+                    continue;
+                }
+            }
+
+            $kunciUnik = mb_strtolower($judul).'|'.$tglMulai;
+            if (isset($seen[$kunciUnik]) || KalenderAkademik::where('judul', $judul)->whereDate('tanggal_mulai', $tglMulai)->exists()) {
+                $errors[] = "Baris {$barisKe}: agenda '{$judul}' pada {$tglMulai} sudah ada (duplikat dilewati).";
+                continue;
+            }
+            $seen[$kunciUnik] = true;
+
+            $rowsToInsert[] = [
+                'user_id' => session('survei.user_id'),
+                'judul' => mb_substr($judul, 0, 180),
+                'tanggal_mulai' => $tglMulai,
+                'tanggal_selesai' => $tglSelesai,
+                'kategori' => $kategori,
+                'tahun_ajaran' => mb_substr($tahunAjaran, 0, 20),
+                'deskripsi' => $deskripsi !== '' ? $deskripsi : null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+
+        if ($rowsToInsert === []) {
+            return back()->withErrors([
+                'csv_file' => 'Tidak ada baris valid yang dapat diimpor. '.implode(' ', array_slice($errors, 0, 3)),
+            ]);
+        }
+
+        DB::transaction(function () use ($rowsToInsert): void {
+            KalenderAkademik::insert($rowsToInsert);
+        });
+
+        $pesan = count($rowsToInsert).' agenda kalender berhasil diimpor dari CSV.';
+        if ($errors !== []) {
+            $pesan .= ' ('.count($errors).' baris dilewati).';
+        }
+
+        return redirect()->route('survei.dashboard.konten.kalender.index')
+            ->with('success', $pesan);
+    }
+
     private function simpanDokumen(Request $request, string $field): ?string
     {
         if (! $request->hasFile($field)) {
