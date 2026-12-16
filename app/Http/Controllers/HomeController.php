@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berita;
-use App\Services\GoogleReviewService;
+use App\Models\UlasanWebsite;
 use App\Services\TrafficService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class HomeController extends Controller
 {
@@ -23,8 +24,25 @@ class HomeController extends Controller
                 ->terbaru()->take(3)->get();
         }
 
-        $googleReviews = GoogleReviewService::fetch();
+        $ulasanWebsite = collect();
+        $totalUlasanWebsite = 0;
+        $rataRatingUlasan = null;
 
-        return view('index', compact('beritaTerbaru', 'prestasiMingguIni', 'googleReviews'));
+        if (Schema::hasTable('ulasan_website')) {
+            $base = UlasanWebsite::query()->where('status', 'Tampil');
+            $totalUlasanWebsite = (clone $base)->count();
+            $rataRatingUlasan = $totalUlasanWebsite > 0
+                ? round((float) (clone $base)->avg('rating'), 1)
+                : null;
+            $ulasanWebsite = (clone $base)->orderByDesc('ulasan_id')->take(6)->get();
+        }
+
+        return view('index', compact(
+            'beritaTerbaru',
+            'prestasiMingguIni',
+            'ulasanWebsite',
+            'totalUlasanWebsite',
+            'rataRatingUlasan'
+        ));
     }
 }

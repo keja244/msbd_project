@@ -4,8 +4,8 @@
         
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-[40px]">
             
-            <!-- KOLOM 1: LOGO & DESKRIPSI SINGKAT (4 Kolom) -->
-            <div class="lg:col-span-4 flex flex-col justify-between">
+            <!-- KOLOM 1: LOGO & DESKRIPSI SINGKAT (3 Kolom) -->
+            <div class="lg:col-span-3 flex flex-col justify-between">
                 <div>
                     <a href="{{ url('/') }}" class="flex items-center gap-[12px] mb-[16px] no-underline">
                         <img src="{{ asset('images/logo_smandu.png') }}" alt="Logo SMAN 2 Medan" class="w-[48px] h-[48px] object-contain">
@@ -60,6 +60,7 @@
                             <li><a href="{{ url('/ekstrakurikuler') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Ekstrakurikuler</a></li>
                             <li><a href="{{ url('/spmb') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">PPDB / SPMB</a></li>
                             <li><a href="{{ url('/kelulusan') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Info Kelulusan</a></li>
+                            <li><a href="{{ route('ulasan.index') }}" class="hover:text-smanda-green dark:hover:text-smanda-yellow transition-colors">Ulasan Website</a></li>
                         </ul>
                     </div>
                 </div>
@@ -84,8 +85,8 @@
                 </div>
             </div>
 
-            <!-- KOLOM KANAN: GRAFIK TREN PENGUNJUNG & AKSES LOGIN PENGELOLA (4 Kolom) -->
-            <div class="lg:col-span-4 flex flex-col justify-between gap-5">
+            <!-- KOLOM KANAN: GRAFIK TREN PENGUNJUNG & AKSES LOGIN PENGELOLA (5 Kolom) -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-5">
                 @php
                     $roleFooter = session('survei.role');
                     $pengelolaRolesFooter = ['admin', 'kepsek', 'humas', 'sarpras', 'kepala_ekskul', 'kurikulum', 'kesiswaan', 'tata_usaha'];
@@ -98,25 +99,25 @@
                     $trenTraffic = \App\Services\TrafficService::tren7Hari();
                 @endphp
 
-                <!-- GRAFIK TREN TRAFFIC PENGUNJUNG HARIAN (DI ATAS TOMBOL LOGIN PENGELOLA) -->
-                <div class="rounded-2xl border border-gray-200/80 dark:border-gray-700 bg-gray-50/90 dark:bg-gray-900/60 p-4 shadow-sm">
+                <!-- GRAFIK TREN TRAFFIC PENGUNJUNG HARIAN (DIPERBESAR, DI ATAS TOMBOL LOGIN PENGELOLA) -->
+                <div class="rounded-2xl border border-gray-200/80 dark:border-gray-700 bg-gray-50/90 dark:bg-gray-900/60 p-5 shadow-sm">
                     <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-3">
                         <span>Tren Pengunjung (7 Hari)</span>
-                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-smanda-green tabular-nums">Hari ini: {{ $trenTraffic['hariIni'] }}</span>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-smanda-green tabular-nums">Hari ini: {{ $trenTraffic['hariIni'] }}</span>
                     </div>
-                    <div class="flex items-end gap-2 h-24 pt-3" role="img" aria-label="Grafik tren pengunjung 7 hari terakhir">
+                    <div class="flex items-end gap-2.5 h-36 pt-4 pb-1" role="img" aria-label="Grafik tren pengunjung 7 hari terakhir">
                         @foreach($trenTraffic['days'] as $day)
                             @php
-                                $pct = $day->jumlah > 0 ? max(16, (int) round(($day->jumlah / $trenTraffic['maxVal']) * 100)) : 8;
+                                $pct = $day->jumlah > 0 ? max(18, (int) round(($day->jumlah / $trenTraffic['maxVal']) * 100)) : 8;
                             @endphp
                             <div class="flex-1 h-full flex flex-col justify-end items-center gap-1.5 group" title="{{ $day->tanggal }}: {{ $day->jumlah }} kunjungan">
-                                <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400 tabular-nums leading-none">{{ $day->jumlah }}</span>
-                                <div class="w-full rounded-t-md bg-smanda-green/80 group-hover:bg-smanda-green transition-all" style="height: {{ $pct }}%;"></div>
-                                <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400 leading-none">{{ $day->label }}</span>
+                                <span class="text-[11px] font-extrabold text-gray-600 dark:text-gray-300 tabular-nums leading-none">{{ $day->jumlah }}</span>
+                                <div class="w-full max-w-[34px] rounded-t-lg bg-smanda-green/85 group-hover:bg-smanda-green transition-all shadow-xs" style="height: {{ $pct }}%;"></div>
+                                <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 leading-none">{{ $day->label }}</span>
                             </div>
                         @endforeach
                     </div>
-                    <div class="mt-3 pt-2 border-t border-gray-200/70 dark:border-gray-700/70 flex justify-between text-xs text-gray-500 dark:text-gray-400">
+                    <div class="mt-3 pt-2.5 border-t border-gray-200/70 dark:border-gray-700/70 flex justify-between text-xs text-gray-500 dark:text-gray-400">
                         <span>Total 7 hari terakhir</span>
                         <span class="font-bold text-gray-800 dark:text-gray-200 tabular-nums">{{ $trenTraffic['total7Hari'] }} kunjungan</span>
                     </div>

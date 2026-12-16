@@ -66,6 +66,16 @@ class RoleDatabaseConnection
             return $next($request);
         }
 
+        // Uji koneksi role terlebih dahulu (mis. jika MySQL 8.4+ tidak memuat mysql_native_password
+        // atau user role belum di-provision, fallback aman ke koneksi default agar tidak 500).
+        try {
+            $db->connection($koneksiRole)->getPdo();
+        } catch (\Throwable) {
+            $db->purge($koneksiRole);
+
+            return $next($request);
+        }
+
         $db->setDefaultConnection($koneksiRole);
 
         try {

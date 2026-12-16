@@ -418,52 +418,58 @@
         </div>
     </section>
 
-    <!-- SECTION GOOGLE REVIEWS SMAN 2 MEDAN -->
+    <!-- SECTION ULASAN WEBSITE PENGUNJUNG -->
     <section class="max-w-[1280px] mx-auto px-[24px] py-[70px] border-t border-gray-200/60 dark:border-gray-800 relative overflow-hidden">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
             <div>
-                <span class="text-xs font-bold tracking-[2px] text-smanda-green uppercase block mb-2">Google Review</span>
+                <span class="text-xs font-bold tracking-[2px] text-smanda-green uppercase block mb-2">Ulasan Pengunjung</span>
                 <h2 class="text-[1.8rem] sm:text-[2.2rem] font-extrabold text-[#4a5568] dark:text-gray-100 leading-tight">
-                    Ulasan <span class="text-smanda-green">SMA Negeri 2 Medan</span>
+                    Ulasan Website <span class="text-smanda-green">SMA Negeri 2 Medan</span>
                 </h2>
             </div>
-            <div class="flex items-center gap-3">
-                @if(!empty($googleReviews['ok']) && $googleReviews['rating'] !== null)
+            <div class="flex flex-wrap items-center gap-3">
+                @if(($rataRatingUlasan ?? null) !== null)
                     <div class="px-4 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 text-sm font-extrabold text-amber-700 dark:text-amber-300">
-                        ★ {{ number_format((float) $googleReviews['rating'], 1) }} ({{ $googleReviews['total_ratings'] }} ulasan)
+                        ★ {{ number_format((float) $rataRatingUlasan, 1) }} ({{ $totalUlasanWebsite ?? 0 }} ulasan)
                     </div>
                 @endif
-                <a href="{{ $googleReviews['maps_url'] ?? 'https://www.google.com/maps/search/?api=1&query=SMA+Negeri+2+Medan' }}" target="_blank" rel="noopener noreferrer"
-                   class="px-4 py-2 rounded-xl border border-smanda-green text-smanda-green hover:bg-smanda-green hover:text-white text-xs font-bold transition-colors">
-                    Lihat di Google Maps &rarr;
+                <a href="{{ route('ulasan.index') }}"
+                   class="px-4 py-2 rounded-xl bg-smanda-green hover:bg-smanda-green-dark text-white text-xs font-bold transition-colors shadow-sm">
+                    Tulis Ulasan &rarr;
                 </a>
             </div>
         </div>
 
-        @if(!empty($googleReviews['ok']) && !empty($googleReviews['reviews']))
+        @if(($ulasanWebsite ?? collect())->isNotEmpty())
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($googleReviews['reviews'] as $rev)
+                @foreach($ulasanWebsite as $rev)
                     <article class="bg-white dark:bg-gray-800 rounded-[16px] p-6 border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between gap-3 mb-3">
-                                <div class="font-bold text-sm text-gray-900 dark:text-white truncate">{{ $rev['author_name'] }}</div>
-                                <span class="text-xs font-bold text-amber-500 shrink-0">{{ str_repeat('★', max(1, min(5, (int) $rev['rating']))) }}</span>
+                                <div class="font-bold text-sm text-gray-900 dark:text-white truncate">{{ $rev->namaTampil() }}</div>
+                                <span class="text-xs font-bold text-amber-500 shrink-0">{{ str_repeat('★', max(1, min(5, (int) $rev->rating))) }}</span>
                             </div>
                             <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-4">
-                                {{ $rev['text'] !== '' ? $rev['text'] : 'Memberikan penilaian bintang '.$rev['rating'].'.' }}
+                                {{ $rev->komentar }}
                             </p>
                         </div>
-                        @if($rev['relative_time'] !== '')
+                        @if($rev->created_at)
                             <div class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700 text-xs text-gray-400">
-                                {{ $rev['relative_time'] }}
+                                {{ $rev->created_at->diffForHumans() }}
                             </div>
                         @endif
                     </article>
                 @endforeach
             </div>
         @else
-            <div class="bg-white dark:bg-gray-800 rounded-[16px] p-6 border border-gray-100 dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400">
-                Ulasan Google Places akan tampil otomatis setelah <code>GOOGLE_PLACES_API_KEY</code> dan <code>GOOGLE_SMAN2_PLACE_ID</code> dikonfigurasi pada <code>.env</code>.
+            <div class="bg-white dark:bg-gray-800 rounded-[16px] p-6 border border-gray-100 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p class="text-gray-500 dark:text-gray-400">
+                    Belum ada ulasan website dari pengunjung. Bagikan masukan atau kesan Anda mengenai portal sekolah kami.
+                </p>
+                <a href="{{ route('ulasan.index') }}"
+                   class="px-4 py-2 rounded-xl bg-smanda-green hover:bg-smanda-green-dark text-white text-xs font-bold shrink-0 text-center transition-colors">
+                    Tulis Ulasan Pertama &rarr;
+                </a>
             </div>
         @endif
     </section>

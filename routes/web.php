@@ -11,6 +11,7 @@ use App\Http\Controllers\KepalaSekolahController;
 use App\Http\Controllers\PengelolaAuthController;
 use App\Http\Controllers\PrestasiController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\Survei\AkunController;
 use App\Http\Controllers\Survei\AspekController;
 use App\Http\Controllers\Survei\AuthController;
@@ -43,6 +44,8 @@ use Illuminate\Support\Facades\Schema;
 
 // --- HALAMAN UTAMA & PROFIL ---
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/ulasan', [UlasanController::class, 'index'])->name('ulasan.index');
+Route::post('/ulasan', [UlasanController::class, 'store'])->middleware('throttle:5,1')->name('ulasan.store');
 
 Route::prefix('profil')->group(function () {
     Route::get('/tentang', function () {

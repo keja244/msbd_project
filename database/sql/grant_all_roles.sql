@@ -1,11 +1,24 @@
 -- ============================================================================
 -- AUDIT & KELENGKAPAN GRANT MYSQL SELURUH ROLE (LEAST PRIVILEGE)
 -- Database: msbd_project
+-- Kompatibel dengan MySQL 8.4+ (menggunakan caching_sha2_password, bukan mysql_native_password).
 -- Jalankan sebagai user admin/root MySQL bila diperlukan di server produksi/lokal.
 -- ============================================================================
 
+-- 0. Pastikan seluruh user role menggunakan caching_sha2_password (MySQL 8.4+ fix error 1524)
+CREATE USER IF NOT EXISTS 'u_superadmin'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'SuperAdmin#2026!';
+CREATE USER IF NOT EXISTS 'u_humas'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'Humas#2026!';
+CREATE USER IF NOT EXISTS 'u_sarpras'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'Sarpras#2026!';
+CREATE USER IF NOT EXISTS 'u_kesiswaan'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'Kesiswaan#2026!';
+CREATE USER IF NOT EXISTS 'u_kurikulum'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'Kurikulum#2026!';
+CREATE USER IF NOT EXISTS 'u_ekskul'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'Ekskul#2026!';
+CREATE USER IF NOT EXISTS 'u_kepsek'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'Kepsek#2026!';
+CREATE USER IF NOT EXISTS 'u_siswa'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'Siswa#2026!';
+CREATE USER IF NOT EXISTS 'u_guru_tendik'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'GuruTendik#2026!';
+CREATE USER IF NOT EXISTS 'u_masyarakat'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'Masyarakat#2026!';
+
 -- 1. Pastikan user tata_usaha tersedia
-CREATE USER IF NOT EXISTS 'u_tata_usaha'@'localhost' IDENTIFIED BY 'TataUsaha#2026!';
+CREATE USER IF NOT EXISTS 'u_tata_usaha'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'TataUsaha#2026!';
 
 -- 2. Super Admin
 GRANT ALL PRIVILEGES ON `msbd_project`.* TO 'u_superadmin'@'localhost' WITH GRANT OPTION;
