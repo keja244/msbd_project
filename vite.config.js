@@ -3,6 +3,8 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 
+const localIp = '192.168.151.73';
+
 export default defineConfig({
     plugins: [
         laravel({
@@ -19,8 +21,12 @@ export default defineConfig({
     ],
     server: {
         host: '0.0.0.0',
+        port: 5173,
+        strictPort: true,
+        cors: true,
+        origin: `http://${localIp}:5173`,
         hmr: {
-            host: '192.168.100.16',
+            host: localIp,
         },
         watch: {
             ignored: ['**/storage/framework/views/**'],
